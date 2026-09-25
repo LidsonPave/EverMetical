@@ -132,5 +132,17 @@ Playwright não corre no Termux. Decidir onde correm os testes E2E (ex.: GitHub 
 ### D41 — Visibilidade do repositório
 Público ou privado no GitHub.
 
+## Decisões técnicas fechadas na Fase 1
+
 ### D42 — Versão do TypeScript
 Usar TypeScript 6.0 (último compilador baseado em JavaScript). O pacote `typescript` 7.x usa o compilador nativo em Go, que não tem binário para Android (Termux: `@typescript/typescript-android-arm64` inexistente), e o typescript-eslint ainda exige TypeScript < 6.1. Rever quando o TypeScript 7.1+ tiver API estável, suporte do typescript-eslint e binário para Android.
+
+## Decisões necessárias (Fase 1)
+
+### D43 — Contraste das cores de marca
+Medição WCAG (texto normal exige 4,5:1; texto grande e elementos gráficos 3:1):
+- texto branco sobre Ever Green: 3,30:1; Ever Green sobre branco: 3,30:1 — **não passam** para texto normal;
+- Warning sobre branco: 3,19:1 — **não passa** para texto normal;
+- passam: branco sobre Deep Green 5,02:1; branco sobre Ever Teal 5,47:1; Danger 4,83:1; Info 5,17:1; texto e texto secundário sobre os fundos acima de 7:1.
+
+[DECISÃO NECESSÁRIA] Cor dos botões primários preenchidos e dos valores positivos/avisos em texto. Proposta: Deep Green para botões preenchidos e texto verde; Ever Green para ícones, elementos grandes e decoração; um tom de aviso mais escuro apenas para texto.
