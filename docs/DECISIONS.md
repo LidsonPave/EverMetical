@@ -1,0 +1,136 @@
+# EverMetical 2.0 — Decisões
+
+## D01 — Reconstrução
+A versão 2 será reconstruída com arquitectura nova. O projecto actual serve como referência.
+
+## D02 — TypeScript
+A linguagem da aplicação será TypeScript.
+
+## D03 — React
+A UI será construída com React.
+
+## D04 — Vite
+Vite será o build tool.
+
+## D05 — Tailwind
+Tailwind CSS será usado para styling e tokens.
+
+## D06 — IndexedDB
+IndexedDB continua a ser o armazenamento local principal.
+
+## D07 — Dexie
+Dexie será a camada de acesso ao IndexedDB.
+
+## D08 — Zustand
+Zustand será usado apenas para estado global/UI necessário, não como base de dados.
+
+## D09 — Forms
+React Hook Form + Zod.
+
+## D10 — Charts
+Recharts para gráficos quando realmente necessários.
+
+## D11 — Icons
+Lucide React.
+
+## D12 — PWA
+vite-plugin-pwa/Workbox.
+
+## D13 — Backend
+Nenhum backend obrigatório na primeira versão.
+
+## D14 — Cloud sync
+Fora do escopo inicial.
+
+## D15 — Local context
+Suporte a Metical, dinheiro, M-Pesa, e-Mola, bancos, Dívidas e Xitique.
+
+## D16 — Navegação
+Bottom navigation no mobile para as áreas mais frequentes.
+
+## D17 — Segurança
+PIN local com Web Crypto/derivação segura; não guardar PIN em texto simples.
+
+## D18 — Testes
+Vitest + Playwright são a direcção de testes.
+
+## D19 — Documentação
+A documentação é fonte de verdade.
+
+## D20 — Design
+Não copiar outra aplicação. Usar referências apenas para aprender padrões de UX/UI.
+
+## Decisões ainda necessárias
+
+### D21 — Paleta exacta
+Fechar após análise dos screenshots.
+
+### D22 — Modelo de orçamento
+Escolher entre orçamento por categoria, envelope livre, objectivo ou combinação.
+
+### D23 — Dívidas
+Fechar modelo completo.
+
+### D24 — Xitique
+Fechar modelo completo.
+
+### D25 — Dark mode
+Aprovar ou excluir.
+
+### D26 — Saldo
+Escolher entre saldo derivado ou materializado transaccionalmente após teste de performance.
+
+### D27 — Moeda
+Definir representação interna exacta de MZN.
+
+## Regra
+Nenhuma decisão pendente deve ser inventada durante implementação. Deve ser aprovada e adicionada aqui.
+
+## Decisões fechadas em 2026-09-25
+
+### D28 — Repositório
+A V2 vive num repositório novo. A V1 permanece intacta e serve apenas como referência de domínio, funcionalidades e regras. A estrutura da V1 não é reutilizada.
+
+### D29 — Nome e slogan
+Nome: **EverMetical**. Slogan oficial: **Cada metical com um propósito.**
+
+### D30 — Tom da interface
+Português simples e próximo. Preferir construções neutras; quando for necessário tratar directamente o utilizador, usar "tu".
+
+### D31 — Sem conta online na V1
+A V1 não tem conta online nem backend (complementa D13 e D14).
+
+### D32 — Local-first e offline-first
+A V1 é local-first e offline-first. A arquitectura fica preparada para backend e sincronização futuros, sem os implementar.
+
+### D33 — Backup cifrado
+O backup existe na V1, com possibilidade de backup cifrado.
+
+### D34 — Fonte local
+Inter incluída localmente para funcionar offline.
+
+### D35 — Logo em SVG
+Logo e ícone recriados em SVG profissional. O material gerado é apenas referência visual.
+
+### D36 — Ícone PWA
+Ícone com versões adequadas a diferentes tamanhos e margem de segurança (maskable).
+
+### D37 — Referência ao YNAB
+O produto de referência chama-se **YNAB**. É referência de método e qualidade de experiência, não de identidade visual nem de textos.
+
+### D38 — Direcção do orçamento
+O modelo de orçamento aproxima-se do YNAB: dinheiro por distribuir, atribuição do dinheiro a envelopes/categorias, saldo que permanece disponível e tratamento de excesso de gastos. A formalização (entidades, regras, migrations) é feita em D22 **antes da Fase 2**. O módulo de orçamento não é implementado antes disso.
+
+### D39 — Guia para o utilizador novo
+A aplicação guia o utilizador novo conforme RF23. Detalhes fechados antes da Fase 3.
+
+## Decisões necessárias (acrescentadas em 2026-09-25)
+
+### D40 — Testes E2E
+Playwright não corre no Termux. Decidir onde correm os testes E2E (ex.: GitHub Actions).
+
+### D41 — Visibilidade do repositório
+Público ou privado no GitHub.
+
+### D42 — Versão do TypeScript
+Usar TypeScript 6.0 (último compilador baseado em JavaScript). O pacote `typescript` 7.x usa o compilador nativo em Go, que não tem binário para Android (Termux: `@typescript/typescript-android-arm64` inexistente), e o typescript-eslint ainda exige TypeScript < 6.1. Rever quando o TypeScript 7.1+ tiver API estável, suporte do typescript-eslint e binário para Android.
