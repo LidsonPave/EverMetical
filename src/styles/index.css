@@ -1,8 +1,9 @@
 @import 'tailwindcss';
 
 /*
- * Tokens de cor — fonte: docs/03_COLOR_SYSTEM.md.
- * Tema escuro: D25 (por decidir). Os valores escuros entram aqui quando for aprovado.
+ * Tokens de cor — fonte: docs/03_COLOR_SYSTEM.md (inclui os ajustes da D43).
+ * Tema escuro: D25 (por decidir).
+ * Lima e esmeralda são cores de destaque e gráficos: nunca usar como cor de texto pequeno.
  */
 :root {
   --em-ever-green: #16a34a;
@@ -10,15 +11,19 @@
   --em-ever-teal: #0f766e;
   --em-deep-teal: #115e59;
 
+  --em-lime: #80f062;
+  --em-emerald: #08c585;
+  --em-petrol: #002329;
+
   --em-background: #f8fafc;
   --em-surface: #ffffff;
   --em-text: #0f172a;
   --em-text-secondary: #475569;
   --em-border: #e2e8f0;
 
-  --em-success: #16a34a;
+  --em-success: #15803d;
   --em-info: #2563eb;
-  --em-warning: #d97706;
+  --em-warning: #b45309;
   --em-danger: #dc2626;
 }
 
@@ -28,10 +33,13 @@
 }
 
 @theme inline {
-  --color-primary: var(--em-ever-green);
-  --color-primary-strong: var(--em-deep-green);
+  --color-primary: var(--em-deep-green);
+  --color-primary-bright: var(--em-ever-green);
   --color-secondary: var(--em-ever-teal);
   --color-secondary-strong: var(--em-deep-teal);
+  --color-highlight: var(--em-lime);
+  --color-brand-emerald: var(--em-emerald);
+  --color-brand-petrol: var(--em-petrol);
   --color-background: var(--em-background);
   --color-surface: var(--em-surface);
   --color-text: var(--em-text);

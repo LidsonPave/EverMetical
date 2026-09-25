@@ -29,13 +29,39 @@ function contrastRatio(foreground: string, background: string): number {
   return (light + 0.05) / (dark + 0.05)
 }
 
-describe('tokens de cor', () => {
+describe('tokens de cor — texto (WCAG AA, 4,5:1)', () => {
   it.each([
     ['em-text', 'em-background'],
     ['em-text', 'em-surface'],
     ['em-text-secondary', 'em-background'],
     ['em-text-secondary', 'em-surface'],
-  ])('%s sobre %s cumpre WCAG AA para texto normal (4,5:1)', (foreground, background) => {
+    ['em-deep-green', 'em-background'],
+    ['em-deep-green', 'em-surface'],
+    ['em-surface', 'em-deep-green'],
+    ['em-success', 'em-background'],
+    ['em-success', 'em-surface'],
+    ['em-warning', 'em-background'],
+    ['em-warning', 'em-surface'],
+    ['em-danger', 'em-background'],
+    ['em-danger', 'em-surface'],
+    ['em-surface', 'em-danger'],
+    ['em-info', 'em-background'],
+    ['em-info', 'em-surface'],
+    ['em-ever-teal', 'em-surface'],
+    ['em-surface', 'em-ever-teal'],
+    ['em-surface', 'em-petrol'],
+    ['em-petrol', 'em-lime'],
+  ])('%s sobre %s', (foreground, background) => {
     expect(contrastRatio(readToken(foreground), readToken(background))).toBeGreaterThanOrEqual(4.5)
+  })
+})
+
+describe('tokens de cor — elementos gráficos e texto grande (3:1)', () => {
+  it.each([
+    ['em-ever-green', 'em-surface'],
+    ['em-lime', 'em-petrol'],
+    ['em-emerald', 'em-petrol'],
+  ])('%s sobre %s', (foreground, background) => {
+    expect(contrastRatio(readToken(foreground), readToken(background))).toBeGreaterThanOrEqual(3)
   })
 })

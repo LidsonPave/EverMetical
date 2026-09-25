@@ -137,12 +137,10 @@ Público ou privado no GitHub.
 ### D42 — Versão do TypeScript
 Usar TypeScript 6.0 (último compilador baseado em JavaScript). O pacote `typescript` 7.x usa o compilador nativo em Go, que não tem binário para Android (Termux: `@typescript/typescript-android-arm64` inexistente), e o typescript-eslint ainda exige TypeScript < 6.1. Rever quando o TypeScript 7.1+ tiver API estável, suporte do typescript-eslint e binário para Android.
 
-## Decisões necessárias (Fase 1)
+### D43 — Cores de interface, identidade do logo e acessibilidade
+1. **Deep Green (`#15803D`)** é o verde principal de interface: botões principais e texto/valores positivos. **Ever Green (`#16A34A`)** fica como destaque luminoso (ícones, elementos grandes), não como texto pequeno.
+2. **Cores do logo integradas:** lima `#80F062` (destaque, celebrações, ilustrações e momentos especiais — nunca texto pequeno nem elementos que exijam alto contraste), esmeralda `#08C585` (elementos gráficos da marca), petróleo `#002329` (branding, splash screen e base do futuro tema escuro). Detalhe em `03_COLOR_SYSTEM.md`.
+3. **Warning** passa de `#D97706` para `#B45309` (5,02:1 sobre branco).
+4. **Cor nunca é a única informação:** `+` em receitas/valores positivos quando apropriado, `−` em despesas, estados com texto e/ou ícone; não depender exclusivamente de verde/vermelho.
 
-### D43 — Contraste das cores de marca
-Medição WCAG (texto normal exige 4,5:1; texto grande e elementos gráficos 3:1):
-- texto branco sobre Ever Green: 3,30:1; Ever Green sobre branco: 3,30:1 — **não passam** para texto normal;
-- Warning sobre branco: 3,19:1 — **não passa** para texto normal;
-- passam: branco sobre Deep Green 5,02:1; branco sobre Ever Teal 5,47:1; Danger 4,83:1; Info 5,17:1; texto e texto secundário sobre os fundos acima de 7:1.
-
-[DECISÃO NECESSÁRIA] Cor dos botões primários preenchidos e dos valores positivos/avisos em texto. Proposta: Deep Green para botões preenchidos e texto verde; Ever Green para ícones, elementos grandes e decoração; um tom de aviso mais escuro apenas para texto.
+Todas as combinações aprovadas são verificadas por teste automático (`src/styles/tokens.test.ts`).
