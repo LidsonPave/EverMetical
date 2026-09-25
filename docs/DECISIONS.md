@@ -144,3 +144,6 @@ Usar TypeScript 6.0 (último compilador baseado em JavaScript). O pacote `typesc
 4. **Cor nunca é a única informação:** `+` em receitas/valores positivos quando apropriado, `−` em despesas, estados com texto e/ou ícone; não depender exclusivamente de verde/vermelho.
 
 Todas as combinações aprovadas são verificadas por teste automático (`src/styles/tokens.test.ts`).
+
+### D44 — Rotas com hash
+A navegação usa rotas com hash (`/#/movimentos`) em vez de caminhos normais. Funciona em qualquer alojamento estático sem configuração de servidor e não afecta a PWA instalada (o endereço não fica visível). Pode passar a rotas normais quando o alojamento for escolhido.

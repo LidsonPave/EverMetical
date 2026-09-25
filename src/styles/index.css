@@ -25,6 +25,8 @@
   --em-info: #2563eb;
   --em-warning: #b45309;
   --em-danger: #dc2626;
+
+  --em-bottom-nav-height: 4rem;
 }
 
 /* Só as cores oficiais ficam disponíveis como classes (sem a paleta padrão do Tailwind). */
@@ -61,4 +63,17 @@
   body {
     @apply bg-background font-sans text-text antialiased;
   }
+}
+
+/* Layout: navegação inferior e áreas seguras do ecrã (telemóveis com barra de gestos). */
+@utility h-bottom-nav {
+  height: var(--em-bottom-nav-height);
+}
+
+@utility pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+@utility pb-bottom-nav {
+  padding-bottom: calc(var(--em-bottom-nav-height) + env(safe-area-inset-bottom) + 1.5rem);
 }

@@ -1,0 +1,25 @@
+import { createHashRouter, Navigate, type RouteObject } from 'react-router'
+import { AppShell } from '../components/ui/AppShell'
+import { AccountsScreen } from '../features/accounts/AccountsScreen'
+import { BudgetsScreen } from '../features/budgets/BudgetsScreen'
+import { HomeScreen } from '../features/dashboard/HomeScreen'
+import { MoreScreen } from '../features/more/MoreScreen'
+import { TransactionsScreen } from '../features/transactions/TransactionsScreen'
+
+export const routes: RouteObject[] = [
+  {
+    path: '/',
+    element: <AppShell />,
+    children: [
+      { index: true, element: <HomeScreen /> },
+      { path: 'movimentos', element: <TransactionsScreen /> },
+      { path: 'orcamentos', element: <BudgetsScreen /> },
+      { path: 'contas', element: <AccountsScreen /> },
+      { path: 'mais', element: <MoreScreen /> },
+      { path: '*', element: <Navigate to="/" replace /> },
+    ],
+  },
+]
+
+/** Rotas com hash (D44): funcionam em qualquer alojamento estático. */
+export const router = createHashRouter(routes)
