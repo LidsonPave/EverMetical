@@ -100,7 +100,11 @@ describe('Devo (D23)', () => {
     )
     expect(partial.status).toBe('open')
     await expect(
-      settleDebt(debt.id, { accountId: carteira.id, amount: mt(3500), date: '2026-09-26' }, context),
+      settleDebt(
+        debt.id,
+        { accountId: carteira.id, amount: mt(3500), date: '2026-09-26' },
+        context,
+      ),
     ).rejects.toThrow(/Só faltam 3\s000\sMT\./)
 
     const paid = await settleDebt(

@@ -80,7 +80,9 @@ export function buildHomeData(ledger: Ledger): HomeData {
   const debts: HomeAlert[] = ledger.debts
     .filter((debt) => debt.status === 'open' && debt.dueDate)
     .map((debt) => summarizeDebt(debt, snapshot.transactions, snapshot.today))
-    .filter((summary) => summary.remaining > 0 && summary.daysToDue !== null && summary.daysToDue <= 3)
+    .filter(
+      (summary) => summary.remaining > 0 && summary.daysToDue !== null && summary.daysToDue <= 3,
+    )
     .sort((a, b) => (a.daysToDue ?? 0) - (b.daysToDue ?? 0))
     .map((summary) => ({
       kind: 'debt' as const,

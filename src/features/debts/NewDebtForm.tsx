@@ -73,7 +73,14 @@ export function NewDebtForm({
         )
       } else {
         await createDebt(
-          { direction, personName: person, amount, ...due, accountId: accountId ?? '', date: today },
+          {
+            direction,
+            personName: person,
+            amount,
+            ...due,
+            accountId: accountId ?? '',
+            date: today,
+          },
           context,
         )
       }
@@ -138,9 +145,7 @@ export function NewDebtForm({
             Escreve um valor maior do que zero, por exemplo 5 000.
           </p>
         ) : direction === 'payable' ? (
-          <p className="text-sm text-muted">
-            Se combinaram juros, escreve o total que vais pagar.
-          </p>
+          <p className="text-sm text-muted">Se combinaram juros, escreve o total que vais pagar.</p>
         ) : null}
       </div>
 

@@ -75,7 +75,9 @@ function SettleForm({ summary, accounts, balances, today, context, onDone }: Set
       className="flex flex-col gap-3 border-t border-border pt-3"
     >
       <label htmlFor={inputId} className="text-sm font-semibold">
-        {payable ? `Quanto pagaste a ${debt.personName}?` : `Quanto te devolveu ${debt.personName}?`}
+        {payable
+          ? `Quanto pagaste a ${debt.personName}?`
+          : `Quanto te devolveu ${debt.personName}?`}
       </label>
       <div className="flex items-center gap-2 rounded-xl border border-border bg-surface px-3 focus-within:border-primary">
         <input
@@ -197,10 +199,7 @@ function DebtCard({ summary, today, open, onToggle, children }: DebtCardProps) {
           {formatMoney(debt.originalAmount)}
         </span>
         <span className="block h-2 overflow-hidden rounded-full bg-border" aria-hidden="true">
-          <span
-            className="block h-2 rounded-full bg-secondary"
-            style={{ width: `${percent}%` }}
-          />
+          <span className="block h-2 rounded-full bg-secondary" style={{ width: `${percent}%` }} />
         </span>
         {due ? (
           <span
@@ -305,9 +304,7 @@ export function DebtsScreen({ context = defaultContext }: { context?: ServiceCon
           </span>
           <span className="text-3xl font-bold">{formatMoney(total)}</span>
           {!payable ? (
-            <span className="text-sm text-muted">
-              Não conta como teu até te devolverem.
-            </span>
+            <span className="text-sm text-muted">Não conta como teu até te devolverem.</span>
           ) : null}
         </section>
 
@@ -366,9 +363,7 @@ export function DebtsScreen({ context = defaultContext }: { context?: ServiceCon
 
         {settled.length > 0 ? (
           <section className="flex flex-col gap-2">
-            <h2 className="text-sm font-semibold text-muted">
-              {payable ? 'Pagas' : 'Recebidas'}
-            </h2>
+            <h2 className="text-sm font-semibold text-muted">{payable ? 'Pagas' : 'Recebidas'}</h2>
             <ul className="divide-y divide-border rounded-2xl border border-border bg-surface px-4">
               {settled.map(({ debt }) => (
                 <li key={debt.id} className="flex items-center gap-3 py-3">

@@ -60,15 +60,15 @@ function AlertItem({ alert }: { alert: HomeAlert }) {
               to: '/mais/dividas',
             }
           : {
-            icon: Target,
-            color: 'text-warning',
-            text:
-              alert.count === 1
-                ? `Uma meta precisa de ${formatMoney(alert.amount)} este mês.`
-                : `${alert.count} metas precisam de ${formatMoney(alert.amount)} este mês.`,
-            action: 'Ver metas',
-            to: '/orcamentos',
-          }
+              icon: Target,
+              color: 'text-warning',
+              text:
+                alert.count === 1
+                  ? `Uma meta precisa de ${formatMoney(alert.amount)} este mês.`
+                  : `${alert.count} metas precisam de ${formatMoney(alert.amount)} este mês.`,
+              action: 'Ver metas',
+              to: '/orcamentos',
+            }
   const Icon = view.icon
   return (
     <li className="flex items-center gap-2.5">

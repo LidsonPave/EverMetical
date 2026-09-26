@@ -42,7 +42,12 @@ describe('resumo de uma dívida (D23)', () => {
       ],
       '2026-09-26',
     )
-    expect(summary).toMatchObject({ settled: 200000, remaining: 300000, ratio: 0.4, overdue: false })
+    expect(summary).toMatchObject({
+      settled: 200000,
+      remaining: 300000,
+      ratio: 0.4,
+      overdue: false,
+    })
     expect(summary.daysToDue).toBe(96)
   })
 
@@ -57,7 +62,10 @@ describe('resumo de uma dívida (D23)', () => {
   })
 
   it('ignora movimentos de outras dívidas e nunca fica negativa', () => {
-    const other: Transaction = { ...tx('x', 'expense', -999, '2026-09-10'), source: { module: 'debt', refId: 'd2' } }
+    const other: Transaction = {
+      ...tx('x', 'expense', -999, '2026-09-10'),
+      source: { module: 'debt', refId: 'd2' },
+    }
     const summary = summarizeDebt(
       debt('payable'),
       [other, tx('p', 'expense', -600000, '2026-09-10')],
