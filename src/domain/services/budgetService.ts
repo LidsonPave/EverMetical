@@ -8,13 +8,7 @@ import type { Month } from '../dates'
 import { ValidationError } from '../errors'
 import type { Centavos } from '../money'
 import type { MonthlyAssignment } from '../models/monthlyAssignment'
-import {
-  defaultContext,
-  guardStorage,
-  timestampOf,
-  todayOf,
-  type ServiceContext,
-} from './context'
+import { defaultContext, guardStorage, timestampOf, todayOf, type ServiceContext } from './context'
 import { requireAmount, requireMonth, requirePositiveAmount } from './validation'
 
 async function requireExpenseCategory(database: EverMeticalDatabase, categoryId: string) {
@@ -41,7 +35,14 @@ async function adjustAssigned(
 
   const assignment: MonthlyAssignment = existing
     ? { ...existing, amount: existing.amount + delta, updatedAt: stamp }
-    : { id: context.createId(), categoryId, month, amount: delta, createdAt: stamp, updatedAt: stamp }
+    : {
+        id: context.createId(),
+        categoryId,
+        month,
+        amount: delta,
+        createdAt: stamp,
+        updatedAt: stamp,
+      }
   await database.monthlyAssignments.put(assignment)
   return assignment
 }

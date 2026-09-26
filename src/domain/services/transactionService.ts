@@ -55,7 +55,9 @@ async function record(
         const category = await database.categories.get(input.categoryId)
         if (!category || category.status !== 'active' || category.type !== type) {
           throw new ValidationError(
-            type === 'expense' ? 'Escolhe uma categoria de gasto.' : 'Escolhe a origem do dinheiro.',
+            type === 'expense'
+              ? 'Escolhe uma categoria de gasto.'
+              : 'Escolhe a origem do dinheiro.',
           )
         }
 

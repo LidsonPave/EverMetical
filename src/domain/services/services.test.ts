@@ -40,7 +40,10 @@ async function setup(context: ServiceContext) {
     { name: 'Carteira', type: 'cash', openingBalance: mt(2000) },
     context,
   )
-  const mpesa = await createAccount({ name: 'M-Pesa', type: 'mpesa', openingBalance: mt(3000) }, context)
+  const mpesa = await createAccount(
+    { name: 'M-Pesa', type: 'mpesa', openingBalance: mt(3000) },
+    context,
+  )
   const necessidades = await createCategoryGroup({ name: 'Necessidades', icon: '🏠' }, context)
   const emergencia = await createCategoryGroup({ name: 'Emergência', icon: '🚨' }, context)
   const expense = (groupId: string, name: string) =>
@@ -75,7 +78,12 @@ describe('serviços — exemplo da D22 gravado na base de dados', () => {
     expect((await getBudgetMonth('2026-09', context)).readyToAssign).toBe(0)
 
     await recordExpense(
-      { accountId: c.carteira.id, categoryId: c.alimentacao.id, amount: mt(2700), date: '2026-09-20' },
+      {
+        accountId: c.carteira.id,
+        categoryId: c.alimentacao.id,
+        amount: mt(2700),
+        date: '2026-09-20',
+      },
       context,
     )
     await recordExpense(
@@ -86,7 +94,12 @@ describe('serviços — exemplo da D22 gravado na base de dados', () => {
     expect(available(await getBudgetMonth('2026-09', context), c.alimentacao.id)).toBe(mt(-200))
 
     await moveMoney(
-      { fromCategoryId: c.fundo.id, toCategoryId: c.alimentacao.id, month: '2026-09', amount: mt(200) },
+      {
+        fromCategoryId: c.fundo.id,
+        toCategoryId: c.alimentacao.id,
+        month: '2026-09',
+        amount: mt(200),
+      },
       context,
     )
     await expectInvariant(context)
@@ -193,7 +206,12 @@ describe('serviços — validação (mensagens simples, nada é gravado)', () =>
 
     await expect(
       moveMoney(
-        { fromCategoryId: c.fundo.id, toCategoryId: c.salario.id, month: '2026-09', amount: mt(200) },
+        {
+          fromCategoryId: c.fundo.id,
+          toCategoryId: c.salario.id,
+          month: '2026-09',
+          amount: mt(200),
+        },
         context,
       ),
     ).rejects.toBeInstanceOf(ValidationError)
