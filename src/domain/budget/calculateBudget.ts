@@ -49,7 +49,9 @@ export const INFLOW_TYPES: ReadonlySet<TransactionType> = new Set<TransactionTyp
 
 /** Movimentos com data futura não contam antes da data (RO-08). */
 export function countedTransactions(snapshot: BudgetSnapshot): Transaction[] {
-  return snapshot.transactions.filter((transaction) => !isFutureDate(transaction.date, snapshot.today))
+  return snapshot.transactions.filter(
+    (transaction) => !isFutureDate(transaction.date, snapshot.today),
+  )
 }
 
 function key(categoryId: string, month: Month): string {

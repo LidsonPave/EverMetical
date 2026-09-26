@@ -99,7 +99,10 @@ const setembroCoberto = [
 
 describe('orçamento — exemplo da D22 (Setembro)', () => {
   it('saldos iniciais entram no Por distribuir (RO-01, RO-10)', () => {
-    const budget = calculateBudgetMonth(snapshot('2026-09-01', setembroTransactions.slice(0, 2), []), '2026-09')
+    const budget = calculateBudgetMonth(
+      snapshot('2026-09-01', setembroTransactions.slice(0, 2), []),
+      '2026-09',
+    )
     expect(budget.readyToAssign).toBe(mt(5000))
   })
 
@@ -140,7 +143,10 @@ describe('orçamento — passagem de mês', () => {
     const outubro = calculateBudgetMonth(data, '2026-10')
 
     expect(outubro.readyToAssign).toBe(mt(8000))
-    expect(category(outubro, 'transporte')).toMatchObject({ carryover: mt(200), available: mt(200) })
+    expect(category(outubro, 'transporte')).toMatchObject({
+      carryover: mt(200),
+      available: mt(200),
+    })
     expect(category(outubro, 'alimentacao')).toMatchObject({ carryover: 0, available: 0 })
     expect(outubro.uncoveredFromPreviousMonth).toEqual([])
     expect(checkBudgetInvariant(data).holds).toBe(true)
@@ -177,10 +183,11 @@ describe('orçamento — passagem de mês', () => {
   })
 
   it('retirar dinheiro de uma categoria (distribuído negativo) devolve-o ao Por distribuir (DN8)', () => {
-    const data = snapshot('2026-10-02', [...setembroTransactions, salario], [
-      ...setembroCoberto,
-      assignment('fundo', '2026-10', -300),
-    ])
+    const data = snapshot(
+      '2026-10-02',
+      [...setembroTransactions, salario],
+      [...setembroCoberto, assignment('fundo', '2026-10', -300)],
+    )
     const outubro = calculateBudgetMonth(data, '2026-10')
 
     expect(category(outubro, 'fundo')).toMatchObject({ carryover: mt(800), available: mt(500) })
@@ -247,7 +254,10 @@ describe('orçamento — contas, ajustes e reembolsos', () => {
   it('um reembolso aumenta o disponível da categoria', () => {
     const data = snapshot(
       '2026-09-26',
-      [...setembroTransactions, transaction('expense', 150, 'carteira', 'alimentacao', '2026-09-26')],
+      [
+        ...setembroTransactions,
+        transaction('expense', 150, 'carteira', 'alimentacao', '2026-09-26'),
+      ],
       setembroCoberto,
     )
 
@@ -301,7 +311,9 @@ describe('Xitique no orçamento (D22 §8, RO-16, RO-17)', () => {
   })
 
   it('5. o invariante mantém-se depois de pagamentos e recebimentos', () => {
-    expect(checkBudgetInvariant(snapshot('2026-09-26', [...base, recebimento], distribuido)).holds).toBe(true)
+    expect(
+      checkBudgetInvariant(snapshot('2026-09-26', [...base, recebimento], distribuido)).holds,
+    ).toBe(true)
   })
 })
 
@@ -319,7 +331,8 @@ describe('invariante financeiro (RO-14) em muitos cenários', () => {
     const categorias = ['alimentacao', 'transporte', 'energia', 'fundo', 'lazer']
     const contas = ['carteira', 'mpesa', 'emola']
     const meses: Month[] = ['2026-01', '2026-02', '2026-03', '2026-04', '2026-05', '2026-06']
-    const pick = <T>(next: () => number, list: readonly T[]): T => list[Math.floor(next() * list.length)] as T
+    const pick = <T>(next: () => number, list: readonly T[]): T =>
+      list[Math.floor(next() * list.length)] as T
 
     for (let seed = 1; seed <= 25; seed += 1) {
       const next = random(seed)
@@ -334,15 +347,25 @@ describe('invariante financeiro (RO-14) em muitos cenários', () => {
           const conta = pick(next, contas)
           const tipo = next()
           if (tipo < 0.2) {
-            transactions.push(transaction('income', Math.round(next() * 5000), conta, 'salario', data))
+            transactions.push(
+              transaction('income', Math.round(next() * 5000), conta, 'salario', data),
+            )
           } else if (tipo < 0.7) {
             transactions.push(
-              transaction('expense', -Math.round(next() * 1500), conta, pick(next, categorias), data),
+              transaction(
+                'expense',
+                -Math.round(next() * 1500),
+                conta,
+                pick(next, categorias),
+                data,
+              ),
             )
           } else if (tipo < 0.8) {
             transfers.push(transfer(conta, pick(next, contas), Math.round(next() * 800), data))
           } else if (tipo < 0.85) {
-            transactions.push(transaction('adjustment', Math.round(next() * 400) - 200, conta, null, data))
+            transactions.push(
+              transaction('adjustment', Math.round(next() * 400) - 200, conta, null, data),
+            )
           } else {
             const alvo = pick(next, categorias)
             const mesAlvo = next() < 0.8 ? mes : pick(next, meses)
@@ -357,7 +380,9 @@ describe('invariante financeiro (RO-14) em muitos cenários', () => {
       }
 
       for (const hoje of ['2026-01-15', '2026-03-31', '2026-04-01', '2026-06-28'] as const) {
-        const check = checkBudgetInvariant(snapshot(hoje, transactions, [...assignments.values()], transfers))
+        const check = checkBudgetInvariant(
+          snapshot(hoje, transactions, [...assignments.values()], transfers),
+        )
         expect(check.holds, `semente ${seed}, hoje ${hoje}`).toBe(true)
       }
     }
