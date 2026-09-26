@@ -147,3 +147,12 @@ Todas as combinações aprovadas são verificadas por teste automático (`src/st
 
 ### D44 — Rotas com hash
 A navegação usa rotas com hash (`/#/movimentos`) em vez de caminhos normais. Funciona em qualquer alojamento estático sem configuração de servidor e não afecta a PWA instalada (o endereço não fica visível). Pode passar a rotas normais quando o alojamento for escolhido.
+
+### D45 — Ícone e logo mantêm a imagem aprovada
+O símbolo e o logo mantêm exactamente a imagem aprovada; não são redesenhados. Isto substitui a recriação em SVG prevista na D35, que fica adiada (por exemplo, para impressão ou quando houver designer). Os ícones foram derivados da imagem original sem alterar o símbolo — apenas o fundo foi prolongado e o enquadramento ajustado:
+- `public/icons/icon-192.png` e `icon-512.png` — ícone `any`, igual ao aprovado, com os cantos transparentes (em vez de pretos);
+- `public/icons/icon-maskable-192.png` e `icon-maskable-512.png` — quadrado cheio, símbolo dentro da zona de segurança (raio de 38% do quadro, abaixo dos 40% exigidos);
+- `public/apple-touch-icon.png` (180 px) — quadrado cheio; o iOS arredonda os cantos;
+- `public/favicon.ico` (16, 32, 48 px) e `favicon-32.png` — enquadramento mais apertado, para ler bem em tamanho pequeno;
+- `docs/brand/EverMetical-logo.png` — logo completo com o slogan oficial **"Cada metical com um propósito."** em Inter, no lugar do slogan antigo.
+Os ficheiros são reproduzíveis com `docs/brand/gerar_icones.py`.
