@@ -97,7 +97,9 @@ describe('lista de movimentos (RF08)', () => {
       note: 'Mercado',
       amount: -35000,
       future: false,
+      editable: true,
     })
+    expect(history.days[2]?.entries[0]?.editable).toBe(false)
     expect(history.days[1]?.entries.map((entry) => [entry.title, entry.detail])).toEqual([
       ['Transferência', 'M-Pesa → Carteira'],
       ['Salário', 'M-Pesa'],

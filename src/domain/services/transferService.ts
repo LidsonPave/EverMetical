@@ -19,9 +19,42 @@ export interface RecordTransferInput {
  * Transfere dinheiro entre duas contas (RF07). Não é receita nem despesa e não mexe no
  * Por distribuir nem nas categorias: só muda onde o dinheiro está.
  */
-export async function recordTransfer(
+export function recordTransfer(
   input: RecordTransferInput,
   context: ServiceContext = defaultContext,
+): Promise<Transfer> {
+  return saveTransfer(input, context)
+}
+
+/** Corrige uma transferência (RF09). */
+export function updateTransfer(
+  id: string,
+  input: RecordTransferInput,
+  context: ServiceContext = defaultContext,
+): Promise<Transfer> {
+  return saveTransfer(input, context, id)
+}
+
+/** Apaga uma transferência (RF10). A confirmação é feita pela interface. */
+export async function deleteTransfer(
+  id: string,
+  context: ServiceContext = defaultContext,
+): Promise<void> {
+  const { database } = context
+  await guardStorage(() =>
+    database.transaction('rw', database.transfers, async () => {
+      if (!(await database.transfers.get(id))) {
+        throw new ValidationError('Este movimento já não existe.')
+      }
+      await database.transfers.delete(id)
+    }),
+  )
+}
+
+async function saveTransfer(
+  input: RecordTransferInput,
+  context: ServiceContext,
+  existingId?: string,
 ): Promise<Transfer> {
   const amount = requirePositiveAmount(input.amount)
   const date = requireDate(input.date)
@@ -34,6 +67,10 @@ export async function recordTransfer(
 
   return guardStorage(() =>
     database.transaction('rw', [database.accounts, database.transfers], async () => {
+      const existing = existingId === undefined ? undefined : await database.transfers.get(existingId)
+      if (existingId !== undefined && !existing) {
+        throw new ValidationError('Este movimento já não existe.')
+      }
       const source = await database.accounts.get(input.sourceAccountId)
       const destination = await database.accounts.get(input.destinationAccountId)
       if (
@@ -45,15 +82,15 @@ export async function recordTransfer(
         throw new ValidationError('Escolhe a conta de onde sai e a conta para onde vai.')
       }
       const transfer: Transfer = {
-        id: context.createId(),
+        id: existing?.id ?? context.createId(),
         sourceAccountId: source.id,
         destinationAccountId: destination.id,
         amount,
         date,
         ...(note ? { note } : {}),
-        createdAt: stamp,
+        createdAt: existing?.createdAt ?? stamp,
       }
-      await database.transfers.add(transfer)
+      await database.transfers.put(transfer)
       return transfer
     }),
   )

@@ -4,7 +4,8 @@ import { describe, expect, it } from 'vitest'
 import { createDatabase } from '../../data/db/database'
 import type { ServiceContext } from '../../domain/services/context'
 import { completeOnboarding } from '../../domain/services/onboardingService'
-import { AddTransactionScreen } from './AddTransactionScreen'
+import { recordExpense } from '../../domain/services/transactionService'
+import { AddTransactionScreen, EditTransactionScreen } from './AddTransactionScreen'
 import { TransactionsScreen } from './TransactionsScreen'
 
 let counter = 0
@@ -44,6 +45,7 @@ function renderAt(context: ServiceContext, path: string) {
       { path: '/', element: <h1>Início</h1> },
       { path: '/movimentos', element: <TransactionsScreen context={context} /> },
       { path: '/adicionar', element: <AddTransactionScreen context={context} /> },
+      { path: '/editar/:id', element: <EditTransactionScreen context={context} /> },
     ],
     { initialEntries: ['/', path], initialIndex: 1 },
   )
@@ -213,3 +215,69 @@ describe('transferir entre contas (RF07)', () => {
     expect(await context.database.transfers.count()).toBe(1)
   })
 })
+
+describe('corrigir e apagar movimentos (RF09, RF10)', () => {
+  async function withExpense() {
+    const context = await setup()
+    const accounts = await context.database.accounts.toArray()
+    const categories = await context.database.categories.toArray()
+    await recordExpense(
+      {
+        accountId: accounts[0]?.id ?? '',
+        categoryId: categories.find((category) => category.name === 'Alimentação')?.id ?? '',
+        amount: 35000,
+        date: '2026-09-26',
+      },
+      context,
+    )
+    return context
+  }
+
+  it('tocar num movimento abre-o já preenchido e guarda a correcção', async () => {
+    const context = await withExpense()
+    renderAt(context, '/movimentos')
+    fireEvent.click(await screen.findByRole('link', { name: /^Alimentação/ }))
+
+    expect(await screen.findByRole('heading', { name: 'Corrigir movimento' })).toBeInTheDocument()
+    expect(screen.queryByRole('group', { name: 'Tipo' })).not.toBeInTheDocument()
+    expect(screen.getByLabelText('Valor')).toHaveValue('350')
+    expect(screen.getByRole('button', { name: 'Alimentação' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    type('Valor', '400')
+    click('Guardar correcção')
+
+    expect(await screen.findByText(/Movimento corrigido/)).toBeInTheDocument()
+    expect(await screen.findByText('−400 MT')).toBeInTheDocument()
+    expect(await countExpenses(context)).toBe(1)
+  })
+
+  it('apagar pede confirmação e só depois apaga', async () => {
+    const context = await withExpense()
+    renderAt(context, '/movimentos')
+    fireEvent.click(await screen.findByRole('link', { name: /^Alimentação/ }))
+    await screen.findByRole('heading', { name: 'Corrigir movimento' })
+
+    click('Apagar movimento')
+    expect(screen.getByRole('alertdialog', { name: 'Apagar movimento' })).toBeInTheDocument()
+    click('Não apagar')
+    expect(await countExpenses(context)).toBe(1)
+
+    click('Apagar movimento')
+    click('Sim, apagar')
+
+    expect(await screen.findByText(/Movimento apagado/)).toBeInTheDocument()
+    expect(screen.queryByText('Alimentação')).not.toBeInTheDocument()
+    expect(await countExpenses(context)).toBe(0)
+  })
+
+  it('o saldo inicial não abre para corrigir', async () => {
+    const context = await setup()
+    renderAt(context, '/movimentos')
+
+    expect(await screen.findAllByText('Saldo inicial')).not.toHaveLength(0)
+    expect(screen.queryByRole('link', { name: /^Saldo inicial/ })).not.toBeInTheDocument()
+  })
+})
+

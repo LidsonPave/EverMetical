@@ -20,6 +20,8 @@ export interface HistoryEntry {
   date: LocalDate
   /** Data futura: ainda não conta nos saldos nem no orçamento (DN3). */
   future: boolean
+  /** Pode ser corrigido ou apagado aqui (despesas, receitas e transferências — RF09, RF10). */
+  editable: boolean
 }
 
 export interface HistoryDay {
@@ -74,6 +76,8 @@ export function buildHistory(input: HistoryInput): History {
         amount: transaction.amount,
         date: transaction.date,
         future: isFutureDate(transaction.date, input.today),
+        editable:
+          !transaction.source && (transaction.type === 'income' || transaction.type === 'expense'),
       },
     })),
     ...input.transfers.map((transfer) => ({
@@ -87,6 +91,7 @@ export function buildHistory(input: HistoryInput): History {
         amount: transfer.amount,
         date: transfer.date,
         future: isFutureDate(transfer.date, input.today),
+        editable: true,
       },
     })),
   ]

@@ -12,8 +12,15 @@ import { createAccount } from './accountService'
 import { createCategory } from './categoryService'
 import type { ServiceContext } from './context'
 import { loadLedger } from './ledgerService'
-import { INCOME_ORIGIN_ICON, recordExpense, recordIncome } from './transactionService'
-import { recordTransfer } from './transferService'
+import {
+  deleteTransaction,
+  INCOME_ORIGIN_ICON,
+  recordExpense,
+  recordIncome,
+  updateExpense,
+  updateIncome,
+} from './transactionService'
+import { deleteTransfer, recordTransfer, updateTransfer } from './transferService'
 
 const mt = (value: number): Centavos => Math.round(value * 100)
 
@@ -192,3 +199,103 @@ describe('transferências (RF07)', () => {
     expect(await context.database.transfers.count()).toBe(0)
   })
 })
+
+describe('corrigir e apagar movimentos (RF09, RF10)', () => {
+  async function scenario() {
+    const context = testContext()
+    const carteira = await createAccount(
+      { name: 'Carteira', type: 'cash', openingBalance: mt(5000) },
+      context,
+    )
+    const mpesa = await createAccount({ name: 'M-Pesa', type: 'mpesa', openingBalance: 0 }, context)
+    const salario = await createCategory(
+      { groupId: null, name: 'Salário', icon: INCOME_ORIGIN_ICON, type: 'income' },
+      context,
+    )
+    return { context, carteira, mpesa, salario }
+  }
+
+  it('corrigir uma receita mantém o id e a data de criação e recalcula tudo', async () => {
+    const { context, carteira, mpesa, salario } = await scenario()
+    const income = await recordIncome(
+      { accountId: carteira.id, categoryId: salario.id, amount: mt(800), date: '2026-09-26', note: 'x' },
+      context,
+    )
+
+    const updated = await updateIncome(
+      income.id,
+      { accountId: mpesa.id, originName: 'Biscates', amount: mt(1000), date: '2026-09-25' },
+      context,
+    )
+
+    expect(updated).toMatchObject({ id: income.id, createdAt: income.createdAt, amount: mt(1000) })
+    expect(updated.note).toBeUndefined()
+    const { snapshot } = await loadLedger(context)
+    expect(snapshot.transactions).toHaveLength(2)
+    expect(calculateAccountBalances(snapshot).get(mpesa.id)).toBe(mt(1000))
+    expect(calculateBudgetMonth(snapshot, '2026-09').readyToAssign).toBe(mt(6000))
+    expect(checkBudgetInvariant(snapshot).holds).toBe(true)
+  })
+
+  it('não muda o tipo nem mexe no saldo inicial', async () => {
+    const { context, carteira, salario } = await scenario()
+    const income = await recordIncome(
+      { accountId: carteira.id, categoryId: salario.id, amount: mt(100), date: '2026-09-26' },
+      context,
+    )
+    const opening = (await context.database.transactions.toArray()).find(
+      (transaction) => transaction.type === 'opening_balance',
+    )
+
+    await expect(
+      updateExpense(
+        income.id,
+        { accountId: carteira.id, categoryId: salario.id, amount: mt(1), date: '2026-09-26' },
+        context,
+      ),
+    ).rejects.toThrow('Não é possível mudar o tipo do movimento.')
+    await expect(deleteTransaction(opening?.id ?? '', context)).rejects.toThrow(
+      'Este movimento não pode ser alterado aqui.',
+    )
+    await expect(deleteTransaction('nao-existe', context)).rejects.toThrow(
+      'Este movimento já não existe.',
+    )
+  })
+
+  it('apagar uma receita tira-a do Por distribuir', async () => {
+    const { context, carteira, salario } = await scenario()
+    const income = await recordIncome(
+      { accountId: carteira.id, categoryId: salario.id, amount: mt(800), date: '2026-09-26' },
+      context,
+    )
+
+    await deleteTransaction(income.id, context)
+
+    const { snapshot } = await loadLedger(context)
+    expect(calculateBudgetMonth(snapshot, '2026-09').readyToAssign).toBe(mt(5000))
+    expect(checkBudgetInvariant(snapshot).holds).toBe(true)
+  })
+
+  it('corrige e apaga transferências', async () => {
+    const { context, carteira, mpesa } = await scenario()
+    const transfer = await recordTransfer(
+      { sourceAccountId: carteira.id, destinationAccountId: mpesa.id, amount: mt(500), date: '2026-09-26' },
+      context,
+    )
+
+    await updateTransfer(
+      transfer.id,
+      { sourceAccountId: carteira.id, destinationAccountId: mpesa.id, amount: mt(700), date: '2026-09-26' },
+      context,
+    )
+    let balances = calculateAccountBalances((await loadLedger(context)).snapshot)
+    expect(balances.get(mpesa.id)).toBe(mt(700))
+    expect(await context.database.transfers.count()).toBe(1)
+
+    await deleteTransfer(transfer.id, context)
+    balances = calculateAccountBalances((await loadLedger(context)).snapshot)
+    expect(balances.get(mpesa.id) ?? 0).toBe(0)
+    expect(balances.get(carteira.id)).toBe(mt(5000))
+  })
+})
+

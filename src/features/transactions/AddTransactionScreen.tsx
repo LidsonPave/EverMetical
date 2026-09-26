@@ -1,18 +1,29 @@
 import { CalendarClock, Info, TriangleAlert, X } from 'lucide-react'
 import { useMemo, useState } from 'react'
-import { useLocation, useNavigate, useSearchParams } from 'react-router'
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
 import { useOptionalSettings } from '../../app/providers/SettingsContext'
 import { ErrorState } from '../../components/feedback/ErrorState'
 import { Button } from '../../components/ui/Button'
 import { Chip } from '../../components/ui/Chip'
 import { calculateAccountBalances, calculateBudgetMonth } from '../../domain/budget/calculateBudget'
 import { isFutureDate, isLocalDate, monthOf } from '../../domain/dates'
-import { formatMoney, parseMoneyInput } from '../../domain/money'
+import { formatMoney, formatMoneyInput, parseMoneyInput } from '../../domain/money'
+import type { Transaction, Transfer } from '../../domain/models/transaction'
 import { emptyAnswers, suggestIncomeOrigins } from '../../domain/onboarding/suggestions'
 import { defaultContext, type ServiceContext } from '../../domain/services/context'
 import type { Ledger } from '../../domain/services/ledgerService'
-import { recordExpense, recordIncome } from '../../domain/services/transactionService'
-import { recordTransfer } from '../../domain/services/transferService'
+import {
+  deleteTransaction,
+  recordExpense,
+  recordIncome,
+  updateExpense,
+  updateIncome,
+} from '../../domain/services/transactionService'
+import {
+  deleteTransfer,
+  recordTransfer,
+  updateTransfer,
+} from '../../domain/services/transferService'
 import { useLedger } from './useLedger'
 
 type Kind = 'expense' | 'income' | 'transfer'
@@ -51,13 +62,68 @@ export function AddTransactionScreen({ context = defaultContext }: AddTransactio
   return <AddTransactionForm ledger={state.ledger} initialKind={initialKind} context={context} />
 }
 
+/** Movimento a corrigir (RF09): despesa, receita ou transferência. */
+type EditTarget =
+  | { kind: 'expense' | 'income'; transaction: Transaction }
+  | { kind: 'transfer'; transfer: Transfer }
+
+function findEditTarget(ledger: Ledger, id: string): EditTarget | null {
+  const transaction = ledger.snapshot.transactions.find((item) => item.id === id)
+  if (transaction && !transaction.source) {
+    if (transaction.type === 'expense' || transaction.type === 'income') {
+      return { kind: transaction.type, transaction }
+    }
+    return null
+  }
+  const transfer = ledger.snapshot.transfers.find((item) => item.id === id)
+  return transfer ? { kind: 'transfer', transfer } : null
+}
+
+/** Corrigir ou apagar um movimento (RF09, RF10). */
+export function EditTransactionScreen({ context = defaultContext }: AddTransactionScreenProps) {
+  const { state, reload } = useLedger(context)
+  const { id = '' } = useParams()
+
+  if (state.status === 'loading') return null
+  if (state.status === 'error') {
+    return (
+      <ErrorState
+        title="Não foi possível abrir"
+        message="Os teus dados continuam guardados neste dispositivo. Tenta novamente."
+        onRetry={reload}
+      />
+    )
+  }
+  const target = findEditTarget(state.ledger, id)
+  if (!target) {
+    return (
+      <div className="mx-auto flex max-w-xl flex-col gap-4 px-4 pt-16 text-center">
+        <h1 className="text-xl font-bold">Este movimento não pode ser alterado</h1>
+        <p className="text-muted">Pode ter sido apagado, ou é um saldo inicial.</p>
+        <Link to="/movimentos" className="font-semibold text-primary underline">
+          Voltar aos movimentos
+        </Link>
+      </div>
+    )
+  }
+  return (
+    <AddTransactionForm
+      ledger={state.ledger}
+      initialKind={target.kind}
+      editing={target}
+      context={context}
+    />
+  )
+}
+
 interface AddTransactionFormProps {
   ledger: Ledger
   initialKind: Kind
   context: ServiceContext
+  editing?: EditTarget
 }
 
-function AddTransactionForm({ ledger, initialKind, context }: AddTransactionFormProps) {
+function AddTransactionForm({ ledger, initialKind, context, editing }: AddTransactionFormProps) {
   const navigate = useNavigate()
   const location = useLocation()
   const answers = useOptionalSettings()?.settings.onboardingAnswers
@@ -66,18 +132,34 @@ function AddTransactionForm({ ledger, initialKind, context }: AddTransactionForm
   const activeAccounts = ledger.accounts.filter((account) => account.status === 'active')
   const canTransfer = activeAccounts.length >= 2
   const [kind, setKind] = useState<Kind>(
-    initialKind === 'transfer' && !canTransfer ? 'expense' : initialKind,
+    editing ? editing.kind : initialKind === 'transfer' && !canTransfer ? 'expense' : initialKind,
   )
-  const [amountText, setAmountText] = useState('')
-  const [categoryId, setCategoryId] = useState<string | null>(null)
-  const [origin, setOrigin] = useState<Origin | null>(null)
+  const editedTransaction = editing && editing.kind !== 'transfer' ? editing.transaction : null
+  const editedTransfer = editing?.kind === 'transfer' ? editing.transfer : null
+  const [amountText, setAmountText] = useState(() => {
+    const value = editedTransaction?.amount ?? editedTransfer?.amount
+    return value === undefined ? '' : formatMoneyInput(Math.abs(value))
+  })
+  const [categoryId, setCategoryId] = useState<string | null>(
+    editedTransaction?.type === 'expense' ? editedTransaction.categoryId : null,
+  )
+  const [origin, setOrigin] = useState<Origin | null>(
+    editedTransaction?.type === 'income' && editedTransaction.categoryId
+      ? { kind: 'existing', id: editedTransaction.categoryId }
+      : null,
+  )
+  const [confirmingDelete, setConfirmingDelete] = useState(false)
   const [otherName, setOtherName] = useState('')
   const [accountId, setAccountId] = useState<string | null>(
-    activeAccounts.length === 1 ? (activeAccounts[0]?.id ?? null) : null,
+    editedTransaction?.accountId ??
+      editedTransfer?.sourceAccountId ??
+      (activeAccounts.length === 1 ? (activeAccounts[0]?.id ?? null) : null),
   )
-  const [toAccountId, setToAccountId] = useState<string | null>(null)
-  const [date, setDate] = useState(today)
-  const [note, setNote] = useState('')
+  const [toAccountId, setToAccountId] = useState<string | null>(
+    editedTransfer?.destinationAccountId ?? null,
+  )
+  const [date, setDate] = useState(editedTransaction?.date ?? editedTransfer?.date ?? today)
+  const [note, setNote] = useState(editedTransaction?.note ?? editedTransfer?.note ?? '')
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -150,29 +232,34 @@ function AddTransactionForm({ ledger, initialKind, context }: AddTransactionForm
     setSaving(true)
     setError(null)
     const base = { accountId, amount, date, note }
+    const editId = editedTransaction?.id ?? editedTransfer?.id
     try {
       if (kind === 'transfer') {
-        await recordTransfer(
-          {
-            sourceAccountId: accountId,
-            destinationAccountId: toAccountId ?? '',
-            amount,
-            date,
-            note,
-          },
-          context,
-        )
+        const input = {
+          sourceAccountId: accountId,
+          destinationAccountId: toAccountId ?? '',
+          amount,
+          date,
+          note,
+        }
+        if (editId) await updateTransfer(editId, input, context)
+        else await recordTransfer(input, context)
       } else if (kind === 'expense') {
-        await recordExpense({ ...base, categoryId: categoryId ?? '' }, context)
-      } else if (origin?.kind === 'existing') {
-        await recordIncome({ ...base, categoryId: origin.id }, context)
+        const input = { ...base, categoryId: categoryId ?? '' }
+        if (editId) await updateExpense(editId, input, context)
+        else await recordExpense(input, context)
       } else {
-        const originName = origin?.kind === 'suggested' ? origin.name : otherName
-        await recordIncome({ ...base, originName }, context)
+        const input =
+          origin?.kind === 'existing'
+            ? { ...base, categoryId: origin.id }
+            : { ...base, originName: origin?.kind === 'suggested' ? origin.name : otherName }
+        if (editId) await updateIncome(editId, input, context)
+        else await recordIncome(input, context)
       }
       const notice: TransactionNotice = {
-        notice:
-          kind === 'expense'
+        notice: editId
+          ? 'Movimento corrigido. Saldos e orçamento actualizados.'
+          : kind === 'expense'
             ? 'Despesa registada.'
             : kind === 'income'
               ? 'Receita registada. Entrou no Por distribuir: dá-lhe uma missão.'
@@ -181,6 +268,22 @@ function AddTransactionForm({ ledger, initialKind, context }: AddTransactionForm
       void navigate('/movimentos', { replace: true, state: notice })
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : 'Não foi possível guardar.')
+      setSaving(false)
+    }
+  }
+
+  const remove = async () => {
+    setSaving(true)
+    setError(null)
+    try {
+      if (editedTransfer) await deleteTransfer(editedTransfer.id, context)
+      else if (editedTransaction) await deleteTransaction(editedTransaction.id, context)
+      const notice: TransactionNotice = {
+        notice: 'Movimento apagado. Saldos e orçamento actualizados.',
+      }
+      void navigate('/movimentos', { replace: true, state: notice })
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : 'Não foi possível apagar.')
       setSaving(false)
     }
   }
@@ -203,34 +306,36 @@ function AddTransactionForm({ ledger, initialKind, context }: AddTransactionForm
         >
           <X aria-hidden="true" size={24} />
         </button>
-        <h1 className="text-xl font-bold">Novo movimento</h1>
+        <h1 className="text-xl font-bold">{editing ? 'Corrigir movimento' : 'Novo movimento'}</h1>
       </div>
 
+      {editing ? null : (
       <div
-        className={`grid gap-1 rounded-2xl bg-border/60 p-1 ${canTransfer ? 'grid-cols-3' : 'grid-cols-2'}`}
-        role="group"
-        aria-label="Tipo"
-      >
-        {(
-          [
-            ['expense', 'Despesa'],
-            ['income', 'Receita'],
-            ...(canTransfer ? ([['transfer', 'Transferência']] as const) : []),
-          ] as const
-        ).map(([value, label]) => (
-          <button
-            key={value}
-            type="button"
-            aria-pressed={kind === value}
-            onClick={() => changeKind(value)}
-            className={`min-h-11 rounded-xl font-semibold focus-visible:outline-2 focus-visible:outline-primary ${
-              kind === value ? 'bg-surface text-text shadow-sm' : 'text-muted'
-            }`}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
+          className={`grid gap-1 rounded-2xl bg-border/60 p-1 ${canTransfer ? 'grid-cols-3' : 'grid-cols-2'}`}
+          role="group"
+          aria-label="Tipo"
+        >
+          {(
+            [
+              ['expense', 'Despesa'],
+              ['income', 'Receita'],
+              ...(canTransfer ? ([['transfer', 'Transferência']] as const) : []),
+            ] as const
+          ).map(([value, label]) => (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={kind === value}
+              onClick={() => changeKind(value)}
+              className={`min-h-11 rounded-xl font-semibold focus-visible:outline-2 focus-visible:outline-primary ${
+                kind === value ? 'bg-surface text-text shadow-sm' : 'text-muted'
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
 
       <div className="flex flex-col gap-1.5">
         <label htmlFor="valor" className="font-semibold">
@@ -446,12 +551,44 @@ function AddTransactionForm({ ledger, initialKind, context }: AddTransactionForm
         <Button type="submit" disabled={missing.length > 0 || saving}>
           {saving
             ? 'A guardar…'
-            : kind === 'expense'
+            : editing
+              ? 'Guardar correcção'
+              : kind === 'expense'
               ? 'Registar despesa'
               : kind === 'income'
                 ? 'Registar receita'
                 : 'Transferir'}
         </Button>
+        {editing ? (
+          confirmingDelete ? (
+            <div
+              role="alertdialog"
+              aria-label="Apagar movimento"
+              className="flex flex-col gap-3 rounded-2xl border border-danger p-4"
+            >
+              <p className="font-semibold">Apagar este movimento?</p>
+              <p className="text-sm text-muted">
+                Os saldos e o orçamento voltam a ser calculados sem ele. Não é possível desfazer.
+              </p>
+              <div className="grid grid-cols-2 gap-2">
+                <Button variant="text" onClick={() => setConfirmingDelete(false)}>
+                  Não apagar
+                </Button>
+                <Button
+                  variant="danger"
+                  disabled={saving}
+                  onClick={() => void remove()}
+                >
+                  Sim, apagar
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <Button variant="dangerText" onClick={() => setConfirmingDelete(true)}>
+              Apagar movimento
+            </Button>
+          )
+        ) : null}
       </div>
     </form>
   )

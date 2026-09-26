@@ -72,6 +72,10 @@ Adicionar
 2. Primeiros passos · N de 4, só o passo actual em destaque.
 3. Informação complementar, sem painéis cheios.
 
+## Corrigir e apagar movimentos (RF09, RF10)
+
+Movimentos → tocar numa despesa, receita ou transferência → o mesmo ecrã do registo, já preenchido (sem mudar o tipo) → **Guardar correcção**. **Apagar movimento** pede confirmação ("Apagar este movimento?" · Não apagar / Sim, apagar). Saldos e orçamento recalculam-se sozinhos. O saldo inicial não se edita aqui: corrige-se com um ajuste de saldo nas Contas (RO-11, próximo passo).
+
 ## Dashboard
 
 A ordem visual deve responder às perguntas mais importantes:

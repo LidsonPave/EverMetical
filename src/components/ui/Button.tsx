@@ -1,11 +1,13 @@
 import type { ButtonHTMLAttributes } from 'react'
 
-type ButtonVariant = 'primary' | 'text' | 'highlight'
+type ButtonVariant = 'primary' | 'text' | 'highlight' | 'danger' | 'dangerText'
 
 const variants: Record<ButtonVariant, string> = {
   primary: 'bg-primary text-surface disabled:bg-border disabled:text-muted',
   text: 'bg-transparent text-primary',
   highlight: 'bg-highlight text-brand-petrol',
+  danger: 'bg-danger text-surface disabled:bg-border disabled:text-muted',
+  dangerText: 'bg-transparent text-danger',
 }
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {

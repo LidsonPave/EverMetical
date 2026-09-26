@@ -33,8 +33,8 @@ function entryAmount(entry: HistoryEntry): { text: string; className: string } {
 function EntryRow({ entry, when }: { entry: HistoryEntry; when?: string }) {
   const Icon = entryIcon(entry)
   const amount = entryAmount(entry)
-  return (
-    <li className="flex items-center gap-3 py-3">
+  const content = (
+    <>
       <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-background">
         <Icon aria-hidden="true" size={20} className="text-muted" />
       </span>
@@ -47,6 +47,21 @@ function EntryRow({ entry, when }: { entry: HistoryEntry; when?: string }) {
         </span>
       </span>
       <span className={`shrink-0 font-semibold ${amount.className}`}>{amount.text}</span>
+    </>
+  )
+  return (
+    <li>
+      {entry.editable ? (
+        // Tocar num movimento abre-o para corrigir ou apagar (RF09, RF10).
+        <Link
+          to={`/editar/${entry.id}`}
+          className="flex items-center gap-3 rounded-xl py-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        >
+          {content}
+        </Link>
+      ) : (
+        <div className="flex items-center gap-3 py-3">{content}</div>
+      )}
     </li>
   )
 }

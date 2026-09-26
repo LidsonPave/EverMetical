@@ -4,7 +4,10 @@ import { AccountsScreen } from '../features/accounts/AccountsScreen'
 import { BudgetsScreen } from '../features/budgets/BudgetsScreen'
 import { HomeScreen } from '../features/dashboard/HomeScreen'
 import { MoreScreen } from '../features/more/MoreScreen'
-import { AddTransactionScreen } from '../features/transactions/AddTransactionScreen'
+import {
+  AddTransactionScreen,
+  EditTransactionScreen,
+} from '../features/transactions/AddTransactionScreen'
 import { TransactionsScreen } from '../features/transactions/TransactionsScreen'
 
 export const routes: RouteObject[] = [
@@ -22,6 +25,7 @@ export const routes: RouteObject[] = [
   },
   // Ecrã inteiro, sem a navegação inferior: registar despesa ou receita.
   { path: '/adicionar', element: <AddTransactionScreen /> },
+  { path: '/editar/:id', element: <EditTransactionScreen /> },
 ]
 
 /** Rotas com hash (D44): funcionam em qualquer alojamento estático. */

@@ -92,10 +92,65 @@ async function requireCategory(
   return category
 }
 
+/** Despesas e receitas podem ser corrigidas ou apagadas (RF09, RF10). */
+async function requireEditable(
+  database: EverMeticalDatabase,
+  id: string,
+  type?: CategoryType,
+): Promise<Transaction> {
+  const existing = await database.transactions.get(id)
+  if (!existing) {
+    throw new ValidationError('Este movimento já não existe.')
+  }
+  if (existing.source) {
+    throw new ValidationError('Este movimento corrige-se no Xitique ou nas Dívidas.')
+  }
+  if (existing.type !== 'income' && existing.type !== 'expense') {
+    throw new ValidationError('Este movimento não pode ser alterado aqui.')
+  }
+  if (type !== undefined && existing.type !== type) {
+    throw new ValidationError('Não é possível mudar o tipo do movimento.')
+  }
+  return existing
+}
+
+/** Corrige uma despesa (mesmos campos do registo). Os saldos e o orçamento recalculam-se sozinhos. */
+export function updateExpense(
+  id: string,
+  input: RecordTransactionInput,
+  context: ServiceContext = defaultContext,
+): Promise<Transaction> {
+  return record('expense', input, context, id)
+}
+
+/** Corrige uma receita (a origem pode ser uma já existente ou uma nova). */
+export function updateIncome(
+  id: string,
+  input: RecordIncomeInput,
+  context: ServiceContext = defaultContext,
+): Promise<Transaction> {
+  return record('income', input, context, id)
+}
+
+/** Apaga uma despesa ou receita (RF10). A confirmação é feita pela interface. */
+export async function deleteTransaction(
+  id: string,
+  context: ServiceContext = defaultContext,
+): Promise<void> {
+  const { database } = context
+  await guardStorage(() =>
+    database.transaction('rw', database.transactions, async () => {
+      await requireEditable(database, id)
+      await database.transactions.delete(id)
+    }),
+  )
+}
+
 async function record(
   type: CategoryType,
   input: RecordTransactionInput | RecordIncomeInput,
   context: ServiceContext,
+  existingId?: string,
 ): Promise<Transaction> {
   const amount = requirePositiveAmount(input.amount)
   const date = requireDate(input.date)
@@ -115,6 +170,8 @@ async function record(
       'rw',
       [database.accounts, database.categories, database.transactions],
       async () => {
+        const existing =
+          existingId === undefined ? undefined : await requireEditable(database, existingId, type)
         const account = await database.accounts.get(input.accountId)
         if (!account || account.status !== 'active') {
           throw new ValidationError('Escolhe uma conta.')
@@ -125,17 +182,17 @@ async function record(
             : await findOrCreateOrigin(originName, context, stamp)
 
         const transaction: Transaction = {
-          id: context.createId(),
+          id: existing?.id ?? context.createId(),
           type,
           amount: type === 'expense' ? -amount : amount,
           accountId: account.id,
           categoryId: category.id,
           date,
           ...(note ? { note } : {}),
-          createdAt: stamp,
+          createdAt: existing?.createdAt ?? stamp,
           updatedAt: stamp,
         }
-        await database.transactions.add(transaction)
+        await database.transactions.put(transaction)
         return transaction
       },
     ),
