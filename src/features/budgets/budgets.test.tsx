@@ -325,3 +325,58 @@ describe('dar só o que existe (D51)', () => {
     expect(screen.getByRole('button', { name: 'Dar dinheiro' })).toBeDisabled()
   })
 })
+
+describe('mudar de mês (D53)', () => {
+  it('planear o mês seguinte: o dinheiro fica guardado para esse mês', async () => {
+    const context = await setup()
+    render(<BudgetsScreen context={context} />)
+    await screen.findByText('Setembro de 2026')
+    expect(screen.getByRole('button', { name: 'Mês anterior' })).toBeDisabled()
+
+    click('Mês seguinte')
+    expect(screen.getByText('Outubro de 2026')).toBeInTheDocument()
+    expect(screen.getByText(/Estás a planear Outubro/)).toBeInTheDocument()
+    expect(row('Alimentação')).toHaveTextContent('1 800 MT')
+
+    fireEvent.click(row('Transporte'))
+    fireEvent.change(screen.getByLabelText('Quanto queres dar a Transporte?'), {
+      target: { value: '100' },
+    })
+    click('Dar dinheiro')
+    expect(await readyToAssign().findByText('2 600 MT')).toBeInTheDocument()
+    expect(row('Transporte')).toHaveTextContent('100 MT')
+
+    click('Voltar a Setembro')
+    expect(screen.getByText('Setembro de 2026')).toBeInTheDocument()
+    expect(row('Transporte')).toHaveTextContent('0 MT')
+    const assignments = await context.database.monthlyAssignments.toArray()
+    expect(assignments.map((item) => [item.month, item.amount])).toContainEqual(['2026-10', 10000])
+  })
+
+  it('um mês que já passou é só para consultar', async () => {
+    const context = await setup()
+    const [carteira] = await context.database.accounts.toArray()
+    const alimentacao = (await context.database.categories.toArray()).find(
+      (category) => category.name === 'Alimentação',
+    )
+    await recordExpense(
+      {
+        accountId: carteira?.id ?? '',
+        categoryId: alimentacao?.id ?? '',
+        amount: 5000,
+        date: '2026-08-20',
+      },
+      context,
+    )
+    render(<BudgetsScreen context={context} />)
+    await screen.findByText('Setembro de 2026')
+
+    click('Mês anterior')
+    expect(screen.getByText('Agosto de 2026')).toBeInTheDocument()
+    expect(screen.getByText(/já passou: é só para consultar/)).toBeInTheDocument()
+    fireEvent.click(row('Alimentação'))
+    expect(screen.queryByRole('button', { name: 'Dar dinheiro' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Mês anterior' })).toBeDisabled()
+  })
+})
+

@@ -217,6 +217,8 @@ interface TargetEditorProps {
   month: Month
   /** Quanto falta distribuir este mês para a meta (0 = cumprida). */
   needed: Centavos
+  /** Quanto a meta pede por mês (só é mostrado nas metas até uma data). */
+  perMonth: Centavos | null
   /** A meta já está atingida (tudo junto, ou o mês cumprido na meta mensal). */
   complete: boolean
   context: ServiceContext
@@ -237,6 +239,7 @@ export function TargetEditor({
   category,
   month,
   needed,
+  perMonth,
   complete,
   context,
   onSaved,
@@ -277,6 +280,9 @@ export function TargetEditor({
           {label ? (
             <>
               <span className="font-semibold">Meta: {label}</span>
+              {category.targetType === 'by_date' && perMonth !== null && !complete ? (
+                <span className="block">Precisa de {formatMoney(perMonth)} por mês.</span>
+              ) : null}
               <span className="block text-muted">
                 {category.targetType === 'by_date' && complete
                   ? 'Meta atingida: já juntaste tudo.'

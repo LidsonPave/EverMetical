@@ -1,4 +1,13 @@
-import { Circle, CircleCheck, Info, Target, TriangleAlert, type LucideIcon } from 'lucide-react'
+import {
+  ChevronLeft,
+  ChevronRight,
+  Circle,
+  CircleCheck,
+  Info,
+  Target,
+  TriangleAlert,
+  type LucideIcon,
+} from 'lucide-react'
 import { useState } from 'react'
 import { ErrorState } from '../../components/feedback/ErrorState'
 import { Button } from '../../components/ui/Button'
@@ -11,12 +20,19 @@ import {
 import {
   calculateCategoryState,
   categoryActions,
+  monthlyTargetAmount,
   targetProgress,
   type CategoryAction,
   type CategoryState,
   type TargetProgress,
 } from '../../domain/budget/categoryState'
-import { formatMonthLabel, formatMonthName, monthOf, type Month } from '../../domain/dates'
+import {
+  addMonths,
+  formatMonthLabel,
+  formatMonthName,
+  monthOf,
+  type Month,
+} from '../../domain/dates'
 import { formatMoney, formatMoneyInput, parseMoneyInput, type Centavos } from '../../domain/money'
 import type { Category } from '../../domain/models/category'
 import { changeAssigned, moveMoney } from '../../domain/services/budgetService'
@@ -337,10 +353,64 @@ function ProgressBar({ progress }: { progress: TargetProgress }) {
   )
 }
 
-/** Orçamentos (RF13, D22): Por distribuir e categorias como envelopes do mês actual. */
+interface MonthNavProps {
+  month: Month
+  currentMonth: Month
+  min: Month
+  max: Month
+  onChange: (month: Month) => void
+}
+
+/** Mudar de mês nos Orçamentos (D53): ‹ Setembro de 2026 › e "Voltar a …". */
+function MonthNav({ month, currentMonth, min, max, onChange }: MonthNavProps) {
+  const arrow =
+    'flex size-11 shrink-0 items-center justify-center rounded-xl text-text focus-visible:outline-2 focus-visible:outline-primary disabled:text-border'
+  return (
+    <nav
+      aria-label="Mês do orçamento"
+      className="mb-4 flex items-center gap-2 rounded-2xl border border-border bg-surface p-1"
+    >
+      <button
+        type="button"
+        aria-label="Mês anterior"
+        disabled={month <= min}
+        onClick={() => onChange(addMonths(month, -1))}
+        className={arrow}
+      >
+        <ChevronLeft aria-hidden="true" size={24} />
+      </button>
+      <span className="flex grow flex-col items-center py-1 text-center">
+        <span className="font-bold">{formatMonthLabel(month)}</span>
+        {month === currentMonth ? (
+          <span className="text-sm text-muted">Este mês</span>
+        ) : (
+          <button
+            type="button"
+            onClick={() => onChange(currentMonth)}
+            className="min-h-8 text-sm font-semibold text-primary focus-visible:outline-2 focus-visible:outline-primary"
+          >
+            Voltar a {formatMonthName(currentMonth)}
+          </button>
+        )}
+      </span>
+      <button
+        type="button"
+        aria-label="Mês seguinte"
+        disabled={month >= max}
+        onClick={() => onChange(addMonths(month, 1))}
+        className={arrow}
+      >
+        <ChevronRight aria-hidden="true" size={24} />
+      </button>
+    </nav>
+  )
+}
+
+/** Orçamentos (RF13, D22): Por distribuir e categorias como envelopes, mês a mês (D53). */
 export function BudgetsScreen({ context = defaultContext }: { context?: ServiceContext }) {
   const { state, reload } = useLedger(context)
   const [openId, setOpenId] = useState<string | null>(null)
+  const [viewMonth, setViewMonth] = useState<Month | null>(null)
 
   if (state.status === 'error') {
     return (
@@ -356,7 +426,19 @@ export function BudgetsScreen({ context = defaultContext }: { context?: ServiceC
   }
 
   const { ledger } = state
-  const month = monthOf(ledger.snapshot.today)
+  const currentMonth = monthOf(ledger.snapshot.today)
+  const month = viewMonth ?? currentMonth
+  // Meses que já passaram são só para consultar; o actual e os seguintes podem mudar (D53).
+  const readOnly = month < currentMonth
+  const firstMonth = [
+    ...ledger.snapshot.assignments.map((assignment) => assignment.month),
+    ...ledger.snapshot.transactions.map((transaction) => monthOf(transaction.date)),
+  ].reduce((earliest, item) => (item < earliest ? item : earliest), currentMonth)
+  const lastMonth = addMonths(currentMonth, 12)
+  const changeMonth = (next: Month) => {
+    setOpenId(null)
+    setViewMonth(next === currentMonth ? null : next)
+  }
   const budget = calculateBudgetMonth(ledger.snapshot, month)
   const summaries = new Map(budget.categories.map((summary) => [summary.categoryId, summary]))
   const summaryOf = (id: string): Summary => summaries.get(id) ?? EMPTY_SUMMARY
@@ -379,7 +461,14 @@ export function BudgetsScreen({ context = defaultContext }: { context?: ServiceC
 
   return (
     <>
-      <ScreenHeader title="Orçamentos" description={formatMonthLabel(month)} />
+      <ScreenHeader title="Orçamentos" />
+      <MonthNav
+        month={month}
+        currentMonth={currentMonth}
+        min={firstMonth}
+        max={lastMonth}
+        onChange={changeMonth}
+      />
 
       <div className="flex flex-col gap-4">
         <section
@@ -396,6 +485,24 @@ export function BudgetsScreen({ context = defaultContext }: { context?: ServiceC
                 : 'Distribuíste mais do que tens. Tira dinheiro de uma categoria.'}
           </span>
         </section>
+
+        {readOnly ? (
+          <p className="flex gap-2 rounded-xl bg-background p-3 text-sm">
+            <Info aria-hidden="true" size={18} className="shrink-0 text-muted" />
+            <span>
+              {formatMonthLabel(month)} já passou: é só para consultar. Para mudar o dinheiro, volta
+              a {formatMonthName(currentMonth)}.
+            </span>
+          </p>
+        ) : month > currentMonth ? (
+          <p className="flex gap-2 rounded-xl bg-primary/10 p-3 text-sm">
+            <Info aria-hidden="true" size={18} className="shrink-0 text-primary" />
+            <span>
+              Estás a planear {formatMonthName(month)}. O dinheiro que dás aqui fica guardado para
+              esse mês e só entra nas categorias quando ele chegar.
+            </span>
+          </p>
+        ) : null}
 
         {uncovered > 0 ? (
           <p className="flex gap-2 rounded-xl bg-warning/10 p-3 text-sm">
@@ -426,8 +533,11 @@ export function BudgetsScreen({ context = defaultContext }: { context?: ServiceC
                   <li key={category.id} className="py-2">
                     <button
                       type="button"
-                      aria-expanded={open}
-                      onClick={() => setOpenId(open ? null : category.id)}
+                      aria-expanded={readOnly ? undefined : open}
+                      aria-disabled={readOnly || undefined}
+                      onClick={() => {
+                        if (!readOnly) setOpenId(open ? null : category.id)
+                      }}
                       className="flex w-full items-center gap-3 rounded-xl py-1.5 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                     >
                       <span className="flex min-w-0 grow flex-col gap-0.5">
@@ -472,6 +582,11 @@ export function BudgetsScreen({ context = defaultContext }: { context?: ServiceC
                         category={category}
                         month={month}
                         needed={categoryState.needed}
+                        perMonth={monthlyTargetAmount(
+                          category,
+                          { categoryId: category.id, ...summary },
+                          month,
+                        )}
                         complete={progress?.complete ?? false}
                         context={context}
                         onSaved={() => {

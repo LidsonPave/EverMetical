@@ -206,3 +206,10 @@ Nos Orçamentos, **Dar** aceita no máximo o que está no Por distribuir (e **Ti
 
 ### D52 — Metas "até uma data" em meticais inteiros
 O valor que a meta pede por mês arredonda ao **metical** para cima (ex.: 500 MT até Novembro, a partir de Setembro → 167 MT por mês, e não 166,67 MT). Nunca pede mais do que falta; como o cálculo é refeito todos os meses a partir do que já está junto, o último mês pede o valor exacto (ex.: 166 MT). Substitui o arredondamento ao centavo da D22.
+
+### D53 — Orçamentos mês a mês
+No topo dos Orçamentos: **‹ Setembro de 2026 ›** e, fora do mês actual, "Voltar a Setembro". O Por distribuir é sempre o mesmo (é um só, como no YNAB).
+- **Meses seguintes** (até 12): para planear; "Dar" guarda dinheiro para esse mês ("Estás a planear Outubro…"). Continua a valer a D51 (só o que existe no Por distribuir).
+- **Meses que já passaram** (desde o primeiro mês com dados): só para consultar — as categorias não abrem acções. Simplifica para quem começa; corrigir o passado faz-se nos Movimentos.
+- Metas "até uma data" mostram também quanto pedem por mês ("Precisa de 1 667 MT por mês").
+
