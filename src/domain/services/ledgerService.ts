@@ -1,6 +1,7 @@
 import type { BudgetSnapshot } from '../budget/calculateBudget'
 import type { Account } from '../models/account'
 import type { Category, CategoryGroup } from '../models/category'
+import type { Debt } from '../models/debt'
 import { defaultContext, guardStorage, todayOf, type ServiceContext } from './context'
 
 /** Tudo o que os ecrãs de movimentos precisam, lido de uma só vez (leitura consistente). */
@@ -10,6 +11,7 @@ export interface Ledger {
   accounts: Account[]
   groups: CategoryGroup[]
   categories: Category[]
+  debts: Debt[]
 }
 
 export async function loadLedger(context: ServiceContext = defaultContext): Promise<Ledger> {
@@ -24,6 +26,7 @@ export async function loadLedger(context: ServiceContext = defaultContext): Prom
         database.transactions,
         database.transfers,
         database.monthlyAssignments,
+        database.debts,
       ],
       async () => ({
         snapshot: {
@@ -35,6 +38,7 @@ export async function loadLedger(context: ServiceContext = defaultContext): Prom
         accounts: await database.accounts.orderBy('sortOrder').toArray(),
         groups: await database.categoryGroups.orderBy('sortOrder').toArray(),
         categories: await database.categories.orderBy('sortOrder').toArray(),
+        debts: await database.debts.toArray(),
       }),
     ),
   )

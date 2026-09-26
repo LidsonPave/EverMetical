@@ -45,6 +45,7 @@ export const INFLOW_TYPES: ReadonlySet<TransactionType> = new Set<TransactionTyp
   'opening_balance',
   'adjustment',
   'xitique_payout',
+  'debt_in',
 ])
 
 /** Movimentos com data futura não contam antes da data (RO-08). */

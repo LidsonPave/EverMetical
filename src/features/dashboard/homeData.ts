@@ -80,6 +80,7 @@ export function buildHomeData(ledger: Ledger): HomeData {
     transfers: snapshot.transfers,
     accounts: ledger.accounts,
     categories: ledger.categories,
+    debts: ledger.debts,
   })
 
   return {

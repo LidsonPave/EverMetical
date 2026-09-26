@@ -69,7 +69,14 @@ Fechar após análise dos screenshots.
 **Fechada (2026-09-26):** modelo YNAB-like — dinheiro que já existe, Por distribuir, categorias como envelopes, distribuições mensais, saldo não gasto que transita, cobertura de gastos a mais e metas. Referência de comportamento financeiro, não de identidade nem de UX. Detalhe e regras em `D22_MODELO_ORCAMENTO.md`.
 
 ### D23 — Dívidas
-Base aprovada na D22 (§9, DN9). Modelo completo por fechar.
+**Fechada (2026-09-26).** Base na D22 (§9, DN9). Mais → Dívidas, abas **Devo** e **Devem-me**; registar uma dívida nunca muda saldos sem uma operação real.
+- **Devo — recebi o dinheiro:** entra na conta e no Por distribuir como movimento `debt_in`; **não é receita** (D23-a). **Fiado/crédito:** nada entra.
+- **Devo — categoria própria** "Dívida: <pessoa>" no grupo de sistema **Dívidas**, com meta "até a data" quando há data (D23-b). **Pagar** = despesa nessa categoria (`source` da dívida).
+- **Devem-me — emprestar:** sai da conta e da categoria **"Dinheiro emprestado"** (D23-c). **Receber de volta** = `debt_in` (Por distribuir, não é receita). O que me devem nunca conta como dinheiro disponível.
+- **Sem juros na V1** (D23-d): regista-se o total combinado. **Pagamentos parciais** livres, nunca acima do que falta (D23-e).
+- **Apagar** só sem pagamentos/devoluções (apaga também a entrada/saída inicial e a categoria própria sem dinheiro); com pagamentos, **arquiva-se** e o histórico fica (D23-f).
+- Quanto falta é calculado dos movimentos (não se guarda `remainingAmount`); `DebtPayment` é substituído por movimentos com `source` (D22 §9).
+- As categorias das dívidas não aparecem no registo normal de despesas: paga-se pelo ecrã das Dívidas.
 
 ### D24 — Xitique
 Parcialmente decidido na D22 (DN10): quota = gasto na categoria do grupo quando efectivamente paga; recebimento = operação própria `xitique_payout`, fora dos indicadores de receitas. Resto do modelo por fechar.

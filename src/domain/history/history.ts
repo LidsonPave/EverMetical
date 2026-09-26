@@ -2,6 +2,7 @@ import { addMonths, isFutureDate, monthOf, type LocalDate } from '../dates'
 import type { Centavos } from '../money'
 import type { Account } from '../models/account'
 import type { Category } from '../models/category'
+import type { Debt } from '../models/debt'
 import type { Transaction, TransactionType, Transfer } from '../models/transaction'
 
 export type HistoryKind = TransactionType | 'transfer'
@@ -46,12 +47,15 @@ export interface HistoryInput {
   transfers: readonly Transfer[]
   accounts: readonly Account[]
   categories: readonly Category[]
+  /** Para dar nome às entradas de dívidas ("Empréstimo: Tio João", "Devolução: Ana"). */
+  debts?: readonly Debt[]
 }
 
 const TYPE_TITLES: Record<Exclude<TransactionType, 'income' | 'expense'>, string> = {
   opening_balance: 'Saldo inicial',
   adjustment: 'Ajuste de saldo',
   xitique_payout: 'Recebimento do Xitique',
+  debt_in: 'Dívida',
 }
 
 interface Sortable {
@@ -64,6 +68,14 @@ export function buildHistory(input: HistoryInput): History {
   const accountNames = new Map(input.accounts.map((account) => [account.id, account.name]))
   const categoryNames = new Map(input.categories.map((category) => [category.id, category.name]))
   const accountName = (id: string) => accountNames.get(id) ?? 'Conta removida'
+  const debts = new Map((input.debts ?? []).map((debt) => [debt.id, debt]))
+  const debtTitle = (transaction: Transaction): string => {
+    const debt = transaction.source ? debts.get(transaction.source.refId) : undefined
+    if (!debt) return TYPE_TITLES.debt_in
+    return debt.direction === 'payable'
+      ? `Empréstimo: ${debt.personName}`
+      : `Devolução: ${debt.personName}`
+  }
 
   const items: Sortable[] = [
     ...input.transactions.map((transaction) => ({
@@ -74,7 +86,9 @@ export function buildHistory(input: HistoryInput): History {
         title:
           transaction.type === 'income' || transaction.type === 'expense'
             ? (categoryNames.get(transaction.categoryId ?? '') ?? 'Sem categoria')
-            : TYPE_TITLES[transaction.type],
+            : transaction.type === 'debt_in'
+              ? debtTitle(transaction)
+              : TYPE_TITLES[transaction.type],
         detail: accountName(transaction.accountId),
         ...(transaction.note ? { note: transaction.note } : {}),
         amount: transaction.amount,

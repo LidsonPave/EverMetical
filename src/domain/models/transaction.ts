@@ -1,9 +1,13 @@
 import type { LocalDate } from '../dates'
 import type { Centavos } from '../money'
 
-/** Tipos de movimento (D22 §7). Transferências entre contas são uma entidade à parte. */
+/**
+ * Tipos de movimento (D22 §7). Transferências entre contas são uma entidade à parte.
+ * `debt_in` (D23-a): dinheiro emprestado que recebo ou que me devolvem — entra na conta e no
+ * Por distribuir, mas não é receita.
+ */
 export type TransactionType =
-  'income' | 'expense' | 'opening_balance' | 'adjustment' | 'xitique_payout'
+  'income' | 'expense' | 'opening_balance' | 'adjustment' | 'xitique_payout' | 'debt_in'
 
 export interface TransactionSource {
   module: 'debt' | 'xitique'

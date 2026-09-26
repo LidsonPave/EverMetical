@@ -126,6 +126,7 @@ export function TransactionsScreen({ context = defaultContext }: { context?: Ser
         transfers: ledger.snapshot.transfers,
         accounts: ledger.accounts,
         categories: ledger.categories,
+        debts: ledger.debts,
       })
     : null
   const today: LocalDate = ledger?.snapshot.today ?? ''

@@ -66,26 +66,19 @@ IndexedDB através de Dexie.
 - createdAt
 - updatedAt
 
-### Debt
+### Debt (D23)
 - id
 - direction: payable | receivable
 - personName
-- originalAmount
-- remainingAmount
-- dueDate
-- status
-- note
+- originalAmount (centavos; total combinado, sem juros)
+- dueDate?
+- categoryId (devo: categoria própria "Dívida: <pessoa>"; devem-me: "Dinheiro emprestado")
+- status: open | settled | archived
+- note?
 - createdAt
 - updatedAt
 
-### DebtPayment
-- id
-- debtId
-- amount
-- accountId
-- date
-- note
-- createdAt
+Quanto falta = originalAmount − movimentos ligados (`source = { module: 'debt', refId }`): despesas (devo) ou `debt_in` (devem-me). Não há `remainingAmount` nem `DebtPayment`: cada pagamento é um movimento.
 
 ### XitiqueGroup
 - id

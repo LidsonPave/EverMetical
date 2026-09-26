@@ -31,7 +31,7 @@ function expense(id: string, categoryId: string, date: string): Transaction {
 }
 
 describe('schema da base de dados', () => {
-  it('migra da versão 1 para a 2 sem perder as configurações', async () => {
+  it('migra da versão 1 para a actual sem perder as configurações', async () => {
     const name = uniqueName()
     const legacy = new Dexie(name)
     legacy.version(1).stores({ settings: 'id' })
@@ -42,12 +42,12 @@ describe('schema da base de dados', () => {
     const database = createDatabase(name)
     await database.open()
 
-    expect(database.verno).toBe(2)
+    expect(database.verno).toBe(3)
     expect(await database.settings.get('app')).toEqual(createDefaultSettings())
     database.close()
   })
 
-  it('tem as tabelas do modelo de orçamento (D22)', async () => {
+  it('tem as tabelas do modelo de orçamento (D22) e das dívidas (D23)', async () => {
     const database = createDatabase(uniqueName())
     await database.open()
 
@@ -55,6 +55,7 @@ describe('schema da base de dados', () => {
       'accounts',
       'categories',
       'categoryGroups',
+      'debts',
       'monthlyAssignments',
       'settings',
       'transactions',

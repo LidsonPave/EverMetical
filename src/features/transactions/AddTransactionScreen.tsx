@@ -177,7 +177,9 @@ function AddTransactionForm({ ledger, initialKind, context, editing }: AddTransa
         (category) =>
           category.groupId === group.id &&
           category.type === 'expense' &&
-          category.status === 'active',
+          category.status === 'active' &&
+          // Categorias das dívidas só se usam pelo ecrã das Dívidas (Pagar), para contar certo.
+          !category.isSystem,
       ),
     }))
     .filter(({ categories }) => categories.length > 0)

@@ -115,3 +115,15 @@ export function formatMonthName(month: Month): string {
   }
   return MONTH_NAMES[Number(month.slice(5, 7)) - 1] ?? ''
 }
+
+/** Dias de `from` até `to` (negativo se `to` for anterior). */
+export function daysBetween(from: LocalDate, to: LocalDate): number {
+  if (!isLocalDate(from) || !isLocalDate(to)) {
+    throw new RangeError(`Data inválida: ${from}, ${to}`)
+  }
+  const toTime = (date: LocalDate) => {
+    const [year, month, day] = date.split('-').map(Number) as [number, number, number]
+    return Date.UTC(year, month - 1, day)
+  }
+  return Math.round((toTime(to) - toTime(from)) / 86_400_000)
+}
