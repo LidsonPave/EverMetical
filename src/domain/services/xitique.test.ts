@@ -84,7 +84,11 @@ describe('Xitique (D24, D22 §8)', () => {
   it('pagar a quota tira da categoria do grupo; não se paga a mesma volta duas vezes', async () => {
     const { context, carteira, group } = await setup()
 
-    await payContribution(group.id, { round: 1, accountId: carteira.id, date: '2026-09-15' }, context)
+    await payContribution(
+      group.id,
+      { round: 1, accountId: carteira.id, date: '2026-09-15' },
+      context,
+    )
     const { budget, balances, invariant } = await state(context)
     expect(balances.get(carteira.id)).toBe(mt(4000))
     expect(budget.categories.find((item) => item.categoryId === group.categoryId)?.available).toBe(
@@ -114,7 +118,11 @@ describe('Xitique (D24, D22 §8)', () => {
     expect(income).toBe(0)
     expect(invariant).toBe(true)
     await expect(
-      receivePayout(group.id, { accountId: carteira.id, amount: mt(1), date: '2026-09-26' }, context),
+      receivePayout(
+        group.id,
+        { accountId: carteira.id, amount: mt(1), date: '2026-09-26' },
+        context,
+      ),
     ).rejects.toThrow('Já registaste que recebeste neste grupo.')
     await expect(setMyTurn(group.id, 2, context)).rejects.toThrow('a tua vez não pode mudar')
   })
@@ -136,14 +144,22 @@ describe('Xitique (D24, D22 §8)', () => {
     const { context, carteira, group } = await setup()
     await setMyTurn(group.id, null, context)
     await expect(
-      receivePayout(group.id, { accountId: carteira.id, amount: mt(10), date: '2026-09-26' }, context),
+      receivePayout(
+        group.id,
+        { accountId: carteira.id, amount: mt(10), date: '2026-09-26' },
+        context,
+      ),
     ).rejects.toThrow('Primeiro diz qual é a tua vez.')
     await expect(setMyTurn(group.id, 5, context)).rejects.toThrow('entre a 1.ª e a 4.ª volta')
   })
 
   it('apagar só sem quotas; arquivar esconde o grupo', async () => {
     const { context, carteira, group } = await setup()
-    await payContribution(group.id, { round: 1, accountId: carteira.id, date: '2026-09-15' }, context)
+    await payContribution(
+      group.id,
+      { round: 1, accountId: carteira.id, date: '2026-09-15' },
+      context,
+    )
     await expect(deleteXitique(group.id, context)).rejects.toThrow('Em vez de apagar, arquiva-o')
     expect((await archiveXitique(group.id, context)).status).toBe('archived')
 

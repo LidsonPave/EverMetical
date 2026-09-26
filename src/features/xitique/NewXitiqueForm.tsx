@@ -52,8 +52,7 @@ export function NewXitiqueForm({ today, context, onCancel, onSaved }: NewXitique
     quota && membersValid && members !== null && dateValid
       ? {
           payout: payoutAmount({ contributionAmount: quota, memberCount: members }),
-          turnDate:
-            turn !== null && turn <= members ? roundDate(startDate, frequency, turn) : null,
+          turnDate: turn !== null && turn <= members ? roundDate(startDate, frequency, turn) : null,
         }
       : null
 

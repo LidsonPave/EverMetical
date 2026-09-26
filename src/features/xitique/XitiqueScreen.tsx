@@ -184,8 +184,9 @@ function GroupDetail({ summary, accounts, balances, today, context, onDone }: Gr
               {paying
                 ? confirmBox(
                     <p className="text-sm">
-                      Quota da {round.number}.ª volta: <strong>{formatMoney(group.contributionAmount)}</strong>.
-                      Sai da categoria "Xitique: {group.name}".
+                      Quota da {round.number}.ª volta:{' '}
+                      <strong>{formatMoney(group.contributionAmount)}</strong>. Sai da categoria
+                      "Xitique: {group.name}".
                     </p>,
                     () =>
                       void run(() =>

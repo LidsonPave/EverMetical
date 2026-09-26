@@ -22,7 +22,9 @@ export function roundDate(
 }
 
 /** Quanto recebo na minha vez (D24-a): quota × número de pessoas. */
-export function payoutAmount(group: Pick<XitiqueGroup, 'contributionAmount' | 'memberCount'>): Centavos {
+export function payoutAmount(
+  group: Pick<XitiqueGroup, 'contributionAmount' | 'memberCount'>,
+): Centavos {
   return group.contributionAmount * group.memberCount
 }
 

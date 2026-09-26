@@ -148,7 +148,8 @@ async function requireActiveGroup(
 
 async function linkedTransactions(database: EverMeticalDatabase, groupId: string) {
   return (await database.transactions.toArray()).filter(
-    (transaction) => transaction.source?.module === 'xitique' && transaction.source.refId === groupId,
+    (transaction) =>
+      transaction.source?.module === 'xitique' && transaction.source.refId === groupId,
   )
 }
 
@@ -301,7 +302,12 @@ export async function deleteXitique(
   await guardStorage(() =>
     database.transaction(
       'rw',
-      [database.categories, database.transactions, database.monthlyAssignments, database.xitiqueGroups],
+      [
+        database.categories,
+        database.transactions,
+        database.monthlyAssignments,
+        database.xitiqueGroups,
+      ],
       async () => {
         const group = await database.xitiqueGroups.get(groupId)
         if (!group) throw new ValidationError('Este grupo de Xitique já não existe.')
@@ -336,7 +342,12 @@ export async function archiveXitique(
   return guardStorage(() =>
     database.transaction(
       'rw',
-      [database.categories, database.transactions, database.monthlyAssignments, database.xitiqueGroups],
+      [
+        database.categories,
+        database.transactions,
+        database.monthlyAssignments,
+        database.xitiqueGroups,
+      ],
       async () => {
         const group = await requireActiveGroup(database, groupId)
         const budget = calculateBudgetMonth(
