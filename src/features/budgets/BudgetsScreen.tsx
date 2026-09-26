@@ -41,7 +41,7 @@ function statusView(state: CategoryState): { icon: LucideIcon; className: string
       return {
         icon: Target,
         className: 'text-warning',
-        label: `Faltam ${formatMoney(state.needed)} para a meta`,
+        label: `Este mês: faltam ${formatMoney(state.needed)} para a meta`,
       }
     case 'empty':
       return { icon: Circle, className: 'text-muted', label: 'Sem dinheiro' }

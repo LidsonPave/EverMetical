@@ -103,7 +103,7 @@ Prioridade: Gastaste mais → Falta para a meta → Vazia → Em dia (`src/domai
 | Estado | Condição | Texto (exemplo) |
 |---|---|---|
 | Gastaste mais | disponível < 0 | "Gastaste mais 200 MT" |
-| Falta para a meta | tem meta e o distribuído do mês é menor do que o necessário | "Faltam 300 MT para a meta" |
+| Falta para a meta | tem meta e o distribuído do mês é menor do que o necessário | "Este mês: faltam 300 MT para a meta" |
 | Em dia | meta cumprida (mesmo com o disponível a 0, se o dinheiro foi gasto como planeado), ou disponível > 0 sem meta | "Disponível" |
 | Vazia | disponível = 0 e sem meta | — |
 
