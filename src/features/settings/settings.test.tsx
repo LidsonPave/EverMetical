@@ -90,6 +90,7 @@ describe('Configurações (D54)', () => {
       'Não foi possível usar esta imagem',
     )
   })
+})
 
 describe('Segurança nas Configurações (D55)', () => {
   it('criar PIN, escolher quando bloquear e desligar com o PIN actual', async () => {
