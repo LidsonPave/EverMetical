@@ -15,12 +15,12 @@ import {
   type CategoryState,
 } from '../../domain/budget/categoryState'
 import { formatMonthLabel, monthOf, type Month } from '../../domain/dates'
-import { formatMoney, parseMoneyInput, type Centavos } from '../../domain/money'
+import { formatMoney, formatMoneyInput, parseMoneyInput, type Centavos } from '../../domain/money'
 import type { Category } from '../../domain/models/category'
 import { changeAssigned, moveMoney } from '../../domain/services/budgetService'
 import { defaultContext, type ServiceContext } from '../../domain/services/context'
 import { useLedger } from '../transactions/useLedger'
-import { CategorySettings, NewCategoryForm } from './CategoryManagement'
+import { CategorySettings, NewCategoryForm, TargetEditor } from './CategoryManagement'
 
 type Summary = Omit<CategoryMonthSummary, 'categoryId'>
 
@@ -235,6 +235,15 @@ function CategoryPanel({
             />
             <span className="font-semibold text-muted">MT</span>
           </div>
+          {mode === 'give' && state.needed > 0 ? (
+            <button
+              type="button"
+              onClick={() => setText(formatMoneyInput(state.needed))}
+              className="min-h-11 w-fit rounded-full border border-primary px-3.5 text-sm font-semibold text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            >
+              Dar o que falta para a meta ({formatMoney(state.needed)})
+            </button>
+          ) : null}
           {invalid ? (
             <p role="alert" className="text-sm font-medium text-danger">
               Escreve um valor maior do que zero, por exemplo 500 ou 150,50.
@@ -401,6 +410,19 @@ export function BudgetsScreen({ context = defaultContext }: { context?: ServiceC
                             available: summaryOf(other.id).available,
                           }))
                           .filter((other) => other.available > 0)}
+                        context={context}
+                        onSaved={() => {
+                          setOpenId(null)
+                          reload()
+                        }}
+                      />
+                    ) : null}
+                    {open ? (
+                      <TargetEditor
+                        key={`meta-${category.id}`}
+                        category={category}
+                        month={month}
+                        needed={categoryState.needed}
                         context={context}
                         onSaved={() => {
                           setOpenId(null)

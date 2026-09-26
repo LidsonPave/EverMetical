@@ -205,3 +205,51 @@ describe('gerir categorias nos Orçamentos', () => {
     expect(screen.getByRole('button', { name: /^Passeios/ })).toBeInTheDocument()
   })
 })
+
+describe('metas nos Orçamentos', () => {
+  it('define uma meta mensal e dá o que falta com um toque', async () => {
+    const context = await setup()
+    render(<BudgetsScreen context={context} />)
+    fireEvent.click(await screen.findByRole('button', { name: /^Transporte/ }))
+
+    expect(screen.getByText(/Sem meta/)).toBeInTheDocument()
+    click('Definir meta')
+    fireEvent.change(screen.getByLabelText('Quanto precisa por mês?'), {
+      target: { value: '600' },
+    })
+    click('Guardar meta')
+
+    const transporte = await screen.findByRole('button', { name: /^Transporte.*para a meta/ })
+    expect(transporte).toHaveTextContent('Faltam 600 MT para a meta')
+    fireEvent.click(transporte)
+    expect(screen.getByText('Meta: 600 MT por mês')).toBeInTheDocument()
+    click(/^Dar o que falta para a meta/)
+    expect(screen.getByLabelText('Quanto queres dar a Transporte?')).toHaveValue('600')
+    click('Dar dinheiro')
+
+    expect(await readyToAssign().findByText('2 100 MT')).toBeInTheDocument()
+    expect(row('Transporte')).toHaveTextContent('Disponível')
+  })
+
+  it('meta até uma data escolhe o mês numa lista e pode ser removida', async () => {
+    const context = await setup()
+    render(<BudgetsScreen context={context} />)
+    fireEvent.click(await screen.findByRole('button', { name: /^Passeios/ }))
+
+    click('Definir meta')
+    click('Juntar até uma data')
+    fireEvent.change(screen.getByLabelText('Quanto queres juntar?'), { target: { value: '3 000' } })
+    fireEvent.change(screen.getByLabelText('Até quando?'), { target: { value: '2026-12' } })
+    click('Guardar meta')
+
+    fireEvent.click(await screen.findByRole('button', { name: /^Passeios.*para a meta/ }))
+    expect(screen.getByText('Meta: 3 000 MT até Dezembro de 2026')).toBeInTheDocument()
+    click('Mudar meta')
+    click('Remover meta')
+
+    await waitFor(() => expect(row('Passeios')).toHaveTextContent('Disponível'))
+    fireEvent.click(row('Passeios'))
+    expect(screen.getByText(/Sem meta/)).toBeInTheDocument()
+  })
+})
+

@@ -3,12 +3,14 @@ import { describe, expect, it } from 'vitest'
 import { createDatabase } from '../../data/db/database'
 import type { Centavos } from '../money'
 import { createAccount } from './accountService'
-import { changeAssigned } from './budgetService'
+import { changeAssigned, getBudgetMonth } from './budgetService'
+import { calculateCategoryState } from '../budget/categoryState'
 import {
   archiveCategory,
   createCategory,
   createCategoryGroup,
   renameCategory,
+  setCategoryTarget,
 } from './categoryService'
 import type { ServiceContext } from './context'
 import { recordExpense } from './transactionService'
@@ -90,3 +92,58 @@ describe('gerir categorias', () => {
     )
   })
 })
+
+describe('metas (D22 §6, DN6)', () => {
+  it('define uma meta mensal e o estado passa a pedir o que falta', async () => {
+    const { context, alimentacao } = await setup()
+
+    const withTarget = await setCategoryTarget(
+      alimentacao.id,
+      { type: 'monthly', amount: mt(1500) },
+      context,
+    )
+    expect(withTarget).toMatchObject({ targetType: 'monthly', targetAmount: mt(1500) })
+    expect(withTarget.targetMonth).toBeUndefined()
+
+    await changeAssigned({ categoryId: alimentacao.id, month: '2026-09', amount: mt(1000) }, context)
+    const summary = (await getBudgetMonth('2026-09', context)).categories.find(
+      (item) => item.categoryId === alimentacao.id,
+    )
+    expect(summary).toBeDefined()
+    if (summary) {
+      expect(calculateCategoryState(withTarget, summary, '2026-09')).toMatchObject({
+        status: 'underfunded',
+        needed: mt(500),
+      })
+    }
+  })
+
+  it('troca para uma meta até uma data e depois remove', async () => {
+    const { context, alimentacao } = await setup()
+    await setCategoryTarget(alimentacao.id, { type: 'monthly', amount: mt(100) }, context)
+
+    const byDate = await setCategoryTarget(
+      alimentacao.id,
+      { type: 'by_date', amount: mt(6000), month: '2027-01' },
+      context,
+    )
+    expect(byDate).toMatchObject({ targetType: 'by_date', targetAmount: mt(6000), targetMonth: '2027-01' })
+
+    const removed = await setCategoryTarget(alimentacao.id, null, context)
+    expect(removed.targetType).toBeUndefined()
+    expect(removed.targetAmount).toBeUndefined()
+    expect(removed.targetMonth).toBeUndefined()
+  })
+
+  it('recusa valor zero e meses que já passaram', async () => {
+    const { context, alimentacao } = await setup()
+
+    await expect(
+      setCategoryTarget(alimentacao.id, { type: 'monthly', amount: 0 }, context),
+    ).rejects.toThrow('O valor tem de ser maior do que zero.')
+    await expect(
+      setCategoryTarget(alimentacao.id, { type: 'by_date', amount: mt(10), month: '2026-08' }, context),
+    ).rejects.toThrow('Escolhe este mês ou um mês a seguir.')
+  })
+})
+

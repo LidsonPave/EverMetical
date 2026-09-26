@@ -1,10 +1,11 @@
 import type { EverMeticalDatabase } from '../../data/db/database'
 import { calculateBudgetMonth } from '../budget/calculateBudget'
-import { monthOf } from '../dates'
+import { isMonth, monthOf, type Month } from '../dates'
 import { ValidationError } from '../errors'
+import type { Centavos } from '../money'
 import type { Category, CategoryGroup, CategoryType } from '../models/category'
 import { defaultContext, guardStorage, timestampOf, todayOf, type ServiceContext } from './context'
-import { requireName } from './validation'
+import { requireName, requirePositiveAmount } from './validation'
 
 /** "Alimentação" e "alimentacao" são o mesmo nome. */
 function sameName(a: string, b: string): boolean {
@@ -179,3 +180,43 @@ export async function archiveCategory(
     ),
   )
 }
+
+/** Meta de uma categoria (D22 §6, DN6): por mês, ou juntar um valor até um mês. */
+export type CategoryTargetInput =
+  { type: 'monthly'; amount: Centavos } | { type: 'by_date'; amount: Centavos; month: Month }
+
+/** Define, muda ou remove (`null`) a meta de uma categoria de gasto. */
+export async function setCategoryTarget(
+  id: string,
+  target: CategoryTargetInput | null,
+  context: ServiceContext = defaultContext,
+): Promise<Category> {
+  const { database } = context
+  const currentMonth = monthOf(todayOf(context))
+  if (target) {
+    requirePositiveAmount(target.amount)
+    if (target.type === 'by_date' && (!isMonth(target.month) || target.month < currentMonth)) {
+      throw new ValidationError('Escolhe este mês ou um mês a seguir.')
+    }
+  }
+  return guardStorage(() =>
+    database.transaction('rw', database.categories, async () => {
+      const category = await requireActiveCategory(database, id)
+      if (category.type !== 'expense') {
+        throw new ValidationError('Só as categorias de gasto têm metas.')
+      }
+      const updated: Category = { ...category, updatedAt: timestampOf(context) }
+      delete updated.targetType
+      delete updated.targetAmount
+      delete updated.targetMonth
+      if (target) {
+        updated.targetType = target.type
+        updated.targetAmount = target.amount
+        if (target.type === 'by_date') updated.targetMonth = target.month
+      }
+      await database.categories.put(updated)
+      return updated
+    }),
+  )
+}
+

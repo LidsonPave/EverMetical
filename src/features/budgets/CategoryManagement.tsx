@@ -1,12 +1,21 @@
-import { Plus } from 'lucide-react'
+import { Plus, Target } from 'lucide-react'
 import { useState } from 'react'
 import { Button } from '../../components/ui/Button'
-import type { Centavos } from '../../domain/money'
+import { Chip } from '../../components/ui/Chip'
+import { addMonths, formatMonthLabel, type Month } from '../../domain/dates'
+import {
+  formatMoney,
+  formatMoneyInput,
+  parseMoneyInput,
+  type Centavos,
+} from '../../domain/money'
 import type { Category, CategoryGroup } from '../../domain/models/category'
 import {
   archiveCategory,
   createCategory,
   renameCategory,
+  setCategoryTarget,
+  type CategoryTargetInput,
 } from '../../domain/services/categoryService'
 import type { ServiceContext } from '../../domain/services/context'
 
@@ -202,6 +211,183 @@ export function NewCategoryForm({ group, context, onSaved }: NewCategoryFormProp
           Criar categoria
         </Button>
       </div>
+    </form>
+  )
+}
+
+interface TargetEditorProps {
+  category: Category
+  /** Mês actual ('AAAA-MM'). */
+  month: Month
+  /** Quanto falta distribuir este mês para a meta (0 = cumprida). */
+  needed: Centavos
+  context: ServiceContext
+  onSaved: () => void
+}
+
+/** Texto curto da meta: "1 500 MT por mês" ou "6 000 MT até Janeiro de 2027". */
+function targetLabel(category: Category): string | null {
+  if (category.targetAmount === undefined) return null
+  if (category.targetType === 'by_date' && category.targetMonth) {
+    return `${formatMoney(category.targetAmount)} até ${formatMonthLabel(category.targetMonth)}`
+  }
+  return `${formatMoney(category.targetAmount)} por mês`
+}
+
+/** Definir, mudar ou remover a meta da categoria (D22 §6). */
+export function TargetEditor({ category, month, needed, context, onSaved }: TargetEditorProps) {
+  const label = targetLabel(category)
+  const [editing, setEditing] = useState(false)
+  const [type, setType] = useState<'monthly' | 'by_date'>(category.targetType ?? 'monthly')
+  const [amountText, setAmountText] = useState(
+    category.targetAmount === undefined ? '' : formatMoneyInput(category.targetAmount),
+  )
+  const [targetMonth, setTargetMonth] = useState(category.targetMonth ?? addMonths(month, 3))
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  const amount = amountText.trim() === '' ? null : parseMoneyInput(amountText)
+  const valid = amount !== null && amount > 0
+  const months = Array.from({ length: 36 }, (_, index) => addMonths(month, index))
+  const amountId = `meta-valor-${category.id}`
+  const monthId = `meta-mes-${category.id}`
+
+  const run = async (target: CategoryTargetInput | null) => {
+    setSaving(true)
+    setError(null)
+    try {
+      await setCategoryTarget(category.id, target, context)
+      onSaved()
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : 'Não foi possível guardar.')
+      setSaving(false)
+    }
+  }
+
+  if (!editing) {
+    return (
+      <div className="mt-2 flex items-center gap-2 rounded-xl bg-background p-3">
+        <Target aria-hidden="true" size={18} className="shrink-0 text-primary" />
+        <span className="grow text-sm">
+          {label ? (
+            <>
+              <span className="font-semibold">Meta: {label}</span>
+              <span className="block text-muted">
+                {needed > 0
+                  ? `Este mês faltam ${formatMoney(needed)}.`
+                  : 'Este mês já está cumprida.'}
+              </span>
+            </>
+          ) : (
+            <span className="text-muted">Sem meta. Uma meta diz quanto esta categoria precisa.</span>
+          )}
+        </span>
+        <button
+          type="button"
+          onClick={() => setEditing(true)}
+          className="min-h-11 shrink-0 px-1 text-sm font-semibold text-primary focus-visible:outline-2 focus-visible:outline-primary"
+        >
+          {label ? 'Mudar meta' : 'Definir meta'}
+        </button>
+      </div>
+    )
+  }
+
+  return (
+    <form
+      noValidate
+      data-hide-add-button
+      aria-label="Meta"
+      onSubmit={(event) => {
+        event.preventDefault()
+        if (amount === null || !valid) return
+        void run(
+          type === 'monthly'
+            ? { type: 'monthly', amount }
+            : { type: 'by_date', amount, month: targetMonth },
+        )
+      }}
+      className="mt-2 flex flex-col gap-3 rounded-xl bg-background p-3"
+    >
+      <fieldset className="flex flex-col gap-2">
+        <legend className="mb-1 text-sm font-semibold">Que tipo de meta?</legend>
+        <div className="flex flex-wrap gap-2">
+          <Chip selected={type === 'monthly'} onClick={() => setType('monthly')}>
+            Todos os meses
+          </Chip>
+          <Chip selected={type === 'by_date'} onClick={() => setType('by_date')}>
+            Juntar até uma data
+          </Chip>
+        </div>
+      </fieldset>
+
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor={amountId} className="text-sm font-semibold">
+          {type === 'monthly' ? 'Quanto precisa por mês?' : 'Quanto queres juntar?'}
+        </label>
+        <div className="flex items-center gap-2 rounded-xl border border-border bg-surface px-3 focus-within:border-primary">
+          <input
+            id={amountId}
+            type="text"
+            inputMode="decimal"
+            autoComplete="off"
+            placeholder="0"
+            value={amountText}
+            aria-invalid={amountText.trim() !== '' && !valid}
+            onChange={(event) => setAmountText(event.target.value)}
+            className="h-12 min-w-0 grow bg-transparent text-lg font-bold focus:outline-none"
+          />
+          <span className="font-semibold text-muted">MT</span>
+        </div>
+      </div>
+
+      {type === 'by_date' ? (
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor={monthId} className="text-sm font-semibold">
+            Até quando?
+          </label>
+          <select
+            id={monthId}
+            value={targetMonth}
+            onChange={(event) => setTargetMonth(event.target.value)}
+            className={INPUT_CLASS}
+          >
+            {months.map((option) => (
+              <option key={option} value={option}>
+                {formatMonthLabel(option)}
+              </option>
+            ))}
+          </select>
+          <p className="text-sm text-muted">
+            A app divide o que falta pelos meses até lá e diz quanto dar em cada mês.
+          </p>
+        </div>
+      ) : null}
+
+      {amountText.trim() !== '' && !valid ? (
+        <p role="alert" className="text-sm font-medium text-danger">
+          Escreve um valor maior do que zero, por exemplo 500 ou 150,50.
+        </p>
+      ) : null}
+      {error ? (
+        <p role="alert" className="text-sm font-medium text-danger">
+          {error}
+        </p>
+      ) : null}
+
+      <div className="grid grid-cols-2 gap-2">
+        <Button variant="text" onClick={() => setEditing(false)}>
+          Cancelar
+        </Button>
+        <Button type="submit" disabled={!valid || saving}>
+          Guardar meta
+        </Button>
+      </div>
+      {label ? (
+        <Button variant="dangerText" disabled={saving} onClick={() => void run(null)}>
+          Remover meta
+        </Button>
+      ) : null}
     </form>
   )
 }

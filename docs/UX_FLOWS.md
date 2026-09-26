@@ -110,6 +110,8 @@ Aprovado na D48. Cartão do Por distribuir no topo; categorias por grupo com:
 
 Ao tocar numa categoria: "Este mês: distribuído X · gasto Y" e só as acções possíveis — positiva: Dar + Tirar; a 0: Dar; negativa: Cobrir + Dar.
 
+Metas (DN6), dentro da categoria aberta: "Meta: 600 MT por mês · Este mês faltam X" ou "Sem meta" → **Definir meta / Mudar meta**: *Todos os meses* (quanto precisa por mês) ou *Juntar até uma data* (quanto juntar e até que mês, numa lista). **Remover meta** no mesmo sítio. Em **Dar**, quando falta dinheiro para a meta, um toque em "Dar o que falta para a meta (X)" preenche o valor.
+
 Gerir categorias (sem ecrã à parte): no fim de cada grupo, **Nova categoria em …** (começa a 0 MT); dentro da categoria aberta, o botão discreto **Mudar nome ou arquivar**. Nomes não se repetem (maiúsculas e acentos contam como iguais). Só se arquiva uma categoria a 0 MT e sem distribuições em meses futuros, com confirmação; o histórico mantém-se.
 
 Cores devem ser complementares ao texto, nunca a única forma de comunicar estado.
