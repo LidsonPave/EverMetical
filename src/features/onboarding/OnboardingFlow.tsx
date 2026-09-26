@@ -1,0 +1,184 @@
+import { useState } from 'react'
+import type { AccountType } from '../../domain/models/account'
+import { parseMoneyInput } from '../../domain/money'
+import { QUESTIONS, SUGGESTED_GROUPS } from '../../domain/onboarding/catalog'
+import {
+  emptyAnswers,
+  suggestCategories,
+  toggleOption,
+  type OnboardingAnswers,
+} from '../../domain/onboarding/suggestions'
+import { defaultContext, type ServiceContext } from '../../domain/services/context'
+import { completeOnboarding } from '../../domain/services/onboardingService'
+import { CategoriesStep } from './CategoriesStep'
+import { DistributeStep } from './DistributeStep'
+import { MoneyStep } from './MoneyStep'
+import { NameStep } from './NameStep'
+import { ONBOARDING_ACCOUNTS } from './onboardingAccounts'
+import { QuestionStep } from './QuestionStep'
+import { WelcomeStep } from './WelcomeStep'
+
+type Step = 'welcome' | 'name' | 'money' | 'categories' | 'question' | 'distribute'
+
+interface OnboardingFlowProps {
+  onComplete: () => void
+  /** Substituível nos testes. */
+  context?: ServiceContext
+}
+
+/**
+ * Primeiro acesso (D47): nada é gravado até "Concluir"; aí tudo é gravado numa única
+ * transacção (completeOnboarding).
+ */
+export function OnboardingFlow({ onComplete, context = defaultContext }: OnboardingFlowProps) {
+  const [step, setStep] = useState<Step>('welcome')
+  const [name, setName] = useState('')
+  const [amounts, setAmounts] = useState<Partial<Record<AccountType, string>>>({})
+  const [selected, setSelected] = useState<string[]>([])
+  const [answers, setAnswers] = useState<OnboardingAnswers>(emptyAnswers)
+  const [usedHelp, setUsedHelp] = useState(false)
+  const [questionIndex, setQuestionIndex] = useState(0)
+  const [assignments, setAssignments] = useState<Record<string, string>>({})
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  const accounts = ONBOARDING_ACCOUNTS.map((account) => ({
+    name: account.name,
+    type: account.type,
+    openingBalance: parseMoneyInput(amounts[account.type] ?? '') ?? 0,
+  }))
+  const total = accounts.reduce((sum, account) => sum + account.openingBalance, 0)
+  const chosen = SUGGESTED_GROUPS.flatMap((group) =>
+    group.categories.filter((category) => selected.includes(category)),
+  )
+
+  const finish = async () => {
+    setSaving(true)
+    setError(null)
+    const withMoney = accounts.filter((account) => account.openingBalance > 0)
+    try {
+      await completeOnboarding(
+        {
+          displayName: name,
+          accounts: withMoney.length > 0 ? withMoney : accounts.slice(0, 1),
+          categories: SUGGESTED_GROUPS.flatMap((group) =>
+            group.categories
+              .filter((category) => selected.includes(category))
+              .map((category) => ({ groupName: group.name, name: category })),
+          ),
+          assignments: chosen.map((category) => ({
+            categoryName: category,
+            amount: parseMoneyInput(assignments[category] ?? '') ?? 0,
+          })),
+          ...(usedHelp ? { answers } : {}),
+        },
+        context,
+      )
+      onComplete()
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : 'Não foi possível guardar.')
+      setSaving(false)
+    }
+  }
+
+  const toggleCategory = (category: string) =>
+    setSelected((current) =>
+      current.includes(category)
+        ? current.filter((item) => item !== category)
+        : [...current, category],
+    )
+
+  const showSuggestions = (finalAnswers: OnboardingAnswers) => {
+    setSelected((current) => [...new Set([...current, ...suggestCategories(finalAnswers)])])
+    setStep('categories')
+  }
+
+  switch (step) {
+    case 'welcome':
+      return <WelcomeStep onStart={() => setStep('name')} />
+    case 'name':
+      return (
+        <NameStep
+          name={name}
+          onChange={setName}
+          onBack={() => setStep('welcome')}
+          onNext={() => setStep('money')}
+        />
+      )
+    case 'money':
+      return (
+        <MoneyStep
+          amounts={amounts}
+          onChange={(type, value) => setAmounts((current) => ({ ...current, [type]: value }))}
+          onBack={() => setStep('name')}
+          onNext={() => setStep('categories')}
+        />
+      )
+    case 'categories':
+      return (
+        <CategoriesStep
+          selected={selected}
+          fromSuggestions={usedHelp}
+          onToggle={toggleCategory}
+          onHelp={() => {
+            setUsedHelp(true)
+            setQuestionIndex(0)
+            setStep('question')
+          }}
+          onBack={() => setStep('money')}
+          onNext={() => setStep('distribute')}
+        />
+      )
+    case 'question': {
+      const question = QUESTIONS[questionIndex]
+      if (!question) return null
+      const next = (finalAnswers: OnboardingAnswers) => {
+        if (questionIndex < QUESTIONS.length - 1) setQuestionIndex(questionIndex + 1)
+        else showSuggestions(finalAnswers)
+      }
+      return (
+        <QuestionStep
+          key={question.id}
+          question={question}
+          index={questionIndex}
+          total={QUESTIONS.length}
+          selected={answers[question.id]}
+          onToggle={(optionId) =>
+            setAnswers((current) => ({
+              ...current,
+              [question.id]: toggleOption(question.id, current[question.id], optionId),
+            }))
+          }
+          onBack={() => {
+            if (questionIndex > 0) setQuestionIndex(questionIndex - 1)
+            else {
+              setUsedHelp(false)
+              setStep('categories')
+            }
+          }}
+          onNext={() => next(answers)}
+          onSkip={() => {
+            const skipped = { ...answers, [question.id]: [] }
+            setAnswers(skipped)
+            next(skipped)
+          }}
+        />
+      )
+    }
+    case 'distribute':
+      return (
+        <DistributeStep
+          total={total}
+          categories={chosen}
+          amounts={assignments}
+          saving={saving}
+          error={error}
+          onChange={(category, value) =>
+            setAssignments((current) => ({ ...current, [category]: value }))
+          }
+          onBack={() => setStep('categories')}
+          onFinish={() => void finish()}
+        />
+      )
+  }
+}

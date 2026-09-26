@@ -1,0 +1,26 @@
+import type { HomeSummary } from './useHomeSummary'
+
+export interface FirstStep {
+  label: string
+  done: boolean
+  /** Texto de apoio quando é o próximo passo. */
+  hint?: string
+}
+
+/** "Primeiros passos" do Início (RF23): o próximo passo fica sempre visível até tudo estar feito. */
+export function firstSteps(summary: HomeSummary): FirstStep[] {
+  return [
+    { label: 'Dizer quanto dinheiro tens', done: true },
+    { label: 'Escolher as categorias', done: true },
+    {
+      label: 'Distribuir tudo',
+      done: summary.readyToAssign <= 0,
+      hint: 'Dá uma missão a cada metical até o Por distribuir chegar a 0.',
+    },
+    {
+      label: 'Registar a primeira despesa',
+      done: summary.hasExpense,
+      hint: 'Quando gastares, regista aqui. Leva poucos segundos.',
+    },
+  ]
+}
