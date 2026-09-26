@@ -106,7 +106,11 @@ export function TransactionsScreen({ context = defaultContext }: { context?: Ser
   const { state, reload } = useLedger(context)
   const location = useLocation()
   const notice = (location.state as TransactionNotice | null)?.notice
-  const [filters, setFilters] = useState<HistoryFilters>(NO_FILTERS)
+  // Os Relatórios abrem os movimentos já filtrados (ex.: uma categoria no mês).
+  const [filters, setFilters] = useState<HistoryFilters>(() => ({
+    ...NO_FILTERS,
+    ...(location.state as { filters?: Partial<HistoryFilters> } | null)?.filters,
+  }))
 
   if (state.status === 'error') {
     return (

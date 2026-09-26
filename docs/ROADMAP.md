@@ -40,6 +40,7 @@
 **Saída:** primeira utilização completa.
 
 ## Fase 4 — Dashboard e orçamentos
+Feita: Início (D49), Orçamentos (D48, D51–D53), avisos (RF14) e Relatórios (D57, 2026-09-26).
 - dashboard;
 - envelopes;
 - alertas;

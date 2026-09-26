@@ -1,4 +1,4 @@
-import { ChevronRight, HandCoins, Settings, Users, type LucideIcon } from 'lucide-react'
+import { ChevronRight, HandCoins, Settings, TrendingUp, Users, type LucideIcon } from 'lucide-react'
 import { Link } from 'react-router'
 import { ScreenHeader } from '../../components/ui/ScreenHeader'
 
@@ -21,6 +21,12 @@ const ITEMS: readonly MoreItem[] = [
     description: 'Poupança em grupo: quotas e a tua vez.',
     icon: Users,
     to: '/mais/xitique',
+  },
+  {
+    label: 'Relatórios',
+    description: 'Quanto entrou, quanto saiu e onde gastaste.',
+    icon: TrendingUp,
+    to: '/mais/relatorios',
   },
   {
     label: 'Configurações',

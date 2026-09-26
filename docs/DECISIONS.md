@@ -258,3 +258,12 @@ Ordem: 6.1 ecrã + nome + tema · 6.2 foto · depois, num só passo, opinião, s
 - **Palavra-passe opcional** (fecha a D33): PBKDF2-SHA-256 (250 000 iterações, sal aleatório) + AES-GCM. Sem ela a cópia não abre; ninguém a recupera.
 - **Restaurar:** escolher o ficheiro → (palavra-passe, se tiver) → resumo ("1 conta, 120 movimentos…") → **Restaurar** substitui os dados deste telemóvel. O PIN, a impressão digital e o tempo de bloqueio deste telemóvel mantêm-se; nunca vão na cópia.
 - **Importação segura** (SECURITY.md §5): nada é executado; valida-se o tipo, o tamanho (máx. 25 MB), a versão (cópias de versões mais novas da app são recusadas), os campos de cada registo, ids repetidos e as relações (movimentos → contas e categorias, etc.). A mensagem diz onde está o problema.
+
+### D57 — Relatórios
+Mais → **Relatórios**, mês a mês (‹ Setembro de 2026 ›, desde o primeiro mês com movimentos até ao actual):
+- **Resumo:** **Entrou** (só receitas `income`), **Saiu** (só gastos do dia-a-dia), **Sobrou** / "Gastaste mais do que entrou" e comparação com o mês anterior.
+- **Onde gastaste:** categorias do maior para o menor, com barra e percentagem; tocar abre os Movimentos dessa categoria (já filtrados). **De onde veio o dinheiro:** as origens das receitas.
+- **Últimos 6 meses:** Entrou e Saiu lado a lado, com os valores escritos.
+- **Orçamento do mês:** distribuído, metas cumpridas ("3 de 5") e categorias com gasto a mais.
+- **Xitique** (DN10-b) e **Dívidas** (opção A, aprovada por defeito em 2026-09-26) em secções próprias, **fora** do Entrou e do Saiu: quotas pagas e recebido; pagaste, pediste emprestado, emprestaste e devolveram-te. Saldos iniciais, correcções de saldo e movimentos com data futura também não contam.
+- Barras feitas com o próprio design system (sem biblioteca de gráficos): leves, offline, com o valor sempre em texto (D43) e nos dois temas.
