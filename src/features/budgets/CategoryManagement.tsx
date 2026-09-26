@@ -8,6 +8,7 @@ import type { Category, CategoryGroup } from '../../domain/models/category'
 import {
   archiveCategory,
   createCategory,
+  createGroupWithCategory,
   renameCategory,
   setCategoryTarget,
   type CategoryTargetInput,
@@ -385,6 +386,112 @@ export function TargetEditor({ category, month, needed, context, onSaved }: Targ
           Remover meta
         </Button>
       ) : null}
+    </form>
+  )
+}
+
+interface NewGroupFormProps {
+  context: ServiceContext
+  onSaved: () => void
+}
+
+/** Novo grupo com a primeira categoria (ex.: Poupança → Viagem). */
+export function NewGroupForm({ context, onSaved }: NewGroupFormProps) {
+  const [open, setOpen] = useState(false)
+  const [groupName, setGroupName] = useState('')
+  const [categoryName, setCategoryName] = useState('')
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  const save = async () => {
+    setSaving(true)
+    setError(null)
+    try {
+      await createGroupWithCategory({ groupName, categoryName }, context)
+      setGroupName('')
+      setCategoryName('')
+      setOpen(false)
+      setSaving(false)
+      onSaved()
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : 'Não foi possível guardar.')
+      setSaving(false)
+    }
+  }
+
+  if (!open) {
+    return (
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className="flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-dashed border-primary bg-surface px-4 font-semibold text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+      >
+        <Plus aria-hidden="true" size={20} />
+        Novo grupo
+      </button>
+    )
+  }
+
+  return (
+    <form
+      noValidate
+      data-hide-add-button
+      aria-label="Novo grupo"
+      onSubmit={(event) => {
+        event.preventDefault()
+        void save()
+      }}
+      className="flex flex-col gap-3 rounded-2xl border border-border bg-surface p-4"
+    >
+      <h2 className="text-lg font-bold">Novo grupo</h2>
+      <p className="text-sm text-muted">
+        Um grupo junta categorias parecidas. Por exemplo, o grupo Poupança com a categoria Viagem.
+      </p>
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor="novo-grupo-nome" className="text-sm font-semibold">
+          Nome do grupo
+        </label>
+        <input
+          id="novo-grupo-nome"
+          type="text"
+          autoComplete="off"
+          autoFocus
+          placeholder="Ex.: Poupança"
+          value={groupName}
+          onChange={(event) => setGroupName(event.target.value)}
+          className={INPUT_CLASS}
+        />
+      </div>
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor="novo-grupo-categoria" className="text-sm font-semibold">
+          Primeira categoria do grupo
+        </label>
+        <input
+          id="novo-grupo-categoria"
+          type="text"
+          autoComplete="off"
+          placeholder="Ex.: Viagem"
+          value={categoryName}
+          onChange={(event) => setCategoryName(event.target.value)}
+          className={INPUT_CLASS}
+        />
+      </div>
+      {error ? (
+        <p role="alert" className="text-sm font-medium text-danger">
+          {error}
+        </p>
+      ) : null}
+      <div className="grid grid-cols-2 gap-2">
+        <Button variant="text" onClick={() => setOpen(false)}>
+          Cancelar
+        </Button>
+        <Button
+          type="submit"
+          disabled={saving || groupName.trim() === '' || categoryName.trim() === ''}
+        >
+          Criar grupo
+        </Button>
+      </div>
     </form>
   )
 }

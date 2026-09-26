@@ -252,3 +252,23 @@ describe('metas nos Orçamentos', () => {
     expect(screen.getByText(/Sem meta/)).toBeInTheDocument()
   })
 })
+
+describe('novo grupo nos Orçamentos', () => {
+  it('cria um grupo com a primeira categoria', async () => {
+    const context = await setup()
+    render(<BudgetsScreen context={context} />)
+    await screen.findByText('Setembro de 2026')
+
+    click('Novo grupo')
+    fireEvent.change(screen.getByLabelText('Nome do grupo'), { target: { value: 'Poupança' } })
+    fireEvent.change(screen.getByLabelText('Primeira categoria do grupo'), {
+      target: { value: 'Viagem' },
+    })
+    click('Criar grupo')
+
+    expect(await screen.findByRole('heading', { name: 'Poupança' })).toBeInTheDocument()
+    expect(row('Viagem')).toHaveTextContent('Sem dinheiro')
+    expect(screen.getByRole('button', { name: 'Nova categoria em Poupança' })).toBeInTheDocument()
+  })
+})
+

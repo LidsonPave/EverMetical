@@ -219,3 +219,63 @@ export async function setCategoryTarget(
     }),
   )
 }
+
+export interface CreateGroupWithCategoryInput {
+  groupName: string
+  categoryName: string
+}
+
+/**
+ * Cria um grupo novo já com a primeira categoria (ex.: "Poupança" → "Viagem"), numa só
+ * transacção — nunca fica um grupo vazio.
+ */
+export async function createGroupWithCategory(
+  input: CreateGroupWithCategoryInput,
+  context: ServiceContext = defaultContext,
+): Promise<{ group: CategoryGroup; category: Category }> {
+  const groupName = requireName(input.groupName, 'O nome do grupo')
+  const categoryName = requireName(input.categoryName, 'O nome da categoria')
+  const { database } = context
+  const stamp = timestampOf(context)
+
+  return guardStorage(() =>
+    database.transaction('rw', [database.categoryGroups, database.categories], async () => {
+      const groups = await database.categoryGroups.toArray()
+      const clash = groups.find(
+        (other) => other.status === 'active' && sameName(other.name, groupName),
+      )
+      if (clash) {
+        throw new ValidationError(
+          `Já tens um grupo chamado "${clash.name}". Usa "Nova categoria em ${clash.name}".`,
+        )
+      }
+      await requireUniqueName(database, categoryName, 'expense')
+      const group: CategoryGroup = {
+        id: context.createId(),
+        name: groupName,
+        icon: '',
+        sortOrder: groups.length,
+        isSystem: false,
+        status: 'active',
+        createdAt: stamp,
+        updatedAt: stamp,
+      }
+      const category: Category = {
+        id: context.createId(),
+        groupId: group.id,
+        name: categoryName,
+        type: 'expense',
+        icon: '',
+        status: 'active',
+        isSystem: false,
+        sortOrder: await database.categories.count(),
+        createdAt: stamp,
+        updatedAt: stamp,
+      }
+      await database.categoryGroups.add(group)
+      await database.categories.add(category)
+      return { group, category }
+    }),
+  )
+}
+

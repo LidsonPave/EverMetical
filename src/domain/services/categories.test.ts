@@ -9,6 +9,7 @@ import {
   archiveCategory,
   createCategory,
   createCategoryGroup,
+  createGroupWithCategory,
   renameCategory,
   setCategoryTarget,
 } from './categoryService'
@@ -157,3 +158,31 @@ describe('metas (D22 §6, DN6)', () => {
     ).rejects.toThrow('Escolhe este mês ou um mês a seguir.')
   })
 })
+
+describe('novo grupo', () => {
+  it('cria o grupo já com a primeira categoria', async () => {
+    const { context } = await setup()
+
+    const { group, category } = await createGroupWithCategory(
+      { groupName: ' Poupança ', categoryName: 'Viagem' },
+      context,
+    )
+
+    expect(group).toMatchObject({ name: 'Poupança', status: 'active', sortOrder: 1 })
+    expect(category).toMatchObject({ name: 'Viagem', groupId: group.id, type: 'expense' })
+  })
+
+  it('não repete o nome de um grupo nem de uma categoria, e não grava nada', async () => {
+    const { context } = await setup()
+
+    await expect(
+      createGroupWithCategory({ groupName: 'necessidades', categoryName: 'Renda' }, context),
+    ).rejects.toThrow('Já tens um grupo chamado "Necessidades".')
+    await expect(
+      createGroupWithCategory({ groupName: 'Casa', categoryName: 'Alimentação' }, context),
+    ).rejects.toThrow('Já tens uma categoria chamada "Alimentação".')
+    expect(await context.database.categoryGroups.count()).toBe(1)
+    expect(await context.database.categories.count()).toBe(1)
+  })
+})
+
