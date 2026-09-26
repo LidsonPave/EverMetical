@@ -1,6 +1,11 @@
 import { RouterProvider } from 'react-router'
+import { StorageGate } from './providers/StorageGate'
 import { router } from './router'
 
 export function App() {
-  return <RouterProvider router={router} />
+  return (
+    <StorageGate>
+      <RouterProvider router={router} />
+    </StorageGate>
+  )
 }
