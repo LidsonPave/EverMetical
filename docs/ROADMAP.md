@@ -56,6 +56,11 @@ Implementar apenas depois da definição final dos modelos.
 - importação segura.
 
 ## Fase 7 — UX/UI
+Notas recolhidas nos testes do Lidson (2026-09-26), para rever no polimento:
+- deixar claro que uma meta não move dinheiro: só "Dar" põe dinheiro na categoria, e só o que existe no Por distribuir (D51);
+- explicar melhor o Por distribuir negativo e como corrigir;
+- rever se "Tirar" numa poupança deve ficar escondido atrás de "Preciso de usar este dinheiro".
+
 - refinamento visual;
 - responsividade;
 - acessibilidade;
