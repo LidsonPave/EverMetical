@@ -13,6 +13,7 @@ import {
 import { useMemo } from 'react'
 import { Link } from 'react-router'
 import { useOptionalSettings } from '../../app/providers/SettingsContext'
+import { Avatar } from '../../components/ui/Avatar'
 import { ScreenHeader } from '../../components/ui/ScreenHeader'
 import { formatMoney, type Centavos } from '../../domain/money'
 import { defaultContext, type ServiceContext } from '../../domain/services/context'
@@ -199,7 +200,8 @@ function ReadyToAssignCard({ amount }: { amount: Centavos }) {
 }
 
 export function HomeScreen({ context = defaultContext }: { context?: ServiceContext }) {
-  const name = useOptionalSettings()?.settings.displayName
+  const settings = useOptionalSettings()?.settings
+  const name = settings?.displayName
   const { state } = useLedger(context)
   const summary = useMemo(
     () => (state.status === 'ready' ? buildHomeData(state.ledger) : null),
@@ -213,6 +215,15 @@ export function HomeScreen({ context = defaultContext }: { context?: ServiceCont
       <ScreenHeader
         title="Início"
         description={name ? `Olá, ${name}` : 'Cada metical com um propósito.'}
+        aside={
+          <Link
+            to="/mais/configuracoes"
+            aria-label="Perfil e configurações"
+            className="rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          >
+            <Avatar name={name} photo={settings?.avatar} />
+          </Link>
+        }
       />
 
       {summary ? (

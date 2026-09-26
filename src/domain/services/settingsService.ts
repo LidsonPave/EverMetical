@@ -44,6 +44,28 @@ export async function updateDisplayName(
   }, context)
 }
 
+/** Tamanho máximo da foto guardada (a app reduz a imagem antes; isto é só uma protecção). */
+export const AVATAR_MAX_LENGTH = 400_000
+
+/** Guarda ou remove (`null`) a foto do perfil. Nunca sai do telemóvel. */
+export async function updateAvatar(
+  dataUrl: string | null,
+  context: ServiceContext = defaultContext,
+): Promise<AppSettings> {
+  if (
+    dataUrl !== null &&
+    (!/^data:image\/(jpeg|png|webp);base64,/.test(dataUrl) || dataUrl.length > AVATAR_MAX_LENGTH)
+  ) {
+    throw new ValidationError('Não foi possível usar esta imagem. Escolhe outra foto.')
+  }
+  return updateSettings((current) => {
+    const next: AppSettings = { ...current }
+    if (dataUrl) next.avatar = dataUrl
+    else delete next.avatar
+    return next
+  }, context)
+}
+
 /** Tema escolhido nas Configurações (D25). */
 export async function updateTheme(
   theme: ThemePreference,

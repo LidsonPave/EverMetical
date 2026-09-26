@@ -16,6 +16,8 @@ export interface AppSettings {
   onboardingCompleted: boolean
   /** Nome opcional do utilizador (D47 §6). */
   displayName?: string
+  /** Foto do perfil (D54): imagem pequena em data URL, guardada só neste telemóvel. */
+  avatar?: string
   /** Respostas de "Ajuda-me a escolher", sem valores financeiros (D47 §5). */
   onboardingAnswers?: OnboardingAnswers
 }

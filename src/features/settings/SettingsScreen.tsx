@@ -4,11 +4,12 @@ import {
   Lock,
   MessageSquareText,
   Trash2,
-  UserRound,
+  Camera,
   type LucideIcon,
 } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useSettings } from '../../app/providers/SettingsContext'
+import { Avatar } from '../../components/ui/Avatar'
 import { Button } from '../../components/ui/Button'
 import { Chip } from '../../components/ui/Chip'
 import { ScreenHeader } from '../../components/ui/ScreenHeader'
@@ -16,9 +17,11 @@ import type { ThemePreference } from '../../domain/models/settings'
 import { defaultContext, type ServiceContext } from '../../domain/services/context'
 import {
   NAME_MAX_LENGTH,
+  updateAvatar,
   updateDisplayName,
   updateTheme,
 } from '../../domain/services/settingsService'
+import { resizeToAvatar } from './avatarImage'
 
 const THEME_OPTIONS: readonly { value: ThemePreference; label: string }[] = [
   { value: 'system', label: 'Automático' },
@@ -55,19 +58,6 @@ function SoonItem({
         <span className="text-sm text-muted">{description} Em breve.</span>
       </span>
     </li>
-  )
-}
-
-/** A foto (6.2) ou, sem ela, a inicial do nome num círculo verde. */
-function Avatar({ name }: { name?: string }) {
-  const initial = name?.trim().charAt(0).toLocaleUpperCase('pt')
-  return (
-    <span
-      aria-hidden="true"
-      className="flex size-14 shrink-0 items-center justify-center rounded-full bg-primary text-2xl font-bold text-on-accent"
-    >
-      {initial ? initial : <UserRound size={28} />}
-    </span>
   )
 }
 
@@ -147,25 +137,71 @@ export function SettingsScreen({ context = defaultContext }: { context?: Service
               </div>
             </form>
           ) : (
-            <div className="flex items-center gap-3">
-              <Avatar name={settings.displayName} />
-              <span className="flex grow flex-col">
-                <span className="text-lg font-semibold">{settings.displayName ?? 'Sem nome'}</span>
-                <span className="text-sm text-muted">Os teus dados ficam só neste telemóvel.</span>
-              </span>
-              <button
-                type="button"
-                onClick={() => {
-                  setNameText(settings.displayName ?? '')
-                  setEditingName(true)
-                }}
-                className="min-h-11 shrink-0 rounded-xl px-2 text-sm font-semibold text-primary focus-visible:outline-2 focus-visible:outline-primary"
-              >
-                Editar nome
-              </button>
+            <div className="flex flex-col gap-3">
+              <div className="flex items-center gap-3">
+                <Avatar
+                  name={settings.displayName}
+                  photo={settings.avatar}
+                  size="lg"
+                  alt="A tua foto"
+                />
+                <span className="flex min-w-0 grow flex-col">
+                  <span className="truncate text-lg font-semibold">
+                    {settings.displayName ?? 'Sem nome'}
+                  </span>
+                  <span className="text-sm text-muted">
+                    Os teus dados ficam só neste telemóvel.
+                  </span>
+                </span>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <label className="flex min-h-11 cursor-pointer items-center gap-1.5 rounded-xl border border-primary px-3 text-sm font-semibold text-primary focus-within:outline-2 focus-within:outline-primary">
+                  <Camera aria-hidden="true" size={18} />
+                  {settings.avatar ? 'Mudar foto' : 'Escolher foto'}
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="sr-only"
+                    disabled={saving}
+                    onChange={(event) => {
+                      const file = event.target.files?.[0]
+                      event.target.value = ''
+                      if (file) {
+                        void run(async () => updateAvatar(await resizeToAvatar(file), context))
+                      }
+                    }}
+                  />
+                </label>
+                {settings.avatar ? (
+                  <button
+                    type="button"
+                    disabled={saving}
+                    onClick={() => void run(() => updateAvatar(null, context))}
+                    className="min-h-11 rounded-xl px-3 text-sm font-semibold text-danger focus-visible:outline-2 focus-visible:outline-primary"
+                  >
+                    Remover foto
+                  </button>
+                ) : null}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setNameText(settings.displayName ?? '')
+                    setEditingName(true)
+                  }}
+                  className="min-h-11 rounded-xl px-3 text-sm font-semibold text-primary focus-visible:outline-2 focus-visible:outline-primary"
+                >
+                  Editar nome
+                </button>
+              </div>
             </div>
           )}
         </Section>
+
+        {error ? (
+          <p role="alert" className="text-sm font-medium text-danger">
+            {error}
+          </p>
+        ) : null}
 
         <Section title="Aparência">
           <fieldset className="flex flex-col gap-2">
@@ -187,11 +223,6 @@ export function SettingsScreen({ context = defaultContext }: { context?: Service
           </fieldset>
         </Section>
 
-        {error ? (
-          <p role="alert" className="text-sm font-medium text-danger">
-            {error}
-          </p>
-        ) : null}
 
         <Section title="Segurança e dados">
           <ul className="-my-3 divide-y divide-border">

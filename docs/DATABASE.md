@@ -102,6 +102,7 @@ As voltas são calculadas (data da 1.ª volta + frequência). Não há tabela `X
 - pinEnabled
 - onboardingCompleted
 - displayName? (nome do perfil, até 40 letras)
+- avatar? (foto do perfil: JPEG 256×256 em data URL, só neste telemóvel)
 - onboardingAnswers?
 - preferences
 
