@@ -217,6 +217,8 @@ interface TargetEditorProps {
   month: Month
   /** Quanto falta distribuir este mês para a meta (0 = cumprida). */
   needed: Centavos
+  /** A meta já está atingida (tudo junto, ou o mês cumprido na meta mensal). */
+  complete: boolean
   context: ServiceContext
   onSaved: () => void
 }
@@ -231,7 +233,14 @@ function targetLabel(category: Category): string | null {
 }
 
 /** Definir, mudar ou remover a meta da categoria (D22 §6). */
-export function TargetEditor({ category, month, needed, context, onSaved }: TargetEditorProps) {
+export function TargetEditor({
+  category,
+  month,
+  needed,
+  complete,
+  context,
+  onSaved,
+}: TargetEditorProps) {
   const label = targetLabel(category)
   const [editing, setEditing] = useState(false)
   const [type, setType] = useState<'monthly' | 'by_date'>(category.targetType ?? 'monthly')
@@ -269,9 +278,13 @@ export function TargetEditor({ category, month, needed, context, onSaved }: Targ
             <>
               <span className="font-semibold">Meta: {label}</span>
               <span className="block text-muted">
-                {needed > 0
-                  ? `Este mês faltam ${formatMoney(needed)}.`
-                  : 'Este mês já está cumprida.'}
+                {category.targetType === 'by_date' && complete
+                  ? 'Meta atingida: já juntaste tudo.'
+                  : needed > 0
+                    ? `Este mês falta dar ${formatMoney(needed)}.`
+                    : category.targetType === 'by_date'
+                      ? 'Este mês estás em dia com a meta.'
+                      : 'Este mês já está cumprida.'}
               </span>
             </>
           ) : (

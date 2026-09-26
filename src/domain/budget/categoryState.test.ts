@@ -7,6 +7,7 @@ import {
   calculateCategoryState,
   categoryActions,
   monthlyTargetAmount,
+  targetProgress,
 } from './categoryState'
 
 /** Meticais → centavos. */
@@ -137,3 +138,35 @@ describe('acções possíveis em cada categoria (D48)', () => {
     expect(categoryActions(50000)).toEqual(['give', 'take'])
   })
 })
+
+describe('progresso da meta (barra)', () => {
+  const summary = (available: number, assigned: number): CategoryMonthSummary => ({
+    categoryId: 'c',
+    carryover: 0,
+    assigned,
+    activity: 0,
+    available,
+  })
+
+  it('meta até uma data conta o que já está junto na categoria', () => {
+    const target: CategoryTarget = { targetType: 'by_date', targetAmount: 500000, targetMonth: '2026-12' }
+    expect(targetProgress(target, summary(200000, 50000))).toEqual({
+      saved: 200000,
+      goal: 500000,
+      ratio: 0.4,
+      complete: false,
+    })
+    expect(targetProgress(target, summary(600000, 0))).toMatchObject({ ratio: 1, complete: true })
+    expect(targetProgress(target, summary(-100, 0))).toMatchObject({ saved: 0, ratio: 0 })
+  })
+
+  it('meta mensal conta o distribuído este mês', () => {
+    const target: CategoryTarget = { targetType: 'monthly', targetAmount: 60000 }
+    expect(targetProgress(target, summary(10000, 30000))).toMatchObject({ saved: 30000, ratio: 0.5 })
+  })
+
+  it('sem meta não há barra', () => {
+    expect(targetProgress({}, summary(100, 100))).toBeNull()
+  })
+})
+

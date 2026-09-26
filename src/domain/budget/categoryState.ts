@@ -85,3 +85,35 @@ export function categoryActions(available: Centavos): CategoryAction[] {
   if (available === 0) return ['give']
   return ['give', 'take']
 }
+
+export interface TargetProgress {
+  /** Quanto já está junto: disponível (meta até uma data) ou distribuído no mês (meta mensal). */
+  saved: Centavos
+  goal: Centavos
+  /** De 0 a 1, para a barra de progresso. */
+  ratio: number
+  complete: boolean
+}
+
+/**
+ * Progresso de uma meta, para a barra (D22 §6):
+ * - até uma data: o disponível acumulado face ao valor total da meta;
+ * - mensal: o distribuído este mês face ao valor mensal.
+ * `null` sem meta completa.
+ */
+export function targetProgress(
+  target: CategoryTarget,
+  summary: CategoryMonthSummary,
+): TargetProgress | null {
+  const { targetType, targetAmount } = target
+  if (targetAmount === undefined || targetAmount <= 0 || targetType === undefined) {
+    return null
+  }
+  const saved = Math.max(targetType === 'by_date' ? summary.available : summary.assigned, 0)
+  return {
+    saved,
+    goal: targetAmount,
+    ratio: Math.min(saved / targetAmount, 1),
+    complete: saved >= targetAmount,
+  }
+}

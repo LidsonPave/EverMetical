@@ -11,8 +11,10 @@ import {
 import {
   calculateCategoryState,
   categoryActions,
+  targetProgress,
   type CategoryAction,
   type CategoryState,
+  type TargetProgress,
 } from '../../domain/budget/categoryState'
 import { formatMonthLabel, monthOf, type Month } from '../../domain/dates'
 import { formatMoney, formatMoneyInput, parseMoneyInput, type Centavos } from '../../domain/money'
@@ -90,6 +92,8 @@ function CategoryPanel({
 }: CategoryPanelProps) {
   const overspent = state.overspent
   const actions = categoryActions(summary.available)
+  // Meta "juntar até uma data": tirar é possível (o dinheiro é teu), mas com aviso.
+  const savingGoal = category.targetType === 'by_date' && category.targetAmount !== undefined
   const [mode, setMode] = useState<Mode>(actions[0] ?? 'give')
   const [text, setText] = useState('')
   const [source, setSource] = useState<CoverSource | null>(null)
@@ -261,6 +265,18 @@ function CategoryPanel({
                 ? ` O Por distribuir vai ficar em ${formatMoney(readyToAssign - value)}.`
                 : ''}
             </p>
+          ) : savingGoal ? (
+            <p role="status" className="flex gap-2 rounded-xl bg-warning/10 p-3 text-sm">
+              <TriangleAlert aria-hidden="true" size={18} className="shrink-0 text-warning" />
+              <span>
+                Este dinheiro está a ser guardado para a meta de{' '}
+                {formatMoney(category.targetAmount ?? 0)}. Se tirares
+                {value !== null && value > 0
+                  ? `, ficas com ${formatMoney(summary.available - value)}`
+                  : ', a meta fica mais longe'}
+                . Só tira se precisares mesmo.
+              </span>
+            </p>
           ) : (
             <p className="text-sm text-muted">
               Volta para o Por distribuir. Podes tirar até {formatMoney(summary.available)}.
@@ -284,9 +300,31 @@ function CategoryPanel({
               : 'Escolhe de onde vem o dinheiro'
             : mode === 'give'
               ? 'Dar dinheiro'
-              : 'Tirar dinheiro'}
+              : savingGoal
+                ? 'Tirar mesmo assim'
+                : 'Tirar dinheiro'}
       </Button>
     </form>
+  )
+}
+
+/** Barra da meta: quanto já está junto e quanto falta, com número escrito (D43). */
+function ProgressBar({ progress }: { progress: TargetProgress }) {
+  const percent = Math.round(progress.ratio * 100)
+  return (
+    <span className="mt-1.5 flex flex-col gap-1">
+      <span className="block h-2 overflow-hidden rounded-full bg-border" aria-hidden="true">
+        <span
+          className={`block h-2 rounded-full ${progress.complete ? 'bg-primary' : 'bg-secondary'}`}
+          style={{ width: `${percent}%` }}
+        />
+      </span>
+      <span className="text-sm text-muted">
+        {progress.complete
+          ? `Meta atingida · ${formatMoney(progress.goal)}`
+          : `${formatMoney(progress.saved)} de ${formatMoney(progress.goal)} · ${percent}%`}
+      </span>
+    </span>
   )
 }
 
@@ -372,6 +410,7 @@ export function BudgetsScreen({ context = defaultContext }: { context?: ServiceC
                   month,
                 )
                 const view = statusView(categoryState)
+                const progress = targetProgress(category, { categoryId: category.id, ...summary })
                 const Icon = view.icon
                 const open = openId === category.id
                 return (
@@ -390,6 +429,7 @@ export function BudgetsScreen({ context = defaultContext }: { context?: ServiceC
                           <Icon aria-hidden="true" size={16} />
                           {view.label}
                         </span>
+                        {progress ? <ProgressBar progress={progress} /> : null}
                       </span>
                       <span className={`shrink-0 text-lg font-bold ${view.className}`}>
                         {formatMoney(summary.available)}
@@ -423,6 +463,7 @@ export function BudgetsScreen({ context = defaultContext }: { context?: ServiceC
                         category={category}
                         month={month}
                         needed={categoryState.needed}
+                        complete={progress?.complete ?? false}
                         context={context}
                         onSaved={() => {
                           setOpenId(null)

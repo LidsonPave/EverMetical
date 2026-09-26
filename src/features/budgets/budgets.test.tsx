@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { createDatabase } from '../../data/db/database'
 import type { ServiceContext } from '../../domain/services/context'
 import { completeOnboarding } from '../../domain/services/onboardingService'
+import { setCategoryTarget } from '../../domain/services/categoryService'
 import { recordExpense } from '../../domain/services/transactionService'
 import { BudgetsScreen } from './BudgetsScreen'
 
@@ -271,3 +272,43 @@ describe('novo grupo nos Orçamentos', () => {
     expect(screen.getByRole('button', { name: 'Nova categoria em Poupança' })).toBeInTheDocument()
   })
 })
+
+describe('poupança com meta até uma data', () => {
+  async function withSavingGoal() {
+    const context = await setup()
+    const passeios = (await context.database.categories.toArray()).find(
+      (category) => category.name === 'Passeios',
+    )
+    await setCategoryTarget(
+      passeios?.id ?? '',
+      { type: 'by_date', amount: 300000, month: '2026-12' },
+      context,
+    )
+    return context
+  }
+
+  it('mostra a barra de progresso com quanto já está junto', async () => {
+    const context = await withSavingGoal()
+    render(<BudgetsScreen context={context} />)
+
+    expect(await screen.findByRole('button', { name: /^Passeios/ })).toHaveTextContent(
+      '500 MT de 3 000 MT · 17%',
+    )
+  })
+
+  it('tirar avisa que a meta fica mais longe e pede confirmação no botão', async () => {
+    const context = await withSavingGoal()
+    render(<BudgetsScreen context={context} />)
+    fireEvent.click(await screen.findByRole('button', { name: /^Passeios/ }))
+
+    click('Tirar')
+    fireEvent.change(screen.getByLabelText('Quanto queres tirar de Passeios?'), {
+      target: { value: '100' },
+    })
+    expect(screen.getByRole('status')).toHaveTextContent('Se tirares, ficas com 400 MT.')
+    click('Tirar mesmo assim')
+
+    expect(await readyToAssign().findByText('2 800 MT')).toBeInTheDocument()
+  })
+})
+
