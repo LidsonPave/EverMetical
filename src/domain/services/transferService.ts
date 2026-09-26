@@ -36,7 +36,12 @@ export async function recordTransfer(
     database.transaction('rw', [database.accounts, database.transfers], async () => {
       const source = await database.accounts.get(input.sourceAccountId)
       const destination = await database.accounts.get(input.destinationAccountId)
-      if (!source || source.status !== 'active' || !destination || destination.status !== 'active') {
+      if (
+        !source ||
+        source.status !== 'active' ||
+        !destination ||
+        destination.status !== 'active'
+      ) {
         throw new ValidationError('Escolhe a conta de onde sai e a conta para onde vai.')
       }
       const transfer: Transfer = {

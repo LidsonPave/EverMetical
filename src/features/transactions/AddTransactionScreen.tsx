@@ -394,8 +394,8 @@ function AddTransactionForm({ ledger, initialKind, context }: AddTransactionForm
           <p className="flex gap-2 rounded-xl bg-primary/10 p-3 text-sm">
             <Info aria-hidden="true" size={18} className="shrink-0 text-primary" />
             <span>
-              Uma transferência não é gasto nem receita: o dinheiro só muda de conta e o
-              orçamento fica igual.
+              Uma transferência não é gasto nem receita: o dinheiro só muda de conta e o orçamento
+              fica igual.
             </span>
           </p>
         </fieldset>
