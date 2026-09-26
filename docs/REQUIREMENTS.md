@@ -67,7 +67,7 @@ Mostrar:
 - alertas importantes.
 
 ## RF13 — Orçamentos/Envelopes
-Criar envelopes, definir valor e período, acompanhar utilização.
+Categorias como envelopes (modelo YNAB-like, D22): distribuir o dinheiro que já existe pelas categorias, por mês, até o Por distribuir chegar a zero; acompanhar distribuído, gasto e disponível; cobrir categorias que ultrapassaram o disponível; metas por mês e até uma data. Ver `D22_MODELO_ORCAMENTO.md`.
 
 ## RF14 — Alertas
 Alertas para:

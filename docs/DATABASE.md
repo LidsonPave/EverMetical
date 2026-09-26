@@ -54,7 +54,7 @@ IndexedDB através de Dexie.
 - note
 - createdAt
 
-### Budget
+### Budget — removida pela D22 (ver "Modelo aprovado — D22" no fim)
 - id
 - name
 - categoryId opcional
@@ -177,3 +177,6 @@ Formato:
 ```
 
 Importação deve validar schema e conteúdo.
+
+## Modelo aprovado — D22
+As entidades Account, Category e Transaction foram actualizadas, CategoryGroup e MonthlyAssignment foram acrescentadas e Budget foi removida. A definição completa está em `D22_MODELO_ORCAMENTO.md` §7, que prevalece sobre as secções acima em caso de diferença. Valores em centavos inteiros (D27) e saldos derivados (D26).

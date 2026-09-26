@@ -66,22 +66,22 @@ Não copiar outra aplicação. Usar referências apenas para aprender padrões d
 Fechar após análise dos screenshots.
 
 ### D22 — Modelo de orçamento
-Escolher entre orçamento por categoria, envelope livre, objectivo ou combinação.
+**Fechada (2026-09-26):** modelo YNAB-like — dinheiro que já existe, Por distribuir, categorias como envelopes, distribuições mensais, saldo não gasto que transita, cobertura de gastos a mais e metas. Referência de comportamento financeiro, não de identidade nem de UX. Detalhe e regras em `D22_MODELO_ORCAMENTO.md`.
 
 ### D23 — Dívidas
-Fechar modelo completo.
+Base aprovada na D22 (§9, DN9). Modelo completo por fechar.
 
 ### D24 — Xitique
-Fechar modelo completo.
+Parcialmente decidido na D22 (DN10): quota = gasto na categoria do grupo quando efectivamente paga; recebimento = operação própria `xitique_payout`, fora dos indicadores de receitas. Resto do modelo por fechar.
 
 ### D25 — Dark mode
 Aprovar ou excluir.
 
 ### D26 — Saldo
-Escolher entre saldo derivado ou materializado transaccionalmente após teste de performance.
+**Fechada (2026-09-26):** saldos derivados dos movimentos na V1, com teste de desempenho (D22 §7).
 
 ### D27 — Moeda
-Definir representação interna exacta de MZN.
+**Fechada (2026-09-26):** centavos inteiros internamente (1 MT = 100 centavos). Formato de apresentação por fechar (D27-b em `D22_MODELO_ORCAMENTO.md`).
 
 ## Regra
 Nenhuma decisão pendente deve ser inventada durante implementação. Deve ser aprovada e adicionada aqui.

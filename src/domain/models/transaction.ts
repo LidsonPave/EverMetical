@@ -1,0 +1,42 @@
+import type { LocalDate } from '../dates'
+import type { Centavos } from '../money'
+
+/** Tipos de movimento (D22 §7). Transferências entre contas são uma entidade à parte. */
+export type TransactionType =
+  | 'income'
+  | 'expense'
+  | 'opening_balance'
+  | 'adjustment'
+  | 'xitique_payout'
+
+export interface TransactionSource {
+  module: 'debt' | 'xitique'
+  refId: string
+}
+
+export interface Transaction {
+  id: string
+  type: TransactionType
+  /** Centavos com sinal: entradas positivas, saídas negativas. */
+  amount: Centavos
+  accountId: string
+  /** Obrigatório em `income` e `expense`; `null` nos restantes tipos. */
+  categoryId: string | null
+  date: LocalDate
+  note?: string
+  /** Movimentos criados por Dívidas ou Xitique só se editam nesses módulos. */
+  source?: TransactionSource
+  createdAt: string
+  updatedAt: string
+}
+
+export interface Transfer {
+  id: string
+  sourceAccountId: string
+  destinationAccountId: string
+  /** Centavos, sempre positivo. */
+  amount: Centavos
+  date: LocalDate
+  note?: string
+  createdAt: string
+}

@@ -1,23 +1,42 @@
 import Dexie, { type Table } from 'dexie'
+import type { Account } from '../../domain/models/account'
+import type { Category, CategoryGroup } from '../../domain/models/category'
+import type { MonthlyAssignment } from '../../domain/models/monthlyAssignment'
 import type { AppSettings } from '../../domain/models/settings'
+import type { Transaction, Transfer } from '../../domain/models/transaction'
 
 export type EverMeticalDatabase = Dexie & {
   settings: Table<AppSettings, AppSettings['id']>
+  accounts: Table<Account, string>
+  categoryGroups: Table<CategoryGroup, string>
+  categories: Table<Category, string>
+  transactions: Table<Transaction, string>
+  transfers: Table<Transfer, string>
+  monthlyAssignments: Table<MonthlyAssignment, string>
 }
 
 export const DATABASE_NAME = 'evermetical'
 
 /**
  * Schema versionado (docs/DATABASE.md — Migrations).
- * Regra: nunca alterar uma versão já publicada; cada mudança é uma versão nova.
+ * Regra: nunca alterar uma versão já publicada; cada mudança é uma versão nova e nunca apaga dados.
  *
  * Versão 1 — configurações da aplicação.
- * As restantes entidades entram nas fases respectivas (o orçamento só depois da D22).
+ * Versão 2 — modelo de orçamento da D22: contas, grupos, categorias, movimentos, transferências
+ *            e distribuições mensais. Só acrescenta tabelas; não há dados a converter.
  */
 export function createDatabase(name: string = DATABASE_NAME): EverMeticalDatabase {
   const database = new Dexie(name) as EverMeticalDatabase
   database.version(1).stores({
     settings: 'id',
+  })
+  database.version(2).stores({
+    accounts: 'id, status, sortOrder',
+    categoryGroups: 'id, sortOrder',
+    categories: 'id, groupId, type, sortOrder',
+    transactions: 'id, date, accountId, categoryId, [categoryId+date], [accountId+date]',
+    transfers: 'id, date, sourceAccountId, destinationAccountId',
+    monthlyAssignments: 'id, month, &[categoryId+month]',
   })
   return database
 }
