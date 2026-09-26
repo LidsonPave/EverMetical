@@ -311,20 +311,20 @@ describe('procurar e filtrar movimentos (RF08)', () => {
       target: { value: 'xipamanine' },
     })
     expect(screen.getByText('1 movimento')).toBeInTheDocument()
-    expect(screen.getByText('Alimentação')).toBeInTheDocument()
-    expect(screen.queryByText('Biscates')).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /^Alimentação/ })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /^Biscates/ })).not.toBeInTheDocument()
 
     click('Limpar filtros')
     click('Filtros')
     click('Receitas')
-    expect(screen.getByText('Biscates')).toBeInTheDocument()
-    expect(screen.queryByText('Alimentação')).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /^Biscates/ })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /^Alimentação/ })).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Filtros (1)' })).toBeInTheDocument()
 
     click('Todos')
     fireEvent.change(screen.getByLabelText('Conta'), { target: { value: carteira?.id ?? '' } })
-    expect(screen.getByText('Alimentação')).toBeInTheDocument()
-    expect(screen.queryByText('Biscates')).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /^Alimentação/ })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /^Biscates/ })).not.toBeInTheDocument()
   })
 })
 
