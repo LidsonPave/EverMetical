@@ -3,6 +3,7 @@ import { calculateCategoryState } from '../../domain/budget/categoryState'
 import { monthOf } from '../../domain/dates'
 import { summarizeDebt } from '../../domain/debts/debtSummary'
 import { buildHistory, type HistoryEntry } from '../../domain/history/history'
+import { summarizeXitique } from '../../domain/xitique/xitiqueSummary'
 import type { Centavos } from '../../domain/money'
 import type { Ledger } from '../../domain/services/ledgerService'
 
@@ -24,6 +25,10 @@ export type HomeAlert =
       amount: Centavos
       daysToDue: number
     }
+  /** Quota(s) do Xitique atrasada(s) ou a vencer em até 3 dias (D24). */
+  | { kind: 'xitique'; groupName: string; count: number; amount: Centavos; daysToDue: number }
+  /** A minha vez de receber no Xitique chegou ou está a 3 dias (D24). */
+  | { kind: 'xitiqueTurn'; groupName: string; amount: Centavos; daysAway: number }
 
 export interface HomeData extends HomeSummary {
   /** Quanto há em todas as contas activas. */
@@ -92,10 +97,39 @@ export function buildHomeData(ledger: Ledger): HomeData {
       daysToDue: summary.daysToDue ?? 0,
     }))
 
+  const xitique: HomeAlert[] = []
+  for (const group of ledger.xitiqueGroups) {
+    if (group.status !== 'active') continue
+    const summary = summarizeXitique(group, snapshot.transactions, snapshot.today)
+    const due = summary.rounds.filter(
+      (round) => round.status === 'overdue' || round.status === 'dueSoon',
+    )
+    const first = due[0]
+    if (first) {
+      xitique.push({
+        kind: 'xitique',
+        groupName: group.name,
+        count: due.length,
+        amount: group.contributionAmount * due.length,
+        daysToDue: first.daysAway,
+      })
+    }
+    const turn = summary.myRound
+    if (turn && summary.received === 0 && turn.daysAway <= 3) {
+      xitique.push({
+        kind: 'xitiqueTurn',
+        groupName: group.name,
+        amount: summary.payout,
+        daysAway: turn.daysAway,
+      })
+    }
+  }
+
   const alerts: HomeAlert[] = [
     ...overspent,
     ...negativeAccounts,
     ...debts,
+    ...xitique,
     ...(goalCount > 0 ? [{ kind: 'goals' as const, count: goalCount, amount: goalAmount }] : []),
   ].slice(0, HOME_LIMIT)
 

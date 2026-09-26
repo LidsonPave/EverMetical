@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import type { Account } from '../../domain/models/account'
 import type { Category, CategoryGroup } from '../../domain/models/category'
 import type { Transaction } from '../../domain/models/transaction'
+import type { XitiqueGroup } from '../../domain/models/xitique'
 import type { Ledger } from '../../domain/services/ledgerService'
 import { buildHomeData } from './homeData'
 
@@ -153,6 +154,42 @@ describe('avisos de dívidas no Início (D23)', () => {
     expect(buildHomeData(data).alerts).toEqual([
       { kind: 'debt', direction: 'receivable', personName: 'Ana', amount: 100000, daysToDue: -6 },
       { kind: 'debt', direction: 'payable', personName: 'Tio', amount: 100000, daysToDue: 2 },
+    ])
+  })
+})
+
+describe('avisos do Xitique no Início (D24)', () => {
+  it('avisa das quotas atrasadas ou a vencer e da minha vez', () => {
+    const data = ledger()
+    data.snapshot = { ...data.snapshot, transactions: data.snapshot.transactions.slice(0, 1) }
+    data.categories = data.categories.slice(0, 2)
+    const group = (
+      id: string,
+      frequency: 'weekly' | 'monthly',
+      startDate: string,
+      myTurn: number,
+    ): XitiqueGroup => ({
+      id,
+      name: id,
+      contributionAmount: 50000,
+      frequency,
+      memberCount: 4,
+      startDate,
+      myTurn,
+      categoryId: 'x',
+      status: 'active',
+      createdAt: stamp,
+      updatedAt: stamp,
+    })
+    data.xitiqueGroups = [
+      group('Colegas', 'monthly', '2026-08-20', 4),
+      group('Família', 'weekly', '2026-09-28', 1),
+    ]
+
+    expect(buildHomeData(data).alerts).toEqual([
+      { kind: 'xitique', groupName: 'Colegas', count: 2, amount: 100000, daysToDue: -37 },
+      { kind: 'xitique', groupName: 'Família', count: 1, amount: 50000, daysToDue: 2 },
+      { kind: 'xitiqueTurn', groupName: 'Família', amount: 200000, daysAway: 2 },
     ])
   })
 })
