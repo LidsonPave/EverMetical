@@ -1,13 +1,19 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
 import { createDatabase } from '../../data/db/database'
-import { checkBudgetInvariant, calculateBudgetMonth } from '../budget/calculateBudget'
+import {
+  calculateAccountBalances,
+  calculateBudgetMonth,
+  calculateMonthlyIncome,
+  checkBudgetInvariant,
+} from '../budget/calculateBudget'
 import type { Centavos } from '../money'
 import { createAccount } from './accountService'
 import { createCategory } from './categoryService'
 import type { ServiceContext } from './context'
 import { loadLedger } from './ledgerService'
 import { INCOME_ORIGIN_ICON, recordExpense, recordIncome } from './transactionService'
+import { recordTransfer } from './transferService'
 
 const mt = (value: number): Centavos => Math.round(value * 100)
 
@@ -133,5 +139,56 @@ describe('leitura dos movimentos', () => {
       'opening_balance',
       'income',
     ])
+  })
+})
+
+describe('transferências (RF07)', () => {
+  it('muda o dinheiro de conta sem mexer no Por distribuir nem nas receitas', async () => {
+    const context = testContext()
+    const mpesa = await createAccount(
+      { name: 'M-Pesa', type: 'mpesa', openingBalance: mt(3000) },
+      context,
+    )
+    const carteira = await createAccount(
+      { name: 'Carteira', type: 'cash', openingBalance: 0 },
+      context,
+    )
+
+    await recordTransfer(
+      {
+        sourceAccountId: mpesa.id,
+        destinationAccountId: carteira.id,
+        amount: mt(1000),
+        date: '2026-09-26',
+        note: ' Levantamento ',
+      },
+      context,
+    )
+
+    const { snapshot } = await loadLedger(context)
+    const balances = calculateAccountBalances(snapshot)
+    expect(balances.get(mpesa.id)).toBe(mt(2000))
+    expect(balances.get(carteira.id)).toBe(mt(1000))
+    expect(calculateBudgetMonth(snapshot, '2026-09').readyToAssign).toBe(mt(3000))
+    expect(calculateMonthlyIncome(snapshot, '2026-09')).toBe(0)
+    expect(snapshot.transfers[0]?.note).toBe('Levantamento')
+    expect(checkBudgetInvariant(snapshot).holds).toBe(true)
+  })
+
+  it('recusa a mesma conta, valor zero ou conta inexistente', async () => {
+    const context = testContext()
+    const mpesa = await createAccount({ name: 'M-Pesa', type: 'mpesa', openingBalance: 0 }, context)
+    const base = { sourceAccountId: mpesa.id, amount: mt(10), date: '2026-09-26' }
+
+    await expect(
+      recordTransfer({ ...base, destinationAccountId: mpesa.id }, context),
+    ).rejects.toThrow('Escolhe duas contas diferentes.')
+    await expect(
+      recordTransfer({ ...base, destinationAccountId: 'nao-existe' }, context),
+    ).rejects.toThrow('Escolhe a conta de onde sai e a conta para onde vai.')
+    await expect(
+      recordTransfer({ ...base, amount: 0, destinationAccountId: 'x' }, context),
+    ).rejects.toThrow('O valor tem de ser maior do que zero.')
+    expect(await context.database.transfers.count()).toBe(0)
   })
 })

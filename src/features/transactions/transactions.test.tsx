@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { describe, expect, it } from 'vitest'
 import { createDatabase } from '../../data/db/database'
@@ -182,5 +182,34 @@ describe('registar receita (D47 §4)', () => {
     click('Registar receita')
 
     expect(await screen.findByText('Venda de roupa')).toBeInTheDocument()
+  })
+})
+
+describe('transferir entre contas (RF07)', () => {
+  it('muda o dinheiro de conta e aparece nos movimentos', async () => {
+    const context = await setup()
+    renderAt(context, '/adicionar?tipo=transferencia')
+    await screen.findByRole('heading', { name: 'Novo movimento' })
+
+    expect(screen.getByRole('button', { name: 'Transferência' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    type('Valor', '1 000')
+    fireEvent.click(
+      within(screen.getByRole('group', { name: 'De que conta sai?' })).getByRole('button', {
+        name: /^M-Pesa/,
+      }),
+    )
+    fireEvent.click(
+      within(screen.getByRole('group', { name: 'Para que conta vai?' })).getByRole('button', {
+        name: /^Carteira/,
+      }),
+    )
+    click('Transferir')
+
+    expect(await screen.findByText(/Transferência registada/)).toBeInTheDocument()
+    expect(await screen.findByText('M-Pesa → Carteira')).toBeInTheDocument()
+    expect(await context.database.transfers.count()).toBe(1)
   })
 })

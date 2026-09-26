@@ -12,9 +12,12 @@ import { emptyAnswers, suggestIncomeOrigins } from '../../domain/onboarding/sugg
 import { defaultContext, type ServiceContext } from '../../domain/services/context'
 import type { Ledger } from '../../domain/services/ledgerService'
 import { recordExpense, recordIncome } from '../../domain/services/transactionService'
+import { recordTransfer } from '../../domain/services/transferService'
 import { useLedger } from './useLedger'
 
-type Kind = 'expense' | 'income'
+type Kind = 'expense' | 'income' | 'transfer'
+
+const KIND_BY_PARAM: Record<string, Kind> = { receita: 'income', transferencia: 'transfer' }
 
 /** Origem de uma receita: uma que já existe, uma sugerida (criada ao gravar) ou outra escrita. */
 type Origin =
@@ -29,11 +32,11 @@ interface AddTransactionScreenProps {
   context?: ServiceContext
 }
 
-/** Registar despesa ou receita (UX_FLOWS — Registar despesa / Registar receita). */
+/** Registar despesa, receita ou transferência (UX_FLOWS — Registar despesa / receita / Transferência). */
 export function AddTransactionScreen({ context = defaultContext }: AddTransactionScreenProps) {
   const { state, reload } = useLedger(context)
   const [params] = useSearchParams()
-  const initialKind: Kind = params.get('tipo') === 'receita' ? 'income' : 'expense'
+  const initialKind: Kind = KIND_BY_PARAM[params.get('tipo') ?? ''] ?? 'expense'
 
   if (state.status === 'loading') return null
   if (state.status === 'error') {
@@ -61,7 +64,10 @@ function AddTransactionForm({ ledger, initialKind, context }: AddTransactionForm
   const today = ledger.snapshot.today
 
   const activeAccounts = ledger.accounts.filter((account) => account.status === 'active')
-  const [kind, setKind] = useState<Kind>(initialKind)
+  const canTransfer = activeAccounts.length >= 2
+  const [kind, setKind] = useState<Kind>(
+    initialKind === 'transfer' && !canTransfer ? 'expense' : initialKind,
+  )
   const [amountText, setAmountText] = useState('')
   const [categoryId, setCategoryId] = useState<string | null>(null)
   const [origin, setOrigin] = useState<Origin | null>(null)
@@ -69,6 +75,7 @@ function AddTransactionForm({ ledger, initialKind, context }: AddTransactionForm
   const [accountId, setAccountId] = useState<string | null>(
     activeAccounts.length === 1 ? (activeAccounts[0]?.id ?? null) : null,
   )
+  const [toAccountId, setToAccountId] = useState<string | null>(null)
   const [date, setDate] = useState(today)
   const [note, setNote] = useState('')
   const [saving, setSaving] = useState(false)
@@ -111,10 +118,14 @@ function AddTransactionForm({ ledger, initialKind, context }: AddTransactionForm
 
   const missing: string[] = []
   if (amount === null || amount === 0) missing.push('o valor')
-  if (kind === 'expense' ? categoryId === null : !originReady) {
-    missing.push(kind === 'expense' ? 'a categoria' : 'a origem')
+  if (kind === 'expense' && categoryId === null) missing.push('a categoria')
+  if (kind === 'income' && !originReady) missing.push('a origem')
+  if (kind === 'transfer') {
+    if (accountId === null) missing.push('a conta de onde sai')
+    if (toAccountId === null || toAccountId === accountId) missing.push('a conta para onde vai')
+  } else if (accountId === null) {
+    missing.push('a conta')
   }
-  if (accountId === null) missing.push('a conta')
   if (!dateValid) missing.push('a data')
 
   const selectedCategory = ledger.categories.find((category) => category.id === categoryId)
@@ -140,7 +151,18 @@ function AddTransactionForm({ ledger, initialKind, context }: AddTransactionForm
     setError(null)
     const base = { accountId, amount, date, note }
     try {
-      if (kind === 'expense') {
+      if (kind === 'transfer') {
+        await recordTransfer(
+          {
+            sourceAccountId: accountId,
+            destinationAccountId: toAccountId ?? '',
+            amount,
+            date,
+            note,
+          },
+          context,
+        )
+      } else if (kind === 'expense') {
         await recordExpense({ ...base, categoryId: categoryId ?? '' }, context)
       } else if (origin?.kind === 'existing') {
         await recordIncome({ ...base, categoryId: origin.id }, context)
@@ -152,7 +174,9 @@ function AddTransactionForm({ ledger, initialKind, context }: AddTransactionForm
         notice:
           kind === 'expense'
             ? 'Despesa registada.'
-            : 'Receita registada. Entrou no Por distribuir: dá-lhe uma missão.',
+            : kind === 'income'
+              ? 'Receita registada. Entrou no Por distribuir: dá-lhe uma missão.'
+              : 'Transferência registada. O dinheiro mudou de conta; o orçamento fica igual.',
       }
       void navigate('/movimentos', { replace: true, state: notice })
     } catch (caught) {
@@ -183,7 +207,7 @@ function AddTransactionForm({ ledger, initialKind, context }: AddTransactionForm
       </div>
 
       <div
-        className="grid grid-cols-2 gap-1 rounded-2xl bg-border/60 p-1"
+        className={`grid gap-1 rounded-2xl bg-border/60 p-1 ${canTransfer ? 'grid-cols-3' : 'grid-cols-2'}`}
         role="group"
         aria-label="Tipo"
       >
@@ -191,6 +215,7 @@ function AddTransactionForm({ ledger, initialKind, context }: AddTransactionForm
           [
             ['expense', 'Despesa'],
             ['income', 'Receita'],
+            ...(canTransfer ? ([['transfer', 'Transferência']] as const) : []),
           ] as const
         ).map(([value, label]) => (
           <button
@@ -213,7 +238,7 @@ function AddTransactionForm({ ledger, initialKind, context }: AddTransactionForm
         </label>
         <div className="flex items-center gap-2 rounded-2xl border border-border bg-surface px-4 focus-within:border-primary">
           <span aria-hidden="true" className="text-2xl font-bold text-muted">
-            {kind === 'expense' ? '−' : '+'}
+            {kind === 'expense' ? '−' : kind === 'income' ? '+' : ''}
           </span>
           <input
             id="valor"
@@ -278,7 +303,7 @@ function AddTransactionForm({ ledger, initialKind, context }: AddTransactionForm
             </p>
           ) : null}
         </fieldset>
-      ) : (
+      ) : kind === 'income' ? (
         <fieldset className="flex flex-col gap-3">
           <legend className="mb-2 font-semibold">De onde veio o dinheiro?</legend>
           <div className="flex flex-wrap gap-2">
@@ -325,11 +350,15 @@ function AddTransactionForm({ ledger, initialKind, context }: AddTransactionForm
             <span>Este dinheiro entra no Por distribuir. Depois dás-lhe uma missão.</span>
           </p>
         </fieldset>
-      )}
+      ) : null}
 
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-2 font-semibold">
-          {kind === 'expense' ? 'De que conta saiu?' : 'Em que conta entrou?'}
+          {kind === 'expense'
+            ? 'De que conta saiu?'
+            : kind === 'income'
+              ? 'Em que conta entrou?'
+              : 'De que conta sai?'}
         </legend>
         <div className="flex flex-wrap gap-2">
           {activeAccounts.map((account) => (
@@ -344,6 +373,33 @@ function AddTransactionForm({ ledger, initialKind, context }: AddTransactionForm
           ))}
         </div>
       </fieldset>
+
+      {kind === 'transfer' ? (
+        <fieldset className="flex flex-col gap-2">
+          <legend className="mb-2 font-semibold">Para que conta vai?</legend>
+          <div className="flex flex-wrap gap-2">
+            {activeAccounts
+              .filter((account) => account.id !== accountId)
+              .map((account) => (
+                <Chip
+                  key={account.id}
+                  selected={toAccountId === account.id}
+                  onClick={() => setToAccountId(account.id)}
+                  hint={formatMoney(balances.get(account.id) ?? 0)}
+                >
+                  {account.name}
+                </Chip>
+              ))}
+          </div>
+          <p className="flex gap-2 rounded-xl bg-primary/10 p-3 text-sm">
+            <Info aria-hidden="true" size={18} className="shrink-0 text-primary" />
+            <span>
+              Uma transferência não é gasto nem receita: o dinheiro só muda de conta e o
+              orçamento fica igual.
+            </span>
+          </p>
+        </fieldset>
+      ) : null}
 
       <div className="flex flex-col gap-1.5">
         <label htmlFor="data" className="font-semibold">
@@ -388,7 +444,13 @@ function AddTransactionForm({ ledger, initialKind, context }: AddTransactionForm
           <p className="text-center text-sm text-muted">Falta: {missing.join(', ')}.</p>
         ) : null}
         <Button type="submit" disabled={missing.length > 0 || saving}>
-          {saving ? 'A guardar…' : kind === 'expense' ? 'Registar despesa' : 'Registar receita'}
+          {saving
+            ? 'A guardar…'
+            : kind === 'expense'
+              ? 'Registar despesa'
+              : kind === 'income'
+                ? 'Registar receita'
+                : 'Transferir'}
         </Button>
       </div>
     </form>

@@ -1,11 +1,84 @@
-import { ComingSoon } from '../../components/feedback/ComingSoon'
+import { ArrowLeftRight, Landmark, Smartphone, Wallet, type LucideIcon } from 'lucide-react'
+import { Link } from 'react-router'
+import { ErrorState } from '../../components/feedback/ErrorState'
 import { ScreenHeader } from '../../components/ui/ScreenHeader'
+import { calculateAccountBalances } from '../../domain/budget/calculateBudget'
+import { formatMoney } from '../../domain/money'
+import type { AccountType } from '../../domain/models/account'
+import { defaultContext, type ServiceContext } from '../../domain/services/context'
+import { useLedger } from '../transactions/useLedger'
 
-export function AccountsScreen() {
+const ACCOUNT_ICONS: Record<AccountType, LucideIcon> = {
+  cash: Wallet,
+  mpesa: Smartphone,
+  emola: Smartphone,
+  bank: Landmark,
+  other: Wallet,
+}
+
+/** Contas (RF04, UX_FLOWS — Contas): quanto tenho e onde está o dinheiro. */
+export function AccountsScreen({ context = defaultContext }: { context?: ServiceContext }) {
+  const { state, reload } = useLedger(context)
+
+  if (state.status === 'error') {
+    return (
+      <ErrorState
+        title="Não foi possível abrir as contas"
+        message="Os teus dados continuam guardados neste dispositivo. Tenta novamente."
+        onRetry={reload}
+      />
+    )
+  }
+  if (state.status === 'loading') {
+    return <ScreenHeader title="Contas" />
+  }
+
+  const { ledger } = state
+  const balances = calculateAccountBalances(ledger.snapshot)
+  const accounts = ledger.accounts.filter((account) => account.status === 'active')
+  const total = accounts.reduce((sum, account) => sum + (balances.get(account.id) ?? 0), 0)
+
   return (
     <>
-      <ScreenHeader title="Contas" />
-      <ComingSoon phase="Fase 3" />
+      <ScreenHeader title="Contas" description="Onde está o teu dinheiro." />
+
+      <div className="flex flex-col gap-4">
+        <section
+          aria-label="Total nas contas"
+          className="flex flex-col gap-1 rounded-2xl border border-border bg-surface p-4.5"
+        >
+          <span className="text-sm font-medium text-muted">Tens no total</span>
+          <span className="text-3xl font-bold">{formatMoney(total)}</span>
+        </section>
+
+        <ul className="divide-y divide-border rounded-2xl border border-border bg-surface px-4">
+          {accounts.map((account) => {
+            const Icon = ACCOUNT_ICONS[account.type]
+            const balance = balances.get(account.id) ?? 0
+            return (
+              <li key={account.id} className="flex items-center gap-3 py-3.5">
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10">
+                  <Icon aria-hidden="true" size={20} className="text-primary" />
+                </span>
+                <span className="grow font-semibold">{account.name}</span>
+                <span className={`font-bold ${balance < 0 ? 'text-danger' : 'text-text'}`}>
+                  {formatMoney(balance)}
+                </span>
+              </li>
+            )
+          })}
+        </ul>
+
+        {accounts.length >= 2 ? (
+          <Link
+            to="/adicionar?tipo=transferencia"
+            className="flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-primary bg-surface px-4 font-semibold text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          >
+            <ArrowLeftRight aria-hidden="true" size={20} />
+            Transferir entre contas
+          </Link>
+        ) : null}
+      </div>
     </>
   )
 }
