@@ -126,3 +126,33 @@ describe('Início (D49, RF14)', () => {
     expect(buildHomeData(data).alerts).toEqual([])
   })
 })
+
+describe('avisos de dívidas no Início (D23)', () => {
+  it('avisa das dívidas a vencer em até 3 dias e das atrasadas', () => {
+    const data = ledger()
+    data.snapshot = { ...data.snapshot, transactions: data.snapshot.transactions.slice(0, 1) }
+    data.categories = data.categories.slice(0, 2)
+    const debt = (id: string, direction: 'payable' | 'receivable', dueDate: string) => ({
+      id,
+      direction,
+      personName: id,
+      originalAmount: 100000,
+      dueDate,
+      categoryId: 'x',
+      status: 'open' as const,
+      createdAt: stamp,
+      updatedAt: stamp,
+    })
+    data.debts = [
+      debt('Tio', 'payable', '2026-09-28'),
+      debt('Ana', 'receivable', '2026-09-20'),
+      debt('Longe', 'payable', '2026-12-01'),
+    ]
+
+    expect(buildHomeData(data).alerts).toEqual([
+      { kind: 'debt', direction: 'receivable', personName: 'Ana', amount: 100000, daysToDue: -6 },
+      { kind: 'debt', direction: 'payable', personName: 'Tio', amount: 100000, daysToDue: 2 },
+    ])
+  })
+})
+

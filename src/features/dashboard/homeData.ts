@@ -1,6 +1,7 @@
 import { calculateAccountBalances, calculateBudgetMonth } from '../../domain/budget/calculateBudget'
 import { calculateCategoryState } from '../../domain/budget/categoryState'
 import { monthOf } from '../../domain/dates'
+import { summarizeDebt } from '../../domain/debts/debtSummary'
 import { buildHistory, type HistoryEntry } from '../../domain/history/history'
 import type { Centavos } from '../../domain/money'
 import type { Ledger } from '../../domain/services/ledgerService'
@@ -15,6 +16,14 @@ export type HomeAlert =
   | { kind: 'overspent'; categoryName: string; amount: Centavos }
   | { kind: 'negativeAccount'; accountName: string; amount: Centavos }
   | { kind: 'goals'; count: number; amount: Centavos }
+  /** Dívida a vencer em até 3 dias ou já atrasada (D23 §3). */
+  | {
+      kind: 'debt'
+      direction: 'payable' | 'receivable'
+      personName: string
+      amount: Centavos
+      daysToDue: number
+    }
 
 export interface HomeData extends HomeSummary {
   /** Quanto há em todas as contas activas. */
@@ -68,9 +77,23 @@ export function buildHomeData(ledger: Ledger): HomeData {
       amount: -balance,
     }))
 
+  const debts: HomeAlert[] = ledger.debts
+    .filter((debt) => debt.status === 'open' && debt.dueDate)
+    .map((debt) => summarizeDebt(debt, snapshot.transactions, snapshot.today))
+    .filter((summary) => summary.remaining > 0 && summary.daysToDue !== null && summary.daysToDue <= 3)
+    .sort((a, b) => (a.daysToDue ?? 0) - (b.daysToDue ?? 0))
+    .map((summary) => ({
+      kind: 'debt' as const,
+      direction: summary.debt.direction,
+      personName: summary.debt.personName,
+      amount: summary.remaining,
+      daysToDue: summary.daysToDue ?? 0,
+    }))
+
   const alerts: HomeAlert[] = [
     ...overspent,
     ...negativeAccounts,
+    ...debts,
     ...(goalCount > 0 ? [{ kind: 'goals' as const, count: goalCount, amount: goalAmount }] : []),
   ].slice(0, HOME_LIMIT)
 

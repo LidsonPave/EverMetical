@@ -122,13 +122,9 @@ Gerir categorias (sem ecrã à parte): no fim de cada grupo, **Nova categoria em
 
 Cores devem ser complementares ao texto, nunca a única forma de comunicar estado.
 
-## Dívidas
+## Dívidas (D23)
 
-Separar claramente:
-- devo;
-- devem-me.
-
-Mostrar valor restante e próximo evento relevante.
+Mais → **Dívidas**, abas **Devo** / **Devem-me**, total ("Deves no total"; "Devem-te no total — não conta como teu até te devolverem"). Cartões por ordem de data: pessoa, "Faltam pagar X de Y", barra, "Vence em 3 dias" / "Atrasada". **Registar**: pessoa, valor, data opcional; devo: "Recebi o dinheiro" (conta) ou "Comprei fiado"; devem-me: de que conta saiu. Tocar num cartão: pagar / registar devolução (parte ou tudo) e, sem pagamentos, "Apagar (registei por engano)". Pagas/recebidas à parte, com Arquivar. Início avisa dívidas a vencer em até 3 dias ou atrasadas.
 
 ## Xitique
 

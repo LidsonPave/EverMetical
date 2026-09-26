@@ -1,4 +1,13 @@
-import { Check, ChevronRight, Circle, Clock, Target, TriangleAlert, Wallet } from 'lucide-react'
+import {
+  CalendarClock,
+  Check,
+  ChevronRight,
+  Circle,
+  Clock,
+  Target,
+  TriangleAlert,
+  Wallet,
+} from 'lucide-react'
 import { useMemo } from 'react'
 import { Link } from 'react-router'
 import { useOptionalSettings } from '../../app/providers/SettingsContext'
@@ -33,7 +42,24 @@ function AlertItem({ alert }: { alert: HomeAlert }) {
             action: 'Corrigir saldo',
             to: '/contas',
           }
-        : {
+        : alert.kind === 'debt'
+          ? {
+              icon: CalendarClock,
+              color: alert.daysToDue < 0 ? 'text-danger' : 'text-warning',
+              text:
+                alert.direction === 'payable'
+                  ? alert.daysToDue < 0
+                    ? `Pagamento a ${alert.personName} está atrasado (${formatMoney(alert.amount)}).`
+                    : alert.daysToDue === 0
+                      ? `Pagamento a ${alert.personName} vence hoje (${formatMoney(alert.amount)}).`
+                      : `Pagamento a ${alert.personName} vence em ${alert.daysToDue} ${alert.daysToDue === 1 ? 'dia' : 'dias'}.`
+                  : alert.daysToDue < 0
+                    ? `${alert.personName} devia ter devolvido ${formatMoney(alert.amount)}.`
+                    : `${alert.personName} deve devolver ${formatMoney(alert.amount)} em breve.`,
+              action: 'Ver',
+              to: '/mais/dividas',
+            }
+          : {
             icon: Target,
             color: 'text-warning',
             text:
@@ -154,17 +180,8 @@ export function HomeScreen({ context = defaultContext }: { context?: ServiceCont
             <section className={CARD}>
               <h2 className="font-bold">Precisa de atenção</h2>
               <ul className="flex flex-col gap-2">
-                {summary.alerts.map((alert) => (
-                  <AlertItem
-                    key={
-                      alert.kind === 'overspent'
-                        ? `o-${alert.categoryName}`
-                        : alert.kind === 'negativeAccount'
-                          ? `a-${alert.accountName}`
-                          : 'goals'
-                    }
-                    alert={alert}
-                  />
+                {summary.alerts.map((alert, index) => (
+                  <AlertItem key={`${alert.kind}-${index}`} alert={alert} />
                 ))}
               </ul>
             </section>
