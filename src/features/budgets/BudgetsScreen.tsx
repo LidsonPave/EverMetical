@@ -146,6 +146,7 @@ function CategoryPanel({
   return (
     <form
       noValidate
+      data-hide-add-button
       onSubmit={(event) => {
         event.preventDefault()
         void save()
@@ -235,9 +236,11 @@ function CategoryPanel({
             </p>
           ) : mode === 'give' ? (
             <p className="text-sm text-muted">
-              Sai do Por distribuir (tens {formatMoney(readyToAssign)}).
+              {readyToAssign > 0
+                ? `Sai do Por distribuir (tens ${formatMoney(readyToAssign)}).`
+                : 'Não há dinheiro por distribuir. Primeiro tira de outra categoria ou regista uma receita.'}
               {value !== null && value > readyToAssign
-                ? ` Vai ficar negativo: ${formatMoney(readyToAssign - value)}.`
+                ? ` O Por distribuir vai ficar em ${formatMoney(readyToAssign - value)}.`
                 : ''}
             </p>
           ) : (

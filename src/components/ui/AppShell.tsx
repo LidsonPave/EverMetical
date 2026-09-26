@@ -14,6 +14,7 @@ export function AppShell() {
         <div className="mx-auto flex max-w-xl justify-end px-4">
           <Link
             to="/adicionar"
+            data-add-button
             className="pointer-events-auto flex min-h-14 items-center gap-2 rounded-full bg-primary px-5 font-semibold text-surface shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
             <Plus aria-hidden="true" size={22} strokeWidth={2.5} />
