@@ -17,7 +17,8 @@ import { useLedger } from './useLedger'
 type Kind = 'expense' | 'income'
 
 /** Origem de uma receita: uma que já existe, uma sugerida (criada ao gravar) ou outra escrita. */
-type Origin = { kind: 'existing'; id: string } | { kind: 'suggested'; name: string } | { kind: 'other' }
+type Origin =
+  { kind: 'existing'; id: string } | { kind: 'suggested'; name: string } | { kind: 'other' }
 
 /** Aviso mostrado na lista de movimentos depois de gravar. */
 export interface TransactionNotice {
@@ -106,8 +107,7 @@ function AddTransactionForm({ ledger, initialKind, context }: AddTransactionForm
   const amountInvalid = amountText.trim() !== '' && (amount === null || amount === 0)
   const dateValid = isLocalDate(date)
   const future = dateValid && isFutureDate(date, today)
-  const originReady =
-    origin !== null && (origin.kind !== 'other' || otherName.trim() !== '')
+  const originReady = origin !== null && (origin.kind !== 'other' || otherName.trim() !== '')
 
   const missing: string[] = []
   if (amount === null || amount === 0) missing.push('o valor')
@@ -121,10 +121,7 @@ function AddTransactionForm({ ledger, initialKind, context }: AddTransactionForm
   const available =
     budget.categories.find((summary) => summary.categoryId === categoryId)?.available ?? 0
   const showAvailability =
-    kind === 'expense' &&
-    dateValid &&
-    !future &&
-    monthOf(date) === monthOf(today)
+    kind === 'expense' && dateValid && !future && monthOf(date) === monthOf(today)
   const after = available - (amount ?? 0)
 
   const changeKind = (next: Kind) => {
@@ -185,7 +182,11 @@ function AddTransactionForm({ ledger, initialKind, context }: AddTransactionForm
         <h1 className="text-xl font-bold">Novo movimento</h1>
       </div>
 
-      <div className="grid grid-cols-2 gap-1 rounded-2xl bg-border/60 p-1" role="group" aria-label="Tipo">
+      <div
+        className="grid grid-cols-2 gap-1 rounded-2xl bg-border/60 p-1"
+        role="group"
+        aria-label="Tipo"
+      >
         {(
           [
             ['expense', 'Despesa'],

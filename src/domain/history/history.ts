@@ -96,7 +96,9 @@ export function buildHistory(input: HistoryInput): History {
 
   const upcoming = items
     .filter((item) => item.entry.future)
-    .sort((a, b) => a.entry.date.localeCompare(b.entry.date) || a.createdAt.localeCompare(b.createdAt))
+    .sort(
+      (a, b) => a.entry.date.localeCompare(b.entry.date) || a.createdAt.localeCompare(b.createdAt),
+    )
     .map((item) => item.entry)
 
   const days: HistoryDay[] = []

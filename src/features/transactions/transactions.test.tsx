@@ -23,7 +23,9 @@ async function setup(accounts: 'uma' | 'duas' = 'duas'): Promise<ServiceContext>
     {
       accounts: [
         { name: 'Carteira', type: 'cash', openingBalance: 500000 },
-        ...(accounts === 'duas' ? [{ name: 'M-Pesa', type: 'mpesa' as const, openingBalance: 300000 }] : []),
+        ...(accounts === 'duas'
+          ? [{ name: 'M-Pesa', type: 'mpesa' as const, openingBalance: 300000 }]
+          : []),
       ],
       categories: [
         { groupName: 'Necessidades', name: 'Alimentação' },
@@ -95,7 +97,9 @@ describe('registar despesa (UX_FLOWS)', () => {
     await screen.findByRole('heading', { name: 'Novo movimento' })
 
     click('Alimentação')
-    expect(screen.getByRole('status')).toHaveTextContent('Tens 1 800 MT disponíveis em Alimentação.')
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'Tens 1 800 MT disponíveis em Alimentação.',
+    )
     type('Valor', '2 000')
     expect(screen.getByRole('status')).toHaveTextContent(
       'Alimentação fica com −200 MT. Podes cobrir com dinheiro de outra categoria em Orçamentos.',
@@ -148,7 +152,10 @@ describe('registar receita (D47 §4)', () => {
     await screen.findByRole('heading', { name: 'Novo movimento' })
 
     expect(screen.getByRole('button', { name: 'Receita' })).toHaveAttribute('aria-pressed', 'true')
-    expect(screen.getByRole('button', { name: /^Carteira/ })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('button', { name: /^Carteira/ })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
     expect(screen.getByText(/entra no Por distribuir/)).toBeInTheDocument()
     expect(await context.database.categories.where('type').equals('income').count()).toBe(0)
 

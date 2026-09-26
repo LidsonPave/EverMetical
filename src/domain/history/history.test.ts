@@ -8,7 +8,15 @@ import { buildHistory } from './history'
 const stamp = '2026-09-01T10:00:00.000Z'
 
 function account(id: string, name: string): Account {
-  return { id, name, type: 'cash', status: 'active', sortOrder: 0, createdAt: stamp, updatedAt: stamp }
+  return {
+    id,
+    name,
+    type: 'cash',
+    status: 'active',
+    sortOrder: 0,
+    createdAt: stamp,
+    updatedAt: stamp,
+  }
 }
 
 function category(id: string, name: string, type: Category['type']): Category {
