@@ -9,6 +9,7 @@ import type { AccountType } from '../../domain/models/account'
 import { defaultContext, type ServiceContext } from '../../domain/services/context'
 import { useLedger } from '../transactions/useLedger'
 import { AddAccountForm } from './AddAccountForm'
+import { AdjustBalanceForm } from './AdjustBalanceForm'
 
 const ACCOUNT_ICONS: Record<AccountType, LucideIcon> = {
   cash: Wallet,
@@ -22,6 +23,7 @@ const ACCOUNT_ICONS: Record<AccountType, LucideIcon> = {
 export function AccountsScreen({ context = defaultContext }: { context?: ServiceContext }) {
   const { state, reload } = useLedger(context)
   const [adding, setAdding] = useState(false)
+  const [openId, setOpenId] = useState<string | null>(null)
 
   if (state.status === 'error') {
     return (
@@ -59,14 +61,33 @@ export function AccountsScreen({ context = defaultContext }: { context?: Service
             const Icon = ACCOUNT_ICONS[account.type]
             const balance = balances.get(account.id) ?? 0
             return (
-              <li key={account.id} className="flex items-center gap-3 py-3.5">
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10">
-                  <Icon aria-hidden="true" size={20} className="text-primary" />
-                </span>
-                <span className="grow font-semibold">{account.name}</span>
-                <span className={`font-bold ${balance < 0 ? 'text-danger' : 'text-text'}`}>
-                  {formatMoney(balance)}
-                </span>
+              <li key={account.id}>
+                <button
+                  type="button"
+                  aria-expanded={openId === account.id}
+                  onClick={() => setOpenId(openId === account.id ? null : account.id)}
+                  className="flex w-full items-center gap-3 rounded-xl py-3.5 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                >
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10">
+                    <Icon aria-hidden="true" size={20} className="text-primary" />
+                  </span>
+                  <span className="grow font-semibold">{account.name}</span>
+                  <span className={`font-bold ${balance < 0 ? 'text-danger' : 'text-text'}`}>
+                    {formatMoney(balance)}
+                  </span>
+                </button>
+                {openId === account.id ? (
+                  <AdjustBalanceForm
+                    account={account}
+                    balance={balance}
+                    context={context}
+                    onCancel={() => setOpenId(null)}
+                    onSaved={() => {
+                      setOpenId(null)
+                      reload()
+                    }}
+                  />
+                ) : null}
               </li>
             )
           })}

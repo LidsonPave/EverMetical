@@ -90,3 +90,48 @@ describe('Adicionar conta (RF04)', () => {
     expect(opening.map((transaction) => transaction.amount)).toEqual([500000, 300000])
   })
 })
+
+describe('Corrigir saldo (RO-11)', () => {
+  it('tocar numa conta permite corrigir o saldo com um ajuste', async () => {
+    let id = 0
+    const context: ServiceContext = {
+      database: createDatabase('evermetical-ui-contas-3'),
+      now: () => new Date('2026-09-26T10:00:00'),
+      createId: () => {
+        id += 1
+        return `id-${id}`
+      },
+    }
+    await completeOnboarding(
+      {
+        accounts: [{ name: 'Carteira', type: 'cash', openingBalance: 500000 }],
+        categories: [{ groupName: 'Necessidades', name: 'Alimentação' }],
+        assignments: [],
+      },
+      context,
+    )
+    render(
+      <MemoryRouter>
+        <AccountsScreen context={context} />
+      </MemoryRouter>,
+    )
+
+    fireEvent.click(await screen.findByRole('button', { name: /^Carteira/ }))
+    const input = screen.getByLabelText('Quanto tens realmente em Carteira?')
+    expect(input).toHaveValue('5000')
+    expect(screen.getByRole('button', { name: 'Corrigir saldo' })).toBeDisabled()
+
+    fireEvent.change(input, { target: { value: '4 800' } })
+    expect(screen.getByText(/Ajuste de/)).toHaveTextContent('Ajuste de −200 MT.')
+    expect(screen.getByText(/Ajuste de/)).toHaveTextContent('Este valor sai do Por distribuir.')
+    fireEvent.click(screen.getByRole('button', { name: 'Corrigir saldo' }))
+
+    const total = screen.getByRole('region', { name: 'Total nas contas' })
+    expect(await within(total).findByText('4 800 MT')).toBeInTheDocument()
+    const adjustments = (await context.database.transactions.toArray()).filter(
+      (transaction) => transaction.type === 'adjustment',
+    )
+    expect(adjustments.map((transaction) => transaction.amount)).toEqual([-20000])
+  })
+})
+

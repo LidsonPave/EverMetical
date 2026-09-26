@@ -74,7 +74,7 @@ Adicionar
 
 ## Corrigir e apagar movimentos (RF09, RF10)
 
-Movimentos → tocar numa despesa, receita ou transferência → o mesmo ecrã do registo, já preenchido (sem mudar o tipo) → **Guardar correcção**. **Apagar movimento** pede confirmação ("Apagar este movimento?" · Não apagar / Sim, apagar). Saldos e orçamento recalculam-se sozinhos. O saldo inicial não se edita aqui: corrige-se com um ajuste de saldo nas Contas (RO-11, próximo passo).
+Movimentos → tocar numa despesa, receita ou transferência → o mesmo ecrã do registo, já preenchido (sem mudar o tipo) → **Guardar correcção**. **Apagar movimento** pede confirmação ("Apagar este movimento?" · Não apagar / Sim, apagar). Saldos e orçamento recalculam-se sozinhos. O saldo inicial não se edita aqui: corrige-se com um ajuste de saldo nas Contas (RO-11).
 
 ## Dashboard
 
@@ -87,6 +87,8 @@ A ordem visual deve responder às perguntas mais importantes:
 5. Há algo que precisa da minha atenção?
 
 ## Contas
+
+Total ("Tens no total"), lista de contas com saldo, **Adicionar conta** (tipo, nome, saldo actual → Por distribuir) e **Transferir entre contas** (com 2+ contas). Tocar numa conta → **Corrigir saldo**: "Quanto tens realmente?" → ajuste com a diferença (RO-11), visível nos movimentos como "Ajuste de saldo"; aumenta ou diminui o Por distribuir; não conta como receita nem despesa.
 
 Lista:
 - nome;

@@ -8,7 +8,7 @@ import {
   checkBudgetInvariant,
 } from '../budget/calculateBudget'
 import type { Centavos } from '../money'
-import { createAccount } from './accountService'
+import { adjustAccountBalance, createAccount } from './accountService'
 import { createCategory } from './categoryService'
 import type { ServiceContext } from './context'
 import { loadLedger } from './ledgerService'
@@ -314,3 +314,38 @@ describe('corrigir e apagar movimentos (RF09, RF10)', () => {
     expect(balances.get(carteira.id)).toBe(mt(5000))
   })
 })
+
+describe('corrigir saldo de uma conta (RO-11)', () => {
+  it('cria um ajuste com a diferença, que muda o Por distribuir e não conta como receita', async () => {
+    const context = testContext()
+    const mpesa = await createAccount(
+      { name: 'M-Pesa', type: 'mpesa', openingBalance: mt(3000) },
+      context,
+    )
+
+    const up = await adjustAccountBalance({ accountId: mpesa.id, actualBalance: mt(3200) }, context)
+    expect(up).toMatchObject({ type: 'adjustment', amount: mt(200), categoryId: null })
+    const down = await adjustAccountBalance({ accountId: mpesa.id, actualBalance: mt(2900) }, context)
+    expect(down.amount).toBe(-mt(300))
+
+    const { snapshot } = await loadLedger(context)
+    expect(calculateAccountBalances(snapshot).get(mpesa.id)).toBe(mt(2900))
+    expect(calculateBudgetMonth(snapshot, '2026-09').readyToAssign).toBe(mt(2900))
+    expect(calculateMonthlyIncome(snapshot, '2026-09')).toBe(0)
+    expect(checkBudgetInvariant(snapshot).holds).toBe(true)
+  })
+
+  it('não cria nada quando o saldo já está certo', async () => {
+    const context = testContext()
+    const mpesa = await createAccount(
+      { name: 'M-Pesa', type: 'mpesa', openingBalance: mt(3000) },
+      context,
+    )
+
+    await expect(
+      adjustAccountBalance({ accountId: mpesa.id, actualBalance: mt(3000) }, context),
+    ).rejects.toThrow('O saldo já está certo.')
+    expect(await context.database.transactions.count()).toBe(1)
+  })
+})
+
