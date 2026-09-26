@@ -379,4 +379,3 @@ describe('mudar de mês (D53)', () => {
     expect(screen.getByRole('button', { name: 'Mês anterior' })).toBeDisabled()
   })
 })
-
