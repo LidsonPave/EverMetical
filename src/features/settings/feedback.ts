@@ -10,7 +10,8 @@ export interface FeedbackInput {
 }
 
 export function feedbackBody({ message, rating, version }: FeedbackInput): string {
-  const stars = rating === null ? 'sem nota' : `${'★'.repeat(rating)}${'☆'.repeat(5 - rating)} (${rating} de 5)`
+  const stars =
+    rating === null ? 'sem nota' : `${'★'.repeat(rating)}${'☆'.repeat(5 - rating)} (${rating} de 5)`
   return `${message.trim()}\n\nNota: ${stars}\nVersão da app: ${version}`
 }
 

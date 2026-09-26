@@ -198,6 +198,8 @@ describe('Ajuda (D54)', () => {
   it('sobre a app mostra a versão', async () => {
     await setup()
     fireEvent.click(screen.getByRole('button', { name: /^Sobre a app/ }))
-    expect(screen.getByText(/Os teus dados ficam só neste telemóvel: não há contas/)).toBeInTheDocument()
+    expect(
+      screen.getByText(/Os teus dados ficam só neste telemóvel: não há contas/),
+    ).toBeInTheDocument()
   })
 })

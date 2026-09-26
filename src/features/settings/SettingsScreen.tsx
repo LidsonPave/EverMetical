@@ -197,7 +197,6 @@ export function SettingsScreen({ context = defaultContext }: { context?: Service
           </fieldset>
         </Section>
 
-
         <Section title="Segurança">
           <SecuritySettings context={context} />
         </Section>

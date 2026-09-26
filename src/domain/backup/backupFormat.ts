@@ -277,7 +277,9 @@ export function parseBackup(value: unknown, currentSchemaVersion: number): Backu
     throw new ValidationError('Esta cópia foi feita por outra versão da app e não dá para abrir.')
   }
   if (typeof value.schemaVersion !== 'number' || value.schemaVersion > currentSchemaVersion) {
-    throw new ValidationError('Esta cópia é de uma versão mais nova da app. Actualiza a app primeiro.')
+    throw new ValidationError(
+      'Esta cópia é de uma versão mais nova da app. Actualiza a app primeiro.',
+    )
   }
   if (typeof value.exportedAt !== 'string') throw damaged('data da cópia')
   const raw = value.data

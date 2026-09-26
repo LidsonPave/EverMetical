@@ -4,11 +4,7 @@ import { useSettings } from '../../app/providers/SettingsContext'
 import { Button } from '../../components/ui/Button'
 import type { AppSettings } from '../../domain/models/settings'
 import { defaultContext, type ServiceContext } from '../../domain/services/context'
-import {
-  checkPin,
-  DEFAULT_LOCK_DELAY,
-  pinWaitSeconds,
-} from '../../domain/services/securityService'
+import { checkPin, DEFAULT_LOCK_DELAY, pinWaitSeconds } from '../../domain/services/securityService'
 import { consumeAutoLockPause } from './autoLockPause'
 import { biometricsSupported, verifyBiometrics } from './biometrics'
 import { EraseAllData } from './EraseAllData'

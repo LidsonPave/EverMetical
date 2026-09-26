@@ -14,7 +14,9 @@ describe('Enviar opinião (D54)', () => {
 
   it('abre o e-mail para o suporte, com assunto e texto codificados', () => {
     const url = buildFeedbackMailto({ message: 'Olá & obrigado', rating: 5, version: '2.0.0' })
-    expect(url.startsWith('mailto:everymetical.suporte@gmail.com?subject=Opini%C3%A3o%20sobre')).toBe(true)
+    expect(
+      url.startsWith('mailto:everymetical.suporte@gmail.com?subject=Opini%C3%A3o%20sobre'),
+    ).toBe(true)
     expect(decodeURIComponent(url.split('&body=')[1] ?? '')).toBe(
       'Olá & obrigado\n\nNota: ★★★★★ (5 de 5)\nVersão da app: 2.0.0',
     )

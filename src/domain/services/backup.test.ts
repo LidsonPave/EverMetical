@@ -84,7 +84,9 @@ describe('cópia de segurança (D56)', () => {
 
     const other = newContext()
     expect(await openBackup(exported.text, null, other)).toEqual({ status: 'needsPassword' })
-    await expect(openBackup(exported.text, 'errada1', other)).rejects.toThrow('Palavra-passe errada')
+    await expect(openBackup(exported.text, 'errada1', other)).rejects.toThrow(
+      'Palavra-passe errada',
+    )
     expect((await ready(exported.text, 'segredo1', other)).summary.accounts).toBe(1)
     await expect(exportBackup({ password: '123' }, context)).rejects.toThrow('pelo menos 6')
   })

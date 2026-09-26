@@ -270,7 +270,9 @@ export function BackupSettings({ context = defaultContext }: { context?: Service
         <div data-hide-add-button className="flex flex-col gap-3 rounded-xl bg-background p-3">
           <p className="text-sm">
             Cópia de{' '}
-            <strong>{formatDayLabel(toLocalDate(new Date(panel.summary.exportedAt)), today)}</strong>
+            <strong>
+              {formatDayLabel(toLocalDate(new Date(panel.summary.exportedAt)), today)}
+            </strong>
             : {plural(panel.summary.accounts, 'conta', 'contas')},{' '}
             {plural(panel.summary.transactions, 'movimento', 'movimentos')},{' '}
             {plural(panel.summary.debts, 'dívida', 'dívidas')} e{' '}

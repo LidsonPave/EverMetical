@@ -45,7 +45,11 @@ describe('PIN e bloqueio (D55)', () => {
     await setPin('2580', context)
 
     for (let attempt = 1; attempt <= 4; attempt += 1) {
-      expect(await checkPin('0000', context)).toEqual({ ok: false, failures: attempt, waitSeconds: 0 })
+      expect(await checkPin('0000', context)).toEqual({
+        ok: false,
+        failures: attempt,
+        waitSeconds: 0,
+      })
     }
     expect(await checkPin('0000', context)).toEqual({ ok: false, failures: 5, waitSeconds: 30 })
     expect(await checkPin('2580', context)).toEqual({ ok: false, failures: 5, waitSeconds: 30 })

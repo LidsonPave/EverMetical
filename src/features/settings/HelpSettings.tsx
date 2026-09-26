@@ -94,8 +94,8 @@ export function FeedbackForm() {
           className="rounded-xl border border-border bg-surface p-3 focus:border-primary focus:outline-none"
         />
         <p className="text-sm text-muted">
-          Vai por e-mail para {SUPPORT_EMAIL}, com a nota e a versão da app. Nunca enviamos os
-          teus dados financeiros.
+          Vai por e-mail para {SUPPORT_EMAIL}, com a nota e a versão da app. Nunca enviamos os teus
+          dados financeiros.
         </p>
       </div>
       {ready ? (
@@ -147,7 +147,11 @@ export function HelpSettings() {
       >
         <FeedbackForm />
       </ExpandRow>
-      <ExpandRow icon={Info} label="Sobre a app" description={`Versão ${APP_VERSION} e privacidade.`}>
+      <ExpandRow
+        icon={Info}
+        label="Sobre a app"
+        description={`Versão ${APP_VERSION} e privacidade.`}
+      >
         <AboutApp />
       </ExpandRow>
     </ul>

@@ -26,7 +26,11 @@ export function isValidPin(pin: string): boolean {
   return new RegExp(`^\\d{${PIN_MIN_LENGTH},${PIN_MAX_LENGTH}}$`).test(pin)
 }
 
-async function derive(pin: string, salt: Uint8Array<ArrayBuffer>, iterations: number): Promise<string> {
+async function derive(
+  pin: string,
+  salt: Uint8Array<ArrayBuffer>,
+  iterations: number,
+): Promise<string> {
   const key = await webCrypto().importKey('raw', new TextEncoder().encode(pin), 'PBKDF2', false, [
     'deriveBits',
   ])
@@ -38,9 +42,17 @@ async function derive(pin: string, salt: Uint8Array<ArrayBuffer>, iterations: nu
   return toBase64(new Uint8Array(bits))
 }
 
-export async function hashPin(pin: string, iterations: number = PIN_ITERATIONS): Promise<StoredPin> {
+export async function hashPin(
+  pin: string,
+  iterations: number = PIN_ITERATIONS,
+): Promise<StoredPin> {
   const salt = randomBytes(16)
-  return { hash: await derive(pin, salt, iterations), salt: toBase64(salt), iterations, length: pin.length }
+  return {
+    hash: await derive(pin, salt, iterations),
+    salt: toBase64(salt),
+    iterations,
+    length: pin.length,
+  }
 }
 
 /** Compara sem parar no primeiro carácter diferente. */
