@@ -20,12 +20,7 @@ import type { Category } from '../../domain/models/category'
 import { changeAssigned, moveMoney } from '../../domain/services/budgetService'
 import { defaultContext, type ServiceContext } from '../../domain/services/context'
 import { useLedger } from '../transactions/useLedger'
-import {
-  CategorySettings,
-  NewCategoryForm,
-  NewGroupForm,
-  TargetEditor,
-} from './CategoryManagement'
+import { CategorySettings, NewCategoryForm, NewGroupForm, TargetEditor } from './CategoryManagement'
 
 type Summary = Omit<CategoryMonthSummary, 'categoryId'>
 

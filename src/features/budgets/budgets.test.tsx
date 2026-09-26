@@ -271,4 +271,3 @@ describe('novo grupo nos Orçamentos', () => {
     expect(screen.getByRole('button', { name: 'Nova categoria em Poupança' })).toBeInTheDocument()
   })
 })
-

@@ -185,4 +185,3 @@ describe('novo grupo', () => {
     expect(await context.database.categories.count()).toBe(1)
   })
 })
-
