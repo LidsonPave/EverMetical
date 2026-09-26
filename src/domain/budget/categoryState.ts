@@ -70,3 +70,18 @@ export function calculateCategoryState(
   }
   return { status: 'funded', needed: 0, overspent: 0 }
 }
+
+/** Acções de uma categoria no ecrã de Orçamentos. */
+export type CategoryAction = 'cover' | 'give' | 'take'
+
+/**
+ * Só as acções possíveis no estado actual (D48):
+ * - negativa → Cobrir + Dar;
+ * - a 0 → Dar;
+ * - com dinheiro → Dar + Tirar.
+ */
+export function categoryActions(available: Centavos): CategoryAction[] {
+  if (available < 0) return ['cover', 'give']
+  if (available === 0) return ['give']
+  return ['give', 'take']
+}

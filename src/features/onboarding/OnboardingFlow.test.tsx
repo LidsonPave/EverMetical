@@ -167,6 +167,11 @@ describe('Início depois do primeiro acesso (RF23)', () => {
     )
 
     expect(await screen.findByText('2 000 MT')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: /^Ainda tens 2\s000\sMT por distribuir\.$/ })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Distribuir dinheiro' })).toHaveAttribute(
+      'href',
+      '/orcamentos',
+    )
     expect(screen.getByText('Próximo passo: distribuir tudo')).toBeInTheDocument()
     expect(screen.getByText('2 de 4')).toBeInTheDocument()
   })

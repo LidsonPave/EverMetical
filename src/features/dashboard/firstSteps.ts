@@ -17,8 +17,8 @@ export function firstSteps(summary: HomeSummary): FirstStep[] {
     {
       label: 'Distribuir tudo',
       done: summary.readyToAssign <= 0,
-      hint: 'Dá uma missão a cada metical até o Por distribuir chegar a 0.',
-      action: { label: 'Distribuir', to: '/orcamentos' },
+      // A acção "Distribuir dinheiro" já está em destaque no cartão acima (D49).
+      hint: 'Usa "Distribuir dinheiro" acima até o Por distribuir chegar a 0.',
     },
     {
       label: 'Registar a primeira despesa',

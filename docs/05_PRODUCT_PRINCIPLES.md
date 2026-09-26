@@ -13,3 +13,18 @@
 11. YNAB como espelho de qualidade, não como algo a copiar.
 12. Backend quando houver necessidade real.
 13. Melhorar através de utilização real.
+
+## Como aplicar (2026-09-26)
+
+**Complexidade no código; simplicidade na experiência.** O modelo financeiro pode ser sofisticado por baixo, mas a pessoa deve sentir que a app é simples. Ao entrar em cada ecrã deve ficar claro:
+- onde estou;
+- o que estou a ver;
+- o que posso fazer;
+- qual é a próxima acção.
+
+Não adicionar informação apenas porque ela existe no sistema. Mostrar só as acções possíveis no estado actual (D48). Hierarquia: situação actual → próxima acção → informação complementar (D49).
+
+**Contas = onde está o dinheiro. Orçamentos = para que serve o dinheiro.** É uma das bases pedagógicas da aplicação e não se altera.
+
+**YNAB** é a referência para o modelo financeiro e os princípios de orçamento, não para a interface. O EverMetical deve ser mais simples e adaptado ao utilizador moçambicano.
+

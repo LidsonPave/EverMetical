@@ -176,3 +176,26 @@ Fluxo de 6 ecrãs descrito em `UX_FLOWS.md` — Primeiro acesso.
 5. **Respostas guardadas localmente** (`AppSettings.onboardingAnswers`), sem valores financeiros, para personalização futura; seguem as mesmas regras de privacidade dos restantes dados locais.
 6. O nome do utilizador (opcional) fica em `AppSettings.displayName` na V1; a entidade `Profile` do `DATABASE.md` entra quando houver mais dados de perfil.
 7. O onboarding grava tudo numa única transacção no fim (contas, saldos iniciais, grupos, categorias, distribuições, respostas e `onboardingCompleted`). Fechar a app a meio não deixa dados parciais.
+
+## Decisões de UX fechadas na Fase 3 (2026-09-26)
+
+### D48 — Orçamentos: acções contextuais
+Cada categoria mostra só o nome, o disponível e o estado (com ícone e texto). Ao tocar, aparecem **apenas as acções possíveis naquele momento** (`categoryActions`):
+- disponível positivo → **Dar** + **Tirar**;
+- disponível a 0 → **Dar**;
+- disponível negativo → **Cobrir** (seleccionada) + **Dar**.
+"Dar" e "Tirar" pedem só o valor a juntar ou a devolver ao Por distribuir (não o total). "Cobrir" escolhe a origem: o Por distribuir ou outra categoria com dinheiro. Mudar dinheiro entre categorias = Tirar de uma e Dar a outra. O modelo financeiro segue o YNAB (D22); a interface é própria e mais simples para iniciantes.
+
+### D49 — Início: situação actual → próxima acção → informação complementar
+1. **Situação actual e acção principal** no cartão do Por distribuir:
+   - > 0: "Ainda tens X por distribuir." · "Dá uma missão ao teu dinheiro antes de começares a gastar." · botão **Distribuir dinheiro**;
+   - = 0: "Cada metical tem um propósito.";
+   - < 0: "Distribuíste X a mais do que tens." · botão **Corrigir nos Orçamentos**.
+2. **Primeiros passos · N de 4** (RF23): passos feitos com ✓; só o passo actual em destaque (contorno, "Próximo passo: …" e, quando existe, o botão da acção); a secção desaparece quando os 4 estão feitos.
+3. Sem painéis cheios: não se mostra informação só porque existe no sistema.
+
+### D50 — Escala tipográfica e legibilidade
+- corpo: `text-base` (16px / 1rem); texto secundário: `text-sm` (14px); metadata: `text-caption` (13px), só quando necessário; `text-xs` (12px) não é usado;
+- campos de texto ≥ 16px; valores principais de `text-lg` a `text-4xl` conforme a hierarquia;
+- tamanhos em `rem`, definidos como tokens em `src/styles/index.css`; sem tamanhos soltos (`text-[…]`). Garantido por `src/styles/typography.test.ts`;
+- contraste WCAG AA (4,5:1 texto normal; 3:1 texto grande), verificado em `src/styles/tokens.test.ts`; estados nunca só por cor (D43).

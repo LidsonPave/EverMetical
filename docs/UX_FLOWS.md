@@ -66,6 +66,12 @@ Adicionar
 → valor
 → confirmar.
 
+## Início (D49)
+
+1. Situação actual e acção principal: "Ainda tens X por distribuir." + **Distribuir dinheiro**.
+2. Primeiros passos · N de 4, só o passo actual em destaque.
+3. Informação complementar, sem painéis cheios.
+
 ## Dashboard
 
 A ordem visual deve responder às perguntas mais importantes:
@@ -91,13 +97,12 @@ Detalhe:
 
 ## Orçamentos
 
-Mostrar:
+Aprovado na D48. Cartão do Por distribuir no topo; categorias por grupo com:
 - nome;
-- valor definido;
-- utilizado;
-- restante;
-- percentagem;
-- estado.
+- disponível;
+- estado escrito com ícone (Disponível · Sem dinheiro · Faltam X — gastaste a mais · Faltam X para a meta).
+
+Ao tocar numa categoria: "Este mês: distribuído X · gasto Y" e só as acções possíveis — positiva: Dar + Tirar; a 0: Dar; negativa: Cobrir + Dar.
 
 Cores devem ser complementares ao texto, nunca a única forma de comunicar estado.
 

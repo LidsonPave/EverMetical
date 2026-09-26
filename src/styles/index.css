@@ -55,6 +55,17 @@
   --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
 }
 
+/*
+ * Escala tipográfica (D50, docs/04_TYPOGRAPHY_AND_SPACING.md):
+ * corpo text-base (16px) · secundário text-sm (14px) · metadata text-caption (13px, só quando
+ * necessário) · campos de texto ≥ 16px · valores text-lg a text-4xl conforme a hierarquia.
+ * text-xs (12px) não é usado.
+ */
+@theme {
+  --text-caption: 0.8125rem;
+  --text-caption--line-height: 1.125rem;
+}
+
 @layer base {
   html {
     color-scheme: light;

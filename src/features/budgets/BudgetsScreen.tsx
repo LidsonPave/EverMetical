@@ -8,7 +8,12 @@ import {
   calculateBudgetMonth,
   type CategoryMonthSummary,
 } from '../../domain/budget/calculateBudget'
-import { calculateCategoryState, type CategoryState } from '../../domain/budget/categoryState'
+import {
+  calculateCategoryState,
+  categoryActions,
+  type CategoryAction,
+  type CategoryState,
+} from '../../domain/budget/categoryState'
 import { formatMonthLabel, monthOf, type Month } from '../../domain/dates'
 import { formatMoney, parseMoneyInput, type Centavos } from '../../domain/money'
 import type { Category } from '../../domain/models/category'
@@ -42,7 +47,9 @@ function statusView(state: CategoryState): { icon: LucideIcon; className: string
   }
 }
 
-type Mode = 'give' | 'take' | 'cover'
+type Mode = CategoryAction
+
+const ACTION_LABELS: Record<CategoryAction, string> = { cover: 'Cobrir', give: 'Dar', take: 'Tirar' }
 
 /** De onde vem o dinheiro para cobrir: `'ready'` (Por distribuir) ou o id de outra categoria. */
 type CoverSource = string
@@ -77,8 +84,8 @@ function CategoryPanel({
   onSaved,
 }: CategoryPanelProps) {
   const overspent = state.overspent
-  const canTake = summary.available > 0
-  const [mode, setMode] = useState<Mode>(overspent > 0 ? 'cover' : 'give')
+  const actions = categoryActions(summary.available)
+  const [mode, setMode] = useState<Mode>(actions[0] ?? 'give')
   const [text, setText] = useState('')
   const [source, setSource] = useState<CoverSource | null>(null)
   const [saving, setSaving] = useState(false)
@@ -136,11 +143,8 @@ function CategoryPanel({
     }
   }
 
-  const tabs: { mode: Mode; label: string }[] = [
-    ...(overspent > 0 ? [{ mode: 'cover' as const, label: 'Cobrir' }] : []),
-    { mode: 'give', label: 'Dar' },
-    ...(canTake ? [{ mode: 'take' as const, label: 'Tirar' }] : []),
-  ]
+  // Só as acções possíveis neste estado (D48).
+  const tabs = actions.map((action) => ({ mode: action, label: ACTION_LABELS[action] }))
   const inputId = `valor-${category.id}`
 
   return (
@@ -367,9 +371,9 @@ export function BudgetsScreen({ context = defaultContext }: { context?: ServiceC
                       <span className="flex min-w-0 grow flex-col gap-0.5">
                         <span className="truncate font-semibold">{category.name}</span>
                         <span
-                          className={`flex items-center gap-1 text-xs font-medium ${view.className}`}
+                          className={`flex items-center gap-1 text-sm font-medium ${view.className}`}
                         >
-                          <Icon aria-hidden="true" size={14} />
+                          <Icon aria-hidden="true" size={16} />
                           {view.label}
                         </span>
                       </span>

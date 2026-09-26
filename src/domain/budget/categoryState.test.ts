@@ -2,7 +2,12 @@
 import { describe, expect, it } from 'vitest'
 import type { Centavos } from '../money'
 import type { CategoryMonthSummary } from './calculateBudget'
-import { calculateCategoryState, monthlyTargetAmount, type CategoryTarget } from './categoryState'
+import {
+  type CategoryTarget,
+  calculateCategoryState,
+  categoryActions,
+  monthlyTargetAmount,
+} from './categoryState'
 
 /** Meticais → centavos. */
 const mt = (value: number): Centavos => Math.round(value * 100)
@@ -122,5 +127,13 @@ describe('estado da categoria (D22 §6)', () => {
   it('vazia: sem meta e sem dinheiro disponível', () => {
     const state = calculateCategoryState(semMeta, summary({}), '2026-09')
     expect(state).toEqual({ status: 'empty', needed: 0, overspent: 0 })
+  })
+})
+
+describe('acções possíveis em cada categoria (D48)', () => {
+  it('mostra só o que faz sentido no estado actual', () => {
+    expect(categoryActions(-20000)).toEqual(['cover', 'give'])
+    expect(categoryActions(0)).toEqual(['give'])
+    expect(categoryActions(50000)).toEqual(['give', 'take'])
   })
 })

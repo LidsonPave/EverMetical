@@ -14,7 +14,7 @@ export function BottomNavigation() {
               to={path}
               end={path === '/'}
               className={({ isActive }) =>
-                `flex h-full flex-col items-center justify-center gap-1 text-xs focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary ${
+                `flex h-full flex-col items-center justify-center gap-1 text-caption focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary ${
                   isActive ? 'font-semibold text-primary' : 'font-medium text-muted'
                 }`
               }
