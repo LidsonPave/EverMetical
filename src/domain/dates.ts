@@ -107,3 +107,11 @@ export function formatMonthLabel(month: Month): string {
   }
   return `${MONTH_NAMES[Number(month.slice(5, 7)) - 1] ?? ''} de ${month.slice(0, 4)}`
 }
+
+/** Só o nome do mês: "Setembro". */
+export function formatMonthName(month: Month): string {
+  if (!isMonth(month)) {
+    throw new RangeError(`Mês inválido: ${month}`)
+  }
+  return MONTH_NAMES[Number(month.slice(5, 7)) - 1] ?? ''
+}

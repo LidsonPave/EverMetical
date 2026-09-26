@@ -221,7 +221,7 @@ describe('metas nos Orçamentos', () => {
     click('Guardar meta')
 
     const transporte = await screen.findByRole('button', { name: /^Transporte.*para a meta/ })
-    expect(transporte).toHaveTextContent('Este mês: faltam 600 MT para a meta')
+    expect(transporte).toHaveTextContent('Setembro: faltam 600 MT para a meta')
     fireEvent.click(transporte)
     expect(screen.getByText('Meta: 600 MT por mês')).toBeInTheDocument()
     click(/^Dar o que falta para a meta/)
@@ -292,7 +292,7 @@ describe('poupança com meta até uma data', () => {
     render(<BudgetsScreen context={context} />)
 
     expect(await screen.findByRole('button', { name: /^Passeios/ })).toHaveTextContent(
-      '500 MT de 3 000 MT · 17%',
+      'No total: 500 MT de 3 000 MT · 17%',
     )
   })
 

@@ -16,7 +16,7 @@ import {
   type CategoryState,
   type TargetProgress,
 } from '../../domain/budget/categoryState'
-import { formatMonthLabel, monthOf, type Month } from '../../domain/dates'
+import { formatMonthLabel, formatMonthName, monthOf, type Month } from '../../domain/dates'
 import { formatMoney, formatMoneyInput, parseMoneyInput, type Centavos } from '../../domain/money'
 import type { Category } from '../../domain/models/category'
 import { changeAssigned, moveMoney } from '../../domain/services/budgetService'
@@ -29,7 +29,10 @@ type Summary = Omit<CategoryMonthSummary, 'categoryId'>
 const EMPTY_SUMMARY: Summary = { carryover: 0, assigned: 0, activity: 0, available: 0 }
 
 /** Estado com ícone, cor e texto — a cor nunca é a única informação (D43). */
-function statusView(state: CategoryState): { icon: LucideIcon; className: string; label: string } {
+function statusView(
+  state: CategoryState,
+  month: Month,
+): { icon: LucideIcon; className: string; label: string } {
   switch (state.status) {
     case 'overspent':
       return {
@@ -41,7 +44,7 @@ function statusView(state: CategoryState): { icon: LucideIcon; className: string
       return {
         icon: Target,
         className: 'text-warning',
-        label: `Este mês: faltam ${formatMoney(state.needed)} para a meta`,
+        label: `${formatMonthName(month)}: faltam ${formatMoney(state.needed)} para a meta`,
       }
     case 'empty':
       return { icon: Circle, className: 'text-muted', label: 'Sem dinheiro' }
@@ -170,7 +173,7 @@ function CategoryPanel({
       className="flex flex-col gap-3 border-t border-border pt-3 pb-1"
     >
       <p className="text-sm text-muted">
-        Este mês: distribuído {formatMoney(summary.assigned)} · gasto{' '}
+        {formatMonthName(month)}: distribuído {formatMoney(summary.assigned)} · gasto{' '}
         {formatMoney(Math.max(-summary.activity, 0))}
       </p>
 
@@ -328,7 +331,7 @@ function ProgressBar({ progress }: { progress: TargetProgress }) {
       <span className="text-sm text-muted">
         {progress.complete
           ? `Meta atingida · ${formatMoney(progress.goal)}`
-          : `${formatMoney(progress.saved)} de ${formatMoney(progress.goal)} · ${percent}%`}
+          : `No total: ${formatMoney(progress.saved)} de ${formatMoney(progress.goal)} · ${percent}%`}
       </span>
     </span>
   )
@@ -415,7 +418,7 @@ export function BudgetsScreen({ context = defaultContext }: { context?: ServiceC
                   { categoryId: category.id, ...summary },
                   month,
                 )
-                const view = statusView(categoryState)
+                const view = statusView(categoryState, month)
                 const progress = targetProgress(category, { categoryId: category.id, ...summary })
                 const Icon = view.icon
                 const open = openId === category.id

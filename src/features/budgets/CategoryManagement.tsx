@@ -2,7 +2,7 @@ import { Plus, Target } from 'lucide-react'
 import { useState } from 'react'
 import { Button } from '../../components/ui/Button'
 import { Chip } from '../../components/ui/Chip'
-import { addMonths, formatMonthLabel, type Month } from '../../domain/dates'
+import { addMonths, formatMonthLabel, formatMonthName, type Month } from '../../domain/dates'
 import { formatMoney, formatMoneyInput, parseMoneyInput, type Centavos } from '../../domain/money'
 import type { Category, CategoryGroup } from '../../domain/models/category'
 import {
@@ -281,10 +281,10 @@ export function TargetEditor({
                 {category.targetType === 'by_date' && complete
                   ? 'Meta atingida: já juntaste tudo.'
                   : needed > 0
-                    ? `Este mês falta dar ${formatMoney(needed)}.`
+                    ? `Em ${formatMonthName(month)} falta dar ${formatMoney(needed)}.`
                     : category.targetType === 'by_date'
-                      ? 'Este mês estás em dia com a meta.'
-                      : 'Este mês já está cumprida.'}
+                      ? `Em ${formatMonthName(month)} estás em dia com a meta.`
+                      : `Em ${formatMonthName(month)} já está cumprida.`}
               </span>
             </>
           ) : (

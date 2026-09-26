@@ -108,7 +108,7 @@ Aprovado na D48. Cartão do Por distribuir no topo; categorias por grupo com:
 - disponível;
 - estado escrito com ícone (Disponível · Sem dinheiro · Faltam X — gastaste a mais · Faltam X para a meta).
 
-Ao tocar numa categoria: "Este mês: distribuído X · gasto Y" e só as acções possíveis — positiva: Dar + Tirar; a 0: Dar; negativa: Cobrir + Dar.
+Ao tocar numa categoria: "Setembro: distribuído X · gasto Y" e só as acções possíveis — positiva: Dar + Tirar; a 0: Dar; negativa: Cobrir + Dar.
 
 Metas (DN6), dentro da categoria aberta: "Meta: 600 MT por mês · Este mês faltam X" ou "Sem meta" → **Definir meta / Mudar meta**: *Todos os meses* (quanto precisa por mês) ou *Juntar até uma data* (quanto juntar e até que mês, numa lista). **Remover meta** no mesmo sítio. Categorias com meta mostram uma **barra de progresso** com o número escrito ("2 000 MT de 5 000 MT · 40%"; "Meta atingida"): até uma data conta o que já está junto; mensal conta o distribuído no mês. Numa meta "juntar até uma data", **Tirar** continua possível (o dinheiro é da pessoa, pode haver uma emergência), mas mostra o impacto ("Se tirares, ficas com X") e o botão passa a "Tirar mesmo assim". Em **Dar**, quando falta dinheiro para a meta, um toque em "Dar o que falta para a meta (X)" preenche o valor.
 
