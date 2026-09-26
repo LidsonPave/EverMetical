@@ -54,9 +54,7 @@ describe('Configurações (D54)', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Escuro' }))
 
-    expect(
-      await screen.findByRole('button', { name: 'Escuro', pressed: true }),
-    ).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: 'Escuro', pressed: true })).toBeInTheDocument()
     expect((await context.database.settings.get('app'))?.theme).toBe('dark')
   })
 })

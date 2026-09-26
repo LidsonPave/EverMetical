@@ -36,7 +36,15 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 }
 
 /** Opção que ainda não existe: fica visível, com "em breve", para se saber o que vem aí. */
-function SoonItem({ icon: Icon, label, description }: { icon: LucideIcon; label: string; description: string }) {
+function SoonItem({
+  icon: Icon,
+  label,
+  description,
+}: {
+  icon: LucideIcon
+  label: string
+  description: string
+}) {
   return (
     <li className="flex items-center gap-3 py-3">
       <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10">
@@ -142,9 +150,7 @@ export function SettingsScreen({ context = defaultContext }: { context?: Service
             <div className="flex items-center gap-3">
               <Avatar name={settings.displayName} />
               <span className="flex grow flex-col">
-                <span className="text-lg font-semibold">
-                  {settings.displayName ?? 'Sem nome'}
-                </span>
+                <span className="text-lg font-semibold">{settings.displayName ?? 'Sem nome'}</span>
                 <span className="text-sm text-muted">Os teus dados ficam só neste telemóvel.</span>
               </span>
               <button

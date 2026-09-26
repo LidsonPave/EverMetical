@@ -1,4 +1,9 @@
-import { APP_SETTINGS_ID, createDefaultSettings, type AppSettings, type ThemePreference } from '../models/settings'
+import {
+  APP_SETTINGS_ID,
+  createDefaultSettings,
+  type AppSettings,
+  type ThemePreference,
+} from '../models/settings'
 import { ValidationError } from '../errors'
 import { defaultContext, guardStorage, type ServiceContext } from './context'
 
