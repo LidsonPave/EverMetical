@@ -100,8 +100,7 @@ function CategoryPanel({
   const value = text.trim() === '' ? null : parseMoneyInput(text)
   const invalid = text.trim() !== '' && (value === null || value === 0)
   const tooMuch = mode === 'take' && value !== null && value > summary.available
-  const ready =
-    mode === 'cover' ? coverAmount > 0 : value !== null && value > 0 && !tooMuch
+  const ready = mode === 'cover' ? coverAmount > 0 : value !== null && value > 0 && !tooMuch
 
   const switchMode = (next: Mode) => {
     setMode(next)
@@ -199,8 +198,8 @@ function CategoryPanel({
           )}
           {chosen && coverAmount < overspent ? (
             <p className="text-sm text-muted">
-              {chosen.label} só tem {formatMoney(chosen.available)}. Cobres uma parte; o resto
-              fica por cobrir.
+              {chosen.label} só tem {formatMoney(chosen.available)}. Cobres uma parte; o resto fica
+              por cobrir.
             </p>
           ) : null}
         </fieldset>
@@ -293,7 +292,10 @@ export function BudgetsScreen({ context = defaultContext }: { context?: ServiceC
   const budget = calculateBudgetMonth(ledger.snapshot, month)
   const summaries = new Map(budget.categories.map((summary) => [summary.categoryId, summary]))
   const summaryOf = (id: string): Summary => summaries.get(id) ?? EMPTY_SUMMARY
-  const uncovered = budget.uncoveredFromPreviousMonth.reduce((total, item) => total + item.amount, 0)
+  const uncovered = budget.uncoveredFromPreviousMonth.reduce(
+    (total, item) => total + item.amount,
+    0,
+  )
   const rta = budget.readyToAssign
 
   const expenseCategories = ledger.categories.filter(

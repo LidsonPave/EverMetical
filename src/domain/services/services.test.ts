@@ -230,13 +230,22 @@ describe('serviços — dar e tirar dinheiro de uma categoria', () => {
     const context = testContext('2026-09-26')
     const c = await setup(context)
 
-    await changeAssigned({ categoryId: c.alimentacao.id, month: '2026-09', amount: mt(1800) }, context)
-    await changeAssigned({ categoryId: c.alimentacao.id, month: '2026-09', amount: mt(500) }, context)
+    await changeAssigned(
+      { categoryId: c.alimentacao.id, month: '2026-09', amount: mt(1800) },
+      context,
+    )
+    await changeAssigned(
+      { categoryId: c.alimentacao.id, month: '2026-09', amount: mt(500) },
+      context,
+    )
     let budget = await getBudgetMonth('2026-09', context)
     expect(available(budget, c.alimentacao.id)).toBe(mt(2300))
     expect(budget.readyToAssign).toBe(mt(2700))
 
-    await changeAssigned({ categoryId: c.alimentacao.id, month: '2026-09', amount: -mt(300) }, context)
+    await changeAssigned(
+      { categoryId: c.alimentacao.id, month: '2026-09', amount: -mt(300) },
+      context,
+    )
     budget = await getBudgetMonth('2026-09', context)
     expect(available(budget, c.alimentacao.id)).toBe(mt(2000))
     expect(budget.readyToAssign).toBe(mt(3000))
