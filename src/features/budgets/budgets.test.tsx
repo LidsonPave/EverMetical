@@ -133,7 +133,7 @@ describe('Orçamentos (RF13, D22)', () => {
     render(<BudgetsScreen context={context} />)
     fireEvent.click(await screen.findByRole('button', { name: /^Alimentação/ }))
 
-    click(/^Passeios ·/)
+    click(/^Passeios\s*·/)
     click(/^Cobrir 200\sMT$/)
 
     expect(await screen.findByText('300 MT')).toBeInTheDocument()

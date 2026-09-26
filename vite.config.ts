@@ -56,8 +56,10 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
     include: ['src/**/*.test.{ts,tsx}'],
-    // No telemóvel (Termux) o jsdom é lento: um fluxo completo de ecrãs passa dos 5 s por defeito.
-    testTimeout: 20000,
+    // No telemóvel (Termux) os testes de ecrãs são lentos, sobretudo se o Android pôr o Termux
+    // em segundo plano: 60 s evita falsos erros por tempo. No CI continuam rápidos.
+    testTimeout: 60000,
+    hookTimeout: 60000,
     alias: {
       // O service worker só existe no build; nos testes usa-se um substituto.
       'virtual:pwa-register/react': new URL('./src/test/pwaRegisterStub.ts', import.meta.url)
