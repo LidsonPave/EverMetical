@@ -1,11 +1,84 @@
-import { Check, Circle, Clock } from 'lucide-react'
+import { Check, ChevronRight, Circle, Clock, Target, TriangleAlert, Wallet } from 'lucide-react'
+import { useMemo } from 'react'
 import { Link } from 'react-router'
 import { useOptionalSettings } from '../../app/providers/SettingsContext'
 import { ScreenHeader } from '../../components/ui/ScreenHeader'
 import { formatMoney, type Centavos } from '../../domain/money'
 import { defaultContext, type ServiceContext } from '../../domain/services/context'
+import type { HistoryEntry } from '../../domain/history/history'
+import { useLedger } from '../transactions/useLedger'
 import { firstSteps } from './firstSteps'
-import { useHomeSummary } from './useHomeSummary'
+import { buildHomeData, type HomeAlert } from './homeData'
+
+const CARD = 'flex flex-col gap-3 rounded-2xl border border-border bg-surface p-4'
+const SEE_ALL =
+  'flex min-h-11 items-center gap-1 text-sm font-semibold text-primary focus-visible:outline-2 focus-visible:outline-primary'
+
+/** Um aviso (RF14): o que aconteceu, com texto e ícone, e para onde ir resolver. */
+function AlertItem({ alert }: { alert: HomeAlert }) {
+  const view =
+    alert.kind === 'overspent'
+      ? {
+          icon: TriangleAlert,
+          color: 'text-danger',
+          text: `${alert.categoryName}: gastaste ${formatMoney(alert.amount)} a mais.`,
+          action: 'Cobrir',
+          to: '/orcamentos',
+        }
+      : alert.kind === 'negativeAccount'
+        ? {
+            icon: TriangleAlert,
+            color: 'text-danger',
+            text: `${alert.accountName} está com ${formatMoney(-alert.amount)}.`,
+            action: 'Corrigir saldo',
+            to: '/contas',
+          }
+        : {
+            icon: Target,
+            color: 'text-warning',
+            text:
+              alert.count === 1
+                ? `Uma meta precisa de ${formatMoney(alert.amount)} este mês.`
+                : `${alert.count} metas precisam de ${formatMoney(alert.amount)} este mês.`,
+            action: 'Ver metas',
+            to: '/orcamentos',
+          }
+  const Icon = view.icon
+  return (
+    <li className="flex items-center gap-2.5">
+      <Icon aria-hidden="true" size={20} className={`shrink-0 ${view.color}`} />
+      <span className="grow text-sm">{view.text}</span>
+      <Link to={view.to} className={SEE_ALL}>
+        {view.action}
+      </Link>
+    </li>
+  )
+}
+
+/** Uma linha dos últimos movimentos, com o sinal escrito (D43). */
+function RecentItem({ entry }: { entry: HistoryEntry }) {
+  const amount =
+    entry.kind === 'transfer'
+      ? formatMoney(entry.amount)
+      : entry.amount < 0
+        ? formatMoney(entry.amount)
+        : `+${formatMoney(entry.amount)}`
+  return (
+    <li className="flex items-center gap-3 py-2.5">
+      <span className="flex min-w-0 grow flex-col">
+        <span className="truncate font-semibold">{entry.title}</span>
+        <span className="truncate text-sm text-muted">{entry.detail}</span>
+      </span>
+      <span
+        className={`shrink-0 font-semibold ${
+          entry.kind !== 'transfer' && entry.amount > 0 ? 'text-primary' : 'text-text'
+        }`}
+      >
+        {amount}
+      </span>
+    </li>
+  )
+}
 
 const ACTION_CLASS =
   'mt-2 flex min-h-12 items-center justify-center rounded-2xl bg-highlight px-4 font-semibold text-brand-petrol focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-highlight'
@@ -58,7 +131,11 @@ function ReadyToAssignCard({ amount }: { amount: Centavos }) {
 
 export function HomeScreen({ context = defaultContext }: { context?: ServiceContext }) {
   const name = useOptionalSettings()?.settings.displayName
-  const summary = useHomeSummary(context)
+  const { state } = useLedger(context)
+  const summary = useMemo(
+    () => (state.status === 'ready' ? buildHomeData(state.ledger) : null),
+    [state],
+  )
   const steps = summary ? firstSteps(summary) : []
   const nextIndex = steps.findIndex((step) => !step.done)
 
@@ -72,6 +149,20 @@ export function HomeScreen({ context = defaultContext }: { context?: ServiceCont
       {summary ? (
         <div className="flex flex-col gap-4">
           <ReadyToAssignCard amount={summary.readyToAssign} />
+
+          {summary.alerts.length > 0 ? (
+            <section className={CARD}>
+              <h2 className="font-bold">Precisa de atenção</h2>
+              <ul className="flex flex-col gap-2">
+                {summary.alerts.map((alert) => (
+                  <AlertItem
+                    key={alert.kind === 'overspent' ? `o-${alert.categoryName}` : alert.kind === 'negativeAccount' ? `a-${alert.accountName}` : 'goals'}
+                    alert={alert}
+                  />
+                ))}
+              </ul>
+            </section>
+          ) : null}
 
           {nextIndex === -1 ? null : (
             <section className="flex flex-col gap-3 rounded-2xl border border-border bg-surface p-4">
@@ -121,6 +212,37 @@ export function HomeScreen({ context = defaultContext }: { context?: ServiceCont
               </ol>
             </section>
           )}
+
+          <section aria-label="Total nas contas" className={CARD}>
+            <div className="flex items-center gap-3">
+              <Wallet aria-hidden="true" size={22} className="shrink-0 text-primary" />
+              <span className="flex grow flex-col">
+                <span className="text-sm text-muted">Tens no total</span>
+                <span className="text-xl font-bold">{formatMoney(summary.total)}</span>
+              </span>
+              <Link to="/contas" className={SEE_ALL}>
+                Contas
+                <ChevronRight aria-hidden="true" size={18} />
+              </Link>
+            </div>
+          </section>
+
+          {summary.recent.length > 0 ? (
+            <section className={CARD}>
+              <div className="flex items-center justify-between">
+                <h2 className="font-bold">Últimos movimentos</h2>
+                <Link to="/movimentos" className={SEE_ALL}>
+                  Ver todos
+                  <ChevronRight aria-hidden="true" size={18} />
+                </Link>
+              </div>
+              <ul className="-my-1 divide-y divide-border">
+                {summary.recent.map((entry) => (
+                  <RecentItem key={entry.id} entry={entry} />
+                ))}
+              </ul>
+            </section>
+          ) : null}
         </div>
       ) : null}
     </>

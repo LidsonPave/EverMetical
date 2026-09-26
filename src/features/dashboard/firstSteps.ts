@@ -1,4 +1,4 @@
-import type { HomeSummary } from './useHomeSummary'
+import type { HomeSummary } from './homeData'
 
 export interface FirstStep {
   label: string

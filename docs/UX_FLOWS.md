@@ -70,7 +70,9 @@ Adicionar
 
 1. Situação actual e acção principal: "Ainda tens X por distribuir." + **Distribuir dinheiro**.
 2. Primeiros passos · N de 4, só o passo actual em destaque.
-3. Informação complementar, sem painéis cheios.
+3. **Precisa de atenção** (RF14, no máximo 3): categoria que passou do disponível ("Alimentação: gastaste 200 MT a mais" → Cobrir), conta negativa (→ Corrigir saldo), metas com falta este mês (→ Ver metas). Só aparece quando há algo.
+4. Primeiros passos (enquanto não estiverem feitos).
+5. Informação complementar: "Tens no total" (→ Contas) e os 3 últimos movimentos (→ Ver todos).
 
 ## Corrigir e apagar movimentos (RF09, RF10)
 
