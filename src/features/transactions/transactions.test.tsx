@@ -327,4 +327,3 @@ describe('procurar e filtrar movimentos (RF08)', () => {
     expect(screen.queryByRole('link', { name: /^Biscates/ })).not.toBeInTheDocument()
   })
 })
-

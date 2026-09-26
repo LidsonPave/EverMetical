@@ -193,4 +193,3 @@ export function filterHistory(
       .filter((day) => day.entries.length > 0),
   }
 }
-

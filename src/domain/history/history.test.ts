@@ -163,7 +163,10 @@ describe('filtros dos movimentos (RF08)', () => {
         note: 'Mercado Xipamanine',
       }),
       transaction('e2', 'expense', -1000, '2026-08-10', { categoryId: 'alimentacao' }),
-      transaction('i1', 'income', 800000, '2026-09-25', { categoryId: 'salario', accountId: 'mpesa' }),
+      transaction('i1', 'income', 800000, '2026-09-25', {
+        categoryId: 'salario',
+        accountId: 'mpesa',
+      }),
       transaction('f1', 'expense', -2000, '2026-10-05', { categoryId: 'alimentacao' }),
     ],
   })
@@ -208,4 +211,3 @@ describe('filtros dos movimentos (RF08)', () => {
     expect(activeFilterCount({ ...NO_FILTERS, search: ' x ', kind: 'income' })).toBe(2)
   })
 })
-
