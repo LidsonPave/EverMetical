@@ -54,7 +54,13 @@ function ExportedActions({ file, onDone }: { file: ExportedBackup; onDone: () =>
 
   useEffect(() => {
     if (typeof URL.createObjectURL !== 'function') return
-    const blobUrl = URL.createObjectURL(new Blob([file.text], { type: 'application/json' }))
+    let blobUrl: string
+    try {
+      blobUrl = URL.createObjectURL(new Blob([file.text], { type: 'application/json' }))
+    } catch {
+      // Sem link de descarga (ex.: ambiente de testes); "Enviar para…" continua disponível.
+      return
+    }
     setUrl(blobUrl)
     return () => URL.revokeObjectURL(blobUrl)
   }, [file])
