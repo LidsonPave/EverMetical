@@ -59,7 +59,7 @@ export function QuestionStep({
             <span
               aria-hidden="true"
               className={`flex size-6 shrink-0 items-center justify-center rounded-md ${
-                isSelected ? 'bg-primary text-surface' : 'border-2 border-muted'
+                isSelected ? 'bg-primary text-on-accent' : 'border-2 border-muted'
               }`}
             >
               {isSelected ? <Check size={16} strokeWidth={3} /> : null}

@@ -132,6 +132,10 @@ A entrada deve explicar os conceitos de forma simples. Evitar jargão não expli
 
 Mais → **Xitique**: explicação curta no topo ("todos põem a mesma quantia e, em cada volta, uma pessoa recebe tudo"). Cartão por grupo: nome, "1 000 MT por mês · 10 pessoas · pagaste 3 de 10", "Recebes 10 000 MT na 5.ª volta — 26 de Janeiro" (ou "Ainda não sabes a tua vez"), quotas atrasadas ou a próxima quota. **Novo grupo**: nome, quota, frequência (Semanal / Quinzenal / Mensal), pessoas (= voltas), data da 1.ª volta, a tua vez (pode ficar "Ainda não sei"), com pré-visualização de quanto recebes e quando; criar não mexe em dinheiro. Tocar no cartão: lista de voltas com **Paguei** (escolher a conta), **Recebi os X da minha vez** (valor corrigível; entra no Por distribuir e não é receita), escolher a vez se ainda não sabia, **Apagar (criei por engano)** sem movimentos e **Terminado ✓ · Arquivar** no fim. O Início avisa quotas atrasadas ou a vencer em até 3 dias e quando a tua vez está a 3 dias ou chegou ("Já recebeste?" → Registar).
 
+## Configurações (D54)
+
+Mais → **Configurações**: **Perfil** (foto ou inicial, nome, "Editar nome"), **Aparência** (Tema: Automático / Claro / Escuro, D25), **Segurança e dados** (PIN, Cópia de segurança, Apagar todos os dados) e **Ajuda** (Enviar opinião, Sobre a app). O que ainda não existe aparece com "Em breve".
+
 ## Estados vazios
 
 Cada vazio deve ter:

@@ -35,7 +35,7 @@ export function UpdatePrompt({
           <button
             type="button"
             onClick={onUpdate}
-            className={`${buttonBase} bg-primary text-surface`}
+            className={`${buttonBase} bg-primary text-on-accent`}
           >
             Actualizar
           </button>

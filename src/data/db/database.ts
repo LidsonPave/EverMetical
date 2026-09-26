@@ -30,6 +30,8 @@ export const DATABASE_NAME = 'evermetical'
  *            e distribuições mensais. Só acrescenta tabelas; não há dados a converter.
  * Versão 3 — Dívidas (D23). Só acrescenta a tabela `debts`.
  * Versão 4 — Xitique (D24). Só acrescenta a tabela `xitiqueGroups`.
+ * Versão 5 — Tema escuro (D25). Sem tabelas novas: o tema "light" guardado por defeito antes da
+ *            D25 passa a "system" (Automático), o novo valor por defeito.
  */
 export function createDatabase(name: string = DATABASE_NAME): EverMeticalDatabase {
   const database = new Dexie(name) as EverMeticalDatabase
@@ -50,6 +52,17 @@ export function createDatabase(name: string = DATABASE_NAME): EverMeticalDatabas
   database.version(4).stores({
     xitiqueGroups: 'id, status',
   })
+  database
+    .version(5)
+    .stores({})
+    .upgrade((transaction) =>
+      transaction
+        .table<{ theme?: string }>('settings')
+        .toCollection()
+        .modify((settings) => {
+          if (settings.theme === 'light') settings.theme = 'system'
+        }),
+    )
   return database
 }
 

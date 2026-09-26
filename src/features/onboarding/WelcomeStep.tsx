@@ -12,7 +12,7 @@ const points = [
 
 export function WelcomeStep({ onStart }: { onStart: () => void }) {
   return (
-    <div className="min-h-dvh bg-brand-petrol text-surface">
+    <div className="min-h-dvh bg-brand-petrol text-on-petrol">
       <div className="mx-auto flex min-h-dvh w-full max-w-xl flex-col px-7 pt-16 pb-10">
         <div className="flex flex-col items-center gap-4 text-center">
           <img src="/icons/icon-192.png" alt="" className="size-28" />
@@ -33,7 +33,7 @@ export function WelcomeStep({ onStart }: { onStart: () => void }) {
           <Button variant="highlight" onClick={onStart}>
             Começar
           </Button>
-          <p className="text-center text-sm text-surface/80">Leva poucos minutos.</p>
+          <p className="text-center text-sm text-on-petrol/80">Leva poucos minutos.</p>
         </div>
       </div>
     </div>

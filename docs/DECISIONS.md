@@ -90,7 +90,7 @@ Fechar após análise dos screenshots.
 - **DN10-b fechada:** nos relatórios, quotas e recebimentos ficam numa secção própria do Xitique, fora dos totais de receitas e despesas.
 
 ### D25 — Dark mode
-Aprovar ou excluir.
+**Fechada (2026-09-26):** aprovado. Nas Configurações → Aparência → Tema: **Automático** (segue o telemóvel; por defeito), **Claro** ou **Escuro**. Implementação: `data-theme` no `<html>` e os mesmos tokens `--em-*` com valores escuros em `:root[data-theme='dark']`; o verde e o vermelho ficam mais claros e o texto sobre eles passa a escuro (`--em-on-accent`); os cartões petróleo usam `--em-on-petrol` (sempre claro). O contraste do tema escuro é testado como o do claro (`tokens.test.ts`). Uma cópia da escolha no localStorage deixa o `index.html` aplicar o tema antes de a app abrir (sem piscar). Acabamento fino na fase de polimento.
 
 ### D26 — Saldo
 **Fechada (2026-09-26):** saldos derivados dos movimentos na V1, com teste de desempenho (D22 §7).
@@ -228,3 +228,16 @@ No topo dos Orçamentos: **‹ Setembro de 2026 ›** e, fora do mês actual, "V
 - **Meses que já passaram** (desde o primeiro mês com dados): só para consultar — as categorias não abrem acções. Simplifica para quem começa; corrigir o passado faz-se nos Movimentos.
 - Metas "até uma data" mostram também quanto pedem por mês ("Precisa de 1 667 MT por mês").
 
+
+## Decisões da Fase 6 (2026-09-26)
+
+### D54 — Configurações
+Mais → **Configurações**, em quatro secções:
+- **Perfil:** foto e nome. A foto é escolhida da galeria ou da câmara, reduzida e guardada só no telemóvel (nunca é enviada); sem foto, a inicial num círculo verde. Aparece no Início e nas Configurações. O nome (até 40 letras) pode ser editado ou apagado.
+- **Aparência:** tema (D25).
+- **Segurança e dados:** PIN, cópia de segurança (exportar/importar ficheiro) e **Apagar todos os dados** (só depois de escrever APAGAR numa confirmação; não se desfaz).
+- **Ajuda:** **Enviar opinião** e **Sobre a app** (versão, "Os teus dados ficam só neste telemóvel", autor).
+
+**Enviar opinião:** a pessoa escreve o que achou e dá uma nota de 1 a 5; ao tocar em Enviar abre-se a app de e-mail dela já preenchida (para `everymetical.suporte@gmail.com`, assunto "Opinião sobre o EverMetical", com a versão da app) e ela só carrega em enviar. Sem servidor, sem contas externas e sem dados financeiros. Envio directo por um serviço de formulários (ex.: Web3Forms) fica como opção futura.
+
+Ordem: 6.1 ecrã + nome + tema · 6.2 foto · 6.3 opinião, sobre, apagar tudo · 6.4 PIN · 6.5 cópia de segurança.

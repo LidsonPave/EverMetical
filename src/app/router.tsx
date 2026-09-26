@@ -5,6 +5,7 @@ import { BudgetsScreen } from '../features/budgets/BudgetsScreen'
 import { HomeScreen } from '../features/dashboard/HomeScreen'
 import { DebtsScreen } from '../features/debts/DebtsScreen'
 import { MoreScreen } from '../features/more/MoreScreen'
+import { SettingsScreen } from '../features/settings/SettingsScreen'
 import {
   AddTransactionScreen,
   EditTransactionScreen,
@@ -24,6 +25,7 @@ export const routes: RouteObject[] = [
       { path: 'mais', element: <MoreScreen /> },
       { path: 'mais/dividas', element: <DebtsScreen /> },
       { path: 'mais/xitique', element: <XitiqueScreen /> },
+      { path: 'mais/configuracoes', element: <SettingsScreen /> },
       { path: '*', element: <Navigate to="/" replace /> },
     ],
   },

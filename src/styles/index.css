@@ -2,7 +2,7 @@
 
 /*
  * Tokens de cor — fonte: docs/03_COLOR_SYSTEM.md (inclui os ajustes da D43).
- * Tema escuro: D25 (por decidir).
+ * Tema escuro (D25): as mesmas variáveis com outros valores em :root[data-theme='dark'].
  * Lima e esmeralda são cores de destaque e gráficos: nunca usar como cor de texto pequeno.
  */
 :root {
@@ -26,7 +26,35 @@
   --em-warning: #b45309;
   --em-danger: #dc2626;
 
+  /* Texto sobre cores cheias: botões verdes e vermelhos; cartões petróleo (sempre claro). */
+  --em-on-accent: #ffffff;
+  --em-on-petrol: #ffffff;
+
   --em-bottom-nav-height: 4rem;
+}
+
+/* Tema escuro (D25). O verde e o vermelho ficam mais claros para se lerem sobre fundo escuro;
+ * por isso o texto dos botões passa a escuro (--em-on-accent). Lima e petróleo mantêm-se. */
+:root[data-theme='dark'] {
+  --em-ever-green: #22c55e;
+  --em-deep-green: #4ade80;
+  --em-ever-teal: #2dd4bf;
+  --em-deep-teal: #5eead4;
+
+  --em-petrol: #0b3a42;
+
+  --em-background: #0e1719;
+  --em-surface: #16232a;
+  --em-text: #e6edf0;
+  --em-text-secondary: #a3b3b9;
+  --em-border: #2c3b42;
+
+  --em-success: #4ade80;
+  --em-info: #7cb4ff;
+  --em-warning: #fbbf24;
+  --em-danger: #f87171;
+
+  --em-on-accent: #0e1719;
 }
 
 /* Só as cores oficiais ficam disponíveis como classes (sem a paleta padrão do Tailwind). */
@@ -51,6 +79,8 @@
   --color-info: var(--em-info);
   --color-warning: var(--em-warning);
   --color-danger: var(--em-danger);
+  --color-on-accent: var(--em-on-accent);
+  --color-on-petrol: var(--em-on-petrol);
 
   --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
 }
@@ -69,6 +99,10 @@
 @layer base {
   html {
     color-scheme: light;
+  }
+
+  html[data-theme='dark'] {
+    color-scheme: dark;
   }
 
   body {

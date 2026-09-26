@@ -4,10 +4,12 @@ import { PwaUpdatePrompt } from './providers/PwaUpdatePrompt'
 import { useSettings } from './providers/SettingsContext'
 import { StorageGate } from './providers/StorageGate'
 import { router } from './router'
+import { useTheme } from './theme'
 
 /** Primeiro acesso enquanto não estiver concluído (D47); depois, a aplicação. */
 function AppContent() {
   const { settings, reload } = useSettings()
+  useTheme(settings.theme)
   if (!settings.onboardingCompleted) {
     return <OnboardingFlow onComplete={reload} />
   }

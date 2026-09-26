@@ -1,7 +1,7 @@
 import type { OnboardingAnswers } from '../onboarding/suggestions'
 
-/** Tema da aplicação. O tema escuro depende da D25. */
-export type ThemePreference = 'light'
+/** Tema da aplicação (D25): automático segue o tema do telemóvel. */
+export type ThemePreference = 'system' | 'light' | 'dark'
 
 export const APP_SETTINGS_ID = 'app'
 
@@ -23,7 +23,7 @@ export interface AppSettings {
 export function createDefaultSettings(): AppSettings {
   return {
     id: APP_SETTINGS_ID,
-    theme: 'light',
+    theme: 'system',
     pinEnabled: false,
     onboardingCompleted: false,
   }

@@ -22,7 +22,12 @@ const ITEMS: readonly MoreItem[] = [
     icon: Users,
     to: '/mais/xitique',
   },
-  { label: 'Configurações', description: 'PIN e cópia de segurança — em breve.', icon: Settings },
+  {
+    label: 'Configurações',
+    description: 'Perfil, tema escuro, segurança e opinião.',
+    icon: Settings,
+    to: '/mais/configuracoes',
+  },
 ]
 
 export function MoreScreen() {

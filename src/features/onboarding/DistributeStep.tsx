@@ -62,18 +62,18 @@ export function DistributeStep({
         </>
       }
     >
-      <div className="flex flex-col gap-2.5 rounded-2xl bg-brand-petrol p-4.5 text-surface">
-        <span className="text-sm font-medium text-surface/80">Por distribuir</span>
+      <div className="flex flex-col gap-2.5 rounded-2xl bg-brand-petrol p-4.5 text-on-petrol">
+        <span className="text-sm font-medium text-on-petrol/80">Por distribuir</span>
         <span className="text-4xl font-bold tracking-tight text-highlight" aria-live="polite">
           {formatMoney(readyToAssign)}
         </span>
-        <div className="h-2 rounded-full bg-surface/20" aria-hidden="true">
+        <div className="h-2 rounded-full bg-on-petrol/20" aria-hidden="true">
           <div
             className="h-2 rounded-full bg-highlight"
             style={{ width: `${Math.round(progress * 100)}%` }}
           />
         </div>
-        <span className="text-sm text-surface/90">
+        <span className="text-sm text-on-petrol/90">
           {formatMoney(Math.min(assigned, total))} de {formatMoney(total)} já têm missão
         </span>
       </div>

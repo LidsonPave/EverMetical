@@ -42,8 +42,23 @@ describe('schema da base de dados', () => {
     const database = createDatabase(name)
     await database.open()
 
-    expect(database.verno).toBe(4)
+    expect(database.verno).toBe(5)
     expect(await database.settings.get('app')).toEqual(createDefaultSettings())
+    database.close()
+  })
+
+  it('o tema "light" de antes da D25 passa a Automático', async () => {
+    const name = uniqueName()
+    const legacy = new Dexie(name)
+    legacy.version(1).stores({ settings: 'id' })
+    await legacy.open()
+    await legacy.table('settings').put({ ...createDefaultSettings(), theme: 'light' })
+    legacy.close()
+
+    const database = createDatabase(name)
+    await database.open()
+
+    expect((await database.settings.get('app'))?.theme).toBe('system')
     database.close()
   })
 

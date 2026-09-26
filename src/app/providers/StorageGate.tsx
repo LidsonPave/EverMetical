@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { ErrorState } from '../../components/feedback/ErrorState'
+import type { EverMeticalDatabase } from '../../data/db/database'
 import { loadSettings } from '../../data/repositories/settingsRepository'
 import type { AppSettings } from '../../domain/models/settings'
 import { SettingsContext } from './SettingsContext'
@@ -11,13 +12,20 @@ type StorageState =
  * Abre os dados locais antes de mostrar a aplicação e partilha as configurações.
  * Se falhar, explica e permite tentar novamente.
  */
-export function StorageGate({ children }: { children: ReactNode }) {
+export function StorageGate({
+  children,
+  database,
+}: {
+  children: ReactNode
+  /** Base de dados a usar (testes); por defeito a da aplicação. */
+  database?: EverMeticalDatabase
+}) {
   const [state, setState] = useState<StorageState>({ status: 'loading' })
   const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
     let active = true
-    void loadSettings().then(
+    void loadSettings(database).then(
       (settings) => {
         if (active) setState({ status: 'ready', settings })
       },
@@ -28,7 +36,7 @@ export function StorageGate({ children }: { children: ReactNode }) {
     return () => {
       active = false
     }
-  }, [attempt])
+  }, [attempt, database])
 
   const context = useMemo(
     () =>

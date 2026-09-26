@@ -9,6 +9,16 @@
     <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <title>EverMetical</title>
+    <script>
+      // Tema (D25) antes de a app abrir, para não piscar branco no modo escuro.
+      try {
+        var theme = localStorage.getItem('evermetical-theme')
+        var dark =
+          theme === 'dark' ||
+          (theme !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches)
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light'
+      } catch (error) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

@@ -168,7 +168,7 @@ export function TransactionsScreen({ context = defaultContext }: { context?: Ser
           </p>
           <Link
             to="/adicionar"
-            className="flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-primary px-4 font-semibold text-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            className="flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-primary px-4 font-semibold text-on-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
             <Plus aria-hidden="true" size={20} />
             Registar despesa

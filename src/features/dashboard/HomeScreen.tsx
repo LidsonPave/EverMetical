@@ -160,14 +160,14 @@ function ReadyToAssignCard({ amount }: { amount: Centavos }) {
   return (
     <section
       aria-label="Por distribuir"
-      className="flex flex-col gap-1.5 rounded-2xl bg-brand-petrol p-4.5 text-surface"
+      className="flex flex-col gap-1.5 rounded-2xl bg-brand-petrol p-4.5 text-on-petrol"
     >
       {amount > 0 ? (
         <>
           <h2 className="text-xl leading-snug font-bold">
             Ainda tens <span className="text-highlight">{formatMoney(amount)}</span> por distribuir.
           </h2>
-          <p className="text-surface/90">
+          <p className="text-on-petrol/90">
             Dá uma missão ao teu dinheiro antes de começares a gastar.
           </p>
           <Link to="/orcamentos" className={ACTION_CLASS}>
@@ -177,7 +177,7 @@ function ReadyToAssignCard({ amount }: { amount: Centavos }) {
       ) : amount === 0 ? (
         <>
           <h2 className="text-xl leading-snug font-bold">Cada metical tem um propósito.</h2>
-          <p className="text-surface/90">
+          <p className="text-on-petrol/90">
             <span className="text-highlight">{formatMoney(0)}</span> por distribuir: todo o teu
             dinheiro tem uma missão.
           </p>
@@ -188,7 +188,7 @@ function ReadyToAssignCard({ amount }: { amount: Centavos }) {
             Distribuíste <span className="text-highlight">{formatMoney(-amount)}</span> a mais do
             que tens.
           </h2>
-          <p className="text-surface/90">Tira esse valor de uma categoria nos Orçamentos.</p>
+          <p className="text-on-petrol/90">Tira esse valor de uma categoria nos Orçamentos.</p>
           <Link to="/orcamentos" className={ACTION_CLASS}>
             Corrigir nos Orçamentos
           </Link>
@@ -256,7 +256,7 @@ export function HomeScreen({ context = defaultContext }: { context?: ServiceCont
                         {step.action ? (
                           <Link
                             to={step.action.to}
-                            className="mt-1.5 flex min-h-11 w-fit items-center rounded-xl bg-primary px-4 font-semibold text-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                            className="mt-1.5 flex min-h-11 w-fit items-center rounded-xl bg-primary px-4 font-semibold text-on-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                           >
                             {step.action.label}
                           </Link>

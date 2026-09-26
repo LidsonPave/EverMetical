@@ -17,7 +17,7 @@ describe('settingsRepository.loadSettings', () => {
 
     expect(settings).toEqual({
       id: 'app',
-      theme: 'light',
+      theme: 'system',
       pinEnabled: false,
       onboardingCompleted: false,
     })

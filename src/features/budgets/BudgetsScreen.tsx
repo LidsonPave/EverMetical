@@ -473,11 +473,11 @@ export function BudgetsScreen({ context = defaultContext }: { context?: ServiceC
       <div className="flex flex-col gap-4">
         <section
           aria-label="Por distribuir"
-          className="flex flex-col gap-1 rounded-2xl bg-brand-petrol p-4.5 text-surface"
+          className="flex flex-col gap-1 rounded-2xl bg-brand-petrol p-4.5 text-on-petrol"
         >
-          <span className="text-sm font-medium text-surface/80">Por distribuir</span>
+          <span className="text-sm font-medium text-on-petrol/80">Por distribuir</span>
           <span className="text-3xl font-bold text-highlight">{formatMoney(rta)}</span>
-          <span className="text-sm text-surface/90">
+          <span className="text-sm text-on-petrol/90">
             {rta > 0
               ? 'Toca numa categoria para lhe dar dinheiro.'
               : rta === 0

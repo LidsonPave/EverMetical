@@ -98,9 +98,11 @@ As voltas são calculadas (data da 1.ª volta + frequência). Não há tabela `X
 
 ### AppSettings
 - id
-- theme
+- theme: system | light | dark (D25; por defeito system = Automático)
 - pinEnabled
 - onboardingCompleted
+- displayName? (nome do perfil, até 40 letras)
+- onboardingAnswers?
 - preferences
 
 ## Saldos
@@ -132,6 +134,8 @@ Cada versão:
 - migra dados quando necessário;
 - pode ser testada;
 - nunca apaga dados silenciosamente.
+
+Versões: 1 configurações · 2 orçamento (D22) · 3 dívidas (D23) · 4 Xitique (D24) · 5 tema escuro (D25: `theme` "light" guardado por defeito passa a "system").
 
 ## Atomicidade
 
