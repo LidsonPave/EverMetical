@@ -325,4 +325,3 @@ describe('dar só o que existe (D51)', () => {
     expect(screen.getByRole('button', { name: 'Dar dinheiro' })).toBeDisabled()
   })
 })
-
