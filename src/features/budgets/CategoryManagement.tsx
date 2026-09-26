@@ -3,12 +3,7 @@ import { useState } from 'react'
 import { Button } from '../../components/ui/Button'
 import { Chip } from '../../components/ui/Chip'
 import { addMonths, formatMonthLabel, type Month } from '../../domain/dates'
-import {
-  formatMoney,
-  formatMoneyInput,
-  parseMoneyInput,
-  type Centavos,
-} from '../../domain/money'
+import { formatMoney, formatMoneyInput, parseMoneyInput, type Centavos } from '../../domain/money'
 import type { Category, CategoryGroup } from '../../domain/models/category'
 import {
   archiveCategory,
@@ -279,7 +274,9 @@ export function TargetEditor({ category, month, needed, context, onSaved }: Targ
               </span>
             </>
           ) : (
-            <span className="text-muted">Sem meta. Uma meta diz quanto esta categoria precisa.</span>
+            <span className="text-muted">
+              Sem meta. Uma meta diz quanto esta categoria precisa.
+            </span>
           )}
         </span>
         <button

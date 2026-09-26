@@ -252,4 +252,3 @@ describe('metas nos Orçamentos', () => {
     expect(screen.getByText(/Sem meta/)).toBeInTheDocument()
   })
 })
-
