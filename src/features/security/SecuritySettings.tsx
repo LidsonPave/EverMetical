@@ -153,8 +153,18 @@ function PinForm({
       ) : null}
       {askNew ? (
         <>
-          <PinField id="pin-novo" label="Novo PIN (4 a 6 números)" value={pin} onChange={setPinText} />
-          <PinField id="pin-repetir" label="Repete o novo PIN" value={repeat} onChange={setRepeat} />
+          <PinField
+            id="pin-novo"
+            label="Novo PIN (4 a 6 números)"
+            value={pin}
+            onChange={setPinText}
+          />
+          <PinField
+            id="pin-repetir"
+            label="Repete o novo PIN"
+            value={repeat}
+            onChange={setRepeat}
+          />
         </>
       ) : null}
       {error ? (
@@ -225,9 +235,11 @@ export function SecuritySettings({ context = defaultContext }: { context?: Servi
         id = await registerBiometrics(settings.displayName ?? '')
       } catch (caught) {
         if (caught instanceof DOMException && caught.name === 'NotAllowedError') {
-          throw new Error('Não foi confirmado. Tenta outra vez quando quiseres.')
+          throw new Error('Não foi confirmado. Tenta outra vez quando quiseres.', {
+            cause: caught,
+          })
         }
-        throw new Error('Este telemóvel não deixou usar a impressão digital.')
+        throw new Error('Este telemóvel não deixou usar a impressão digital.', { cause: caught })
       }
       await setBiometricCredential(id, context)
     })
@@ -294,7 +306,11 @@ export function SecuritySettings({ context = defaultContext }: { context?: Servi
           />
         ) : enabled ? (
           <div className="grid grid-cols-2 gap-2">
-            <Button variant="text" className="border border-primary" onClick={() => setPanel('change')}>
+            <Button
+              variant="text"
+              className="border border-primary"
+              onClick={() => setPanel('change')}
+            >
               Mudar PIN
             </Button>
             <Button variant="dangerText" onClick={() => setPanel('disable')}>
@@ -363,7 +379,6 @@ export function SecuritySettings({ context = defaultContext }: { context?: Servi
           {error}
         </p>
       ) : null}
-
     </div>
   )
 }
