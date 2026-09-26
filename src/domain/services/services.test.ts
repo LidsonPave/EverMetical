@@ -5,7 +5,13 @@ import { checkBudgetInvariant, type BudgetMonth } from '../budget/calculateBudge
 import { ValidationError } from '../errors'
 import type { Centavos } from '../money'
 import { createAccount } from './accountService'
-import { getBudgetMonth, loadBudgetSnapshot, moveMoney, setAssigned } from './budgetService'
+import {
+  changeAssigned,
+  getBudgetMonth,
+  loadBudgetSnapshot,
+  moveMoney,
+  setAssigned,
+} from './budgetService'
 import { createCategory, createCategoryGroup } from './categoryService'
 import type { ServiceContext } from './context'
 import { recordExpense, recordIncome } from './transactionService'
@@ -216,5 +222,37 @@ describe('serviços — validação (mensagens simples, nada é gravado)', () =>
       ),
     ).rejects.toBeInstanceOf(ValidationError)
     expect(available(await getBudgetMonth('2026-09', context), c.fundo.id)).toBe(mt(1000))
+  })
+})
+
+describe('serviços — dar e tirar dinheiro de uma categoria', () => {
+  it('dar tira do Por distribuir; tirar devolve; o invariante mantém-se', async () => {
+    const context = testContext('2026-09-26')
+    const c = await setup(context)
+
+    await changeAssigned({ categoryId: c.alimentacao.id, month: '2026-09', amount: mt(1800) }, context)
+    await changeAssigned({ categoryId: c.alimentacao.id, month: '2026-09', amount: mt(500) }, context)
+    let budget = await getBudgetMonth('2026-09', context)
+    expect(available(budget, c.alimentacao.id)).toBe(mt(2300))
+    expect(budget.readyToAssign).toBe(mt(2700))
+
+    await changeAssigned({ categoryId: c.alimentacao.id, month: '2026-09', amount: -mt(300) }, context)
+    budget = await getBudgetMonth('2026-09', context)
+    expect(available(budget, c.alimentacao.id)).toBe(mt(2000))
+    expect(budget.readyToAssign).toBe(mt(3000))
+    expect(await context.database.monthlyAssignments.count()).toBe(1)
+    await expectInvariant(context)
+  })
+
+  it('recusa zero e origens de receita', async () => {
+    const context = testContext('2026-09-26')
+    const c = await setup(context)
+
+    await expect(
+      changeAssigned({ categoryId: c.alimentacao.id, month: '2026-09', amount: 0 }, context),
+    ).rejects.toThrow('O valor tem de ser maior do que zero.')
+    await expect(
+      changeAssigned({ categoryId: c.salario.id, month: '2026-09', amount: mt(10) }, context),
+    ).rejects.toThrow('Escolhe uma categoria de gasto.')
   })
 })

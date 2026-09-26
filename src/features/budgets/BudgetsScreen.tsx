@@ -2,6 +2,7 @@ import { Circle, CircleCheck, Info, Target, TriangleAlert, type LucideIcon } fro
 import { useState } from 'react'
 import { ErrorState } from '../../components/feedback/ErrorState'
 import { Button } from '../../components/ui/Button'
+import { Chip } from '../../components/ui/Chip'
 import { ScreenHeader } from '../../components/ui/ScreenHeader'
 import {
   calculateBudgetMonth,
@@ -9,18 +10,15 @@ import {
 } from '../../domain/budget/calculateBudget'
 import { calculateCategoryState, type CategoryState } from '../../domain/budget/categoryState'
 import { formatMonthLabel, monthOf, type Month } from '../../domain/dates'
-import { formatMoney, formatMoneyInput, parseMoneyInput, type Centavos } from '../../domain/money'
+import { formatMoney, parseMoneyInput, type Centavos } from '../../domain/money'
 import type { Category } from '../../domain/models/category'
-import { setAssigned } from '../../domain/services/budgetService'
+import { changeAssigned, moveMoney } from '../../domain/services/budgetService'
 import { defaultContext, type ServiceContext } from '../../domain/services/context'
 import { useLedger } from '../transactions/useLedger'
 
-const EMPTY_SUMMARY: Omit<CategoryMonthSummary, 'categoryId'> = {
-  carryover: 0,
-  assigned: 0,
-  activity: 0,
-  available: 0,
-}
+type Summary = Omit<CategoryMonthSummary, 'categoryId'>
+
+const EMPTY_SUMMARY: Summary = { carryover: 0, assigned: 0, activity: 0, available: 0 }
 
 /** Estado com ícone, cor e texto — a cor nunca é a única informação (D43). */
 function statusView(state: CategoryState): { icon: LucideIcon; className: string; label: string } {
@@ -29,7 +27,7 @@ function statusView(state: CategoryState): { icon: LucideIcon; className: string
       return {
         icon: TriangleAlert,
         className: 'text-danger',
-        label: `Gastaste mais ${formatMoney(state.overspent)}`,
+        label: `Faltam ${formatMoney(state.overspent)} — gastaste a mais`,
       }
     case 'underfunded':
       return {
@@ -44,49 +42,107 @@ function statusView(state: CategoryState): { icon: LucideIcon; className: string
   }
 }
 
-interface AssignEditorProps {
+type Mode = 'give' | 'take' | 'cover'
+
+/** De onde vem o dinheiro para cobrir: `'ready'` (Por distribuir) ou o id de outra categoria. */
+type CoverSource = string
+
+interface CoverOption {
+  id: CoverSource
+  label: string
+  available: Centavos
+}
+
+interface CategoryPanelProps {
   category: Category
-  summary: Omit<CategoryMonthSummary, 'categoryId'>
+  summary: Summary
   state: CategoryState
   month: Month
   readyToAssign: Centavos
+  /** Categorias com dinheiro disponível que podem cobrir esta. */
+  others: readonly { category: Category; available: Centavos }[]
   context: ServiceContext
-  onClose: () => void
   onSaved: () => void
 }
 
-/** Mudar quanto está distribuído na categoria este mês (RO-04). */
-function AssignEditor({
+/** Acções de uma categoria: dar, tirar e cobrir (RO-04, RO-05). */
+function CategoryPanel({
   category,
   summary,
   state,
   month,
   readyToAssign,
+  others,
   context,
-  onClose,
   onSaved,
-}: AssignEditorProps) {
-  const [text, setText] = useState(summary.assigned > 0 ? formatMoneyInput(summary.assigned) : '')
+}: CategoryPanelProps) {
+  const overspent = state.overspent
+  const canTake = summary.available > 0
+  const [mode, setMode] = useState<Mode>(overspent > 0 ? 'cover' : 'give')
+  const [text, setText] = useState('')
+  const [source, setSource] = useState<CoverSource | null>(null)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  const value = text.trim() === '' ? 0 : parseMoneyInput(text)
-  const readyAfter = value === null ? null : readyToAssign + summary.assigned - value
-  const missing = state.overspent > 0 ? state.overspent : state.needed
-  const inputId = `distribuido-${category.id}`
+  const coverOptions: CoverOption[] = [
+    ...(readyToAssign > 0
+      ? [{ id: 'ready', label: 'Por distribuir', available: readyToAssign }]
+      : []),
+    ...others.map((other) => ({
+      id: other.category.id,
+      label: other.category.name,
+      available: other.available,
+    })),
+  ]
+  const chosen = coverOptions.find((option) => option.id === source)
+  const coverAmount = chosen ? Math.min(overspent, chosen.available) : 0
+
+  const value = text.trim() === '' ? null : parseMoneyInput(text)
+  const invalid = text.trim() !== '' && (value === null || value === 0)
+  const tooMuch = mode === 'take' && value !== null && value > summary.available
+  const ready =
+    mode === 'cover' ? coverAmount > 0 : value !== null && value > 0 && !tooMuch
+
+  const switchMode = (next: Mode) => {
+    setMode(next)
+    setText('')
+    setError(null)
+  }
 
   const save = async () => {
-    if (value === null) return
+    if (!ready) return
     setSaving(true)
     setError(null)
     try {
-      await setAssigned({ categoryId: category.id, month, amount: value }, context)
+      if (mode === 'cover') {
+        if (source === 'ready') {
+          await changeAssigned({ categoryId: category.id, month, amount: coverAmount }, context)
+        } else {
+          await moveMoney(
+            { fromCategoryId: source ?? '', toCategoryId: category.id, month, amount: coverAmount },
+            context,
+          )
+        }
+      } else {
+        const amount = value ?? 0
+        await changeAssigned(
+          { categoryId: category.id, month, amount: mode === 'give' ? amount : -amount },
+          context,
+        )
+      }
       onSaved()
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : 'Não foi possível guardar.')
       setSaving(false)
     }
   }
+
+  const tabs: { mode: Mode; label: string }[] = [
+    ...(overspent > 0 ? [{ mode: 'cover' as const, label: 'Cobrir' }] : []),
+    { mode: 'give', label: 'Dar' },
+    ...(canTake ? [{ mode: 'take' as const, label: 'Tirar' }] : []),
+  ]
+  const inputId = `valor-${category.id}`
 
   return (
     <form
@@ -97,61 +153,119 @@ function AssignEditor({
       }}
       className="flex flex-col gap-3 border-t border-border pt-3 pb-1"
     >
-      <label htmlFor={inputId} className="text-sm font-semibold">
-        Distribuído em {category.name} este mês
-      </label>
-      <div className="flex items-center gap-2 rounded-xl border border-border bg-surface px-3 focus-within:border-primary">
-        <input
-          id={inputId}
-          type="text"
-          inputMode="decimal"
-          autoComplete="off"
-          autoFocus
-          placeholder="0"
-          value={text}
-          aria-invalid={value === null}
-          onChange={(event) => setText(event.target.value)}
-          className="h-12 min-w-0 grow bg-transparent text-xl font-bold focus:outline-none"
-        />
-        <span className="font-semibold text-muted">MT</span>
+      <p className="text-sm text-muted">
+        Este mês: distribuído {formatMoney(summary.assigned)} · gasto{' '}
+        {formatMoney(Math.max(-summary.activity, 0))}
+      </p>
+
+      <div className="flex gap-1 rounded-xl bg-border/60 p-1" role="group" aria-label="Acção">
+        {tabs.map((tab) => (
+          <button
+            key={tab.mode}
+            type="button"
+            aria-pressed={mode === tab.mode}
+            onClick={() => switchMode(tab.mode)}
+            className={`min-h-10 grow rounded-lg px-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-primary ${
+              mode === tab.mode ? 'bg-surface text-text shadow-sm' : 'text-muted'
+            }`}
+          >
+            {tab.label}
+          </button>
+        ))}
       </div>
 
-      {missing > 0 ? (
-        <button
-          type="button"
-          onClick={() => setText(formatMoneyInput(summary.assigned + missing))}
-          className="min-h-11 rounded-xl border border-primary px-3 text-sm font-semibold text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-        >
-          {state.overspent > 0
-            ? `Cobrir os ${formatMoney(missing)} que faltam`
-            : `Pôr os ${formatMoney(missing)} da meta`}
-        </button>
-      ) : null}
-
-      {value === null ? (
-        <p role="alert" className="text-sm font-medium text-danger">
-          Escreve só números, por exemplo 1 500 ou 150,50.
-        </p>
+      {mode === 'cover' ? (
+        <fieldset className="flex flex-col gap-2">
+          <legend className="mb-1 text-sm font-semibold">
+            Gastaste {formatMoney(overspent)} a mais. De onde vem o dinheiro?
+          </legend>
+          {coverOptions.length === 0 ? (
+            <p className="text-sm text-muted">
+              Não há dinheiro livre. Regista uma receita ou tira dinheiro de outra categoria.
+            </p>
+          ) : (
+            <div className="flex flex-wrap gap-2">
+              {coverOptions.map((option) => (
+                <Chip
+                  key={option.id}
+                  selected={source === option.id}
+                  onClick={() => setSource(option.id)}
+                  hint={formatMoney(option.available)}
+                >
+                  {option.label}
+                </Chip>
+              ))}
+            </div>
+          )}
+          {chosen && coverAmount < overspent ? (
+            <p className="text-sm text-muted">
+              {chosen.label} só tem {formatMoney(chosen.available)}. Cobres uma parte; o resto
+              fica por cobrir.
+            </p>
+          ) : null}
+        </fieldset>
       ) : (
-        <p className="text-sm text-muted" aria-live="polite">
-          Por distribuir depois:{' '}
-          <strong className="text-text">{formatMoney(readyAfter ?? 0)}</strong>
-        </p>
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor={inputId} className="text-sm font-semibold">
+            {mode === 'give'
+              ? `Quanto queres dar a ${category.name}?`
+              : `Quanto queres tirar de ${category.name}?`}
+          </label>
+          <div className="flex items-center gap-2 rounded-xl border border-border bg-surface px-3 focus-within:border-primary">
+            <input
+              id={inputId}
+              type="text"
+              inputMode="decimal"
+              autoComplete="off"
+              autoFocus
+              placeholder="0"
+              value={text}
+              aria-invalid={invalid || tooMuch}
+              onChange={(event) => setText(event.target.value)}
+              className="h-12 min-w-0 grow bg-transparent text-xl font-bold focus:outline-none"
+            />
+            <span className="font-semibold text-muted">MT</span>
+          </div>
+          {invalid ? (
+            <p role="alert" className="text-sm font-medium text-danger">
+              Escreve um valor maior do que zero, por exemplo 500 ou 150,50.
+            </p>
+          ) : tooMuch ? (
+            <p role="alert" className="text-sm font-medium text-danger">
+              Só tens {formatMoney(summary.available)} em {category.name}.
+            </p>
+          ) : mode === 'give' ? (
+            <p className="text-sm text-muted">
+              Sai do Por distribuir (tens {formatMoney(readyToAssign)}).
+              {value !== null && value > readyToAssign
+                ? ` Vai ficar negativo: ${formatMoney(readyToAssign - value)}.`
+                : ''}
+            </p>
+          ) : (
+            <p className="text-sm text-muted">
+              Volta para o Por distribuir. Podes tirar até {formatMoney(summary.available)}.
+            </p>
+          )}
+        </div>
       )}
+
       {error ? (
         <p role="alert" className="text-sm font-medium text-danger">
           {error}
         </p>
       ) : null}
 
-      <div className="grid grid-cols-2 gap-2">
-        <Button variant="text" onClick={onClose}>
-          Cancelar
-        </Button>
-        <Button type="submit" disabled={value === null || saving}>
-          {saving ? 'A guardar…' : 'Guardar'}
-        </Button>
-      </div>
+      <Button type="submit" disabled={!ready || saving}>
+        {saving
+          ? 'A guardar…'
+          : mode === 'cover'
+            ? coverAmount > 0
+              ? `Cobrir ${formatMoney(coverAmount)}`
+              : 'Escolhe de onde vem o dinheiro'
+            : mode === 'give'
+              ? 'Dar dinheiro'
+              : 'Tirar dinheiro'}
+      </Button>
     </form>
   )
 }
@@ -178,25 +292,20 @@ export function BudgetsScreen({ context = defaultContext }: { context?: ServiceC
   const month = monthOf(ledger.snapshot.today)
   const budget = calculateBudgetMonth(ledger.snapshot, month)
   const summaries = new Map(budget.categories.map((summary) => [summary.categoryId, summary]))
-  const uncovered = budget.uncoveredFromPreviousMonth.reduce(
-    (total, item) => total + item.amount,
-    0,
-  )
+  const summaryOf = (id: string): Summary => summaries.get(id) ?? EMPTY_SUMMARY
+  const uncovered = budget.uncoveredFromPreviousMonth.reduce((total, item) => total + item.amount, 0)
+  const rta = budget.readyToAssign
 
+  const expenseCategories = ledger.categories.filter(
+    (category) => category.type === 'expense' && category.status === 'active',
+  )
   const groups = ledger.groups
     .filter((group) => group.status === 'active')
     .map((group) => ({
       group,
-      categories: ledger.categories.filter(
-        (category) =>
-          category.groupId === group.id &&
-          category.type === 'expense' &&
-          category.status === 'active',
-      ),
+      categories: expenseCategories.filter((category) => category.groupId === group.id),
     }))
     .filter(({ categories }) => categories.length > 0)
-
-  const rta = budget.readyToAssign
 
   return (
     <>
@@ -233,7 +342,7 @@ export function BudgetsScreen({ context = defaultContext }: { context?: ServiceC
             <h2 className="pt-3 pb-1 text-sm font-semibold text-muted">{group.name}</h2>
             <ul className="divide-y divide-border">
               {categories.map((category) => {
-                const summary = summaries.get(category.id) ?? EMPTY_SUMMARY
+                const summary = summaryOf(category.id)
                 const categoryState = calculateCategoryState(
                   category,
                   { categoryId: category.id, ...summary },
@@ -250,19 +359,8 @@ export function BudgetsScreen({ context = defaultContext }: { context?: ServiceC
                       onClick={() => setOpenId(open ? null : category.id)}
                       className="flex w-full items-center gap-3 rounded-xl py-1.5 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                     >
-                      <span className="flex min-w-0 grow flex-col">
+                      <span className="flex min-w-0 grow flex-col gap-0.5">
                         <span className="truncate font-semibold">{category.name}</span>
-                        <span className="text-sm text-muted">
-                          Distribuído {formatMoney(summary.assigned)}
-                          {summary.activity !== 0
-                            ? ` · Gasto ${formatMoney(-summary.activity)}`
-                            : ''}
-                        </span>
-                      </span>
-                      <span className="flex shrink-0 flex-col items-end">
-                        <span className={`font-bold ${view.className}`}>
-                          {formatMoney(summary.available)}
-                        </span>
                         <span
                           className={`flex items-center gap-1 text-xs font-medium ${view.className}`}
                         >
@@ -270,16 +368,26 @@ export function BudgetsScreen({ context = defaultContext }: { context?: ServiceC
                           {view.label}
                         </span>
                       </span>
+                      <span className={`shrink-0 text-lg font-bold ${view.className}`}>
+                        {formatMoney(summary.available)}
+                      </span>
                     </button>
                     {open ? (
-                      <AssignEditor
+                      <CategoryPanel
+                        key={category.id}
                         category={category}
                         summary={summary}
                         state={categoryState}
                         month={month}
                         readyToAssign={rta}
+                        others={expenseCategories
+                          .filter((other) => other.id !== category.id)
+                          .map((other) => ({
+                            category: other,
+                            available: summaryOf(other.id).available,
+                          }))
+                          .filter((other) => other.available > 0)}
                         context={context}
-                        onClose={() => setOpenId(null)}
                         onSaved={() => {
                           setOpenId(null)
                           reload()

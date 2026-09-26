@@ -133,3 +133,30 @@ export async function getBudgetMonth(
 ): Promise<BudgetMonth> {
   return calculateBudgetMonth(await loadBudgetSnapshot(context), requireMonth(month))
 }
+
+export interface ChangeAssignedInput {
+  categoryId: string
+  month: Month
+  /** Positivo: dar dinheiro à categoria (sai do Por distribuir). Negativo: tirar (volta para lá). */
+  amount: Centavos
+}
+
+/** Dar ou tirar dinheiro de uma categoria no mês, a partir do Por distribuir (RO-04). */
+export async function changeAssigned(
+  input: ChangeAssignedInput,
+  context: ServiceContext = defaultContext,
+): Promise<MonthlyAssignment> {
+  const month = requireMonth(input.month)
+  const amount = requireAmount(input.amount)
+  if (amount === 0) {
+    throw new ValidationError('O valor tem de ser maior do que zero.')
+  }
+  const { database } = context
+
+  return guardStorage(() =>
+    database.transaction('rw', [database.categories, database.monthlyAssignments], async () => {
+      await requireExpenseCategory(database, input.categoryId)
+      return adjustAssigned(context, input.categoryId, month, amount)
+    }),
+  )
+}

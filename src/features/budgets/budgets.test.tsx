@@ -24,86 +24,121 @@ async function setup(): Promise<ServiceContext> {
       categories: [
         { groupName: 'Necessidades', name: 'Alimentação' },
         { groupName: 'Necessidades', name: 'Transporte' },
+        { groupName: 'Lazer', name: 'Passeios' },
       ],
-      assignments: [{ categoryName: 'Alimentação', amount: 180000 }],
+      assignments: [
+        { categoryName: 'Alimentação', amount: 180000 },
+        { categoryName: 'Passeios', amount: 50000 },
+      ],
     },
     context,
   )
   return context
 }
 
+/** Gasta 2 000 MT em Alimentação (tinha 1 800 MT): fica com −200 MT. */
+async function overspendFood(context: ServiceContext) {
+  const [carteira] = await context.database.accounts.toArray()
+  const alimentacao = (await context.database.categories.toArray()).find(
+    (category) => category.name === 'Alimentação',
+  )
+  await recordExpense(
+    {
+      accountId: carteira?.id ?? '',
+      categoryId: alimentacao?.id ?? '',
+      amount: 200000,
+      date: '2026-09-26',
+    },
+    context,
+  )
+}
+
 function readyToAssign() {
   return within(screen.getByRole('region', { name: 'Por distribuir' }))
 }
 
+function row(name: string) {
+  return screen.getByRole('button', { name: new RegExp(`^${name}`) })
+}
+
+function click(name: string | RegExp) {
+  fireEvent.click(screen.getByRole('button', { name }))
+}
+
 describe('Orçamentos (RF13, D22)', () => {
-  it('mostra o Por distribuir e cada categoria com o estado escrito', async () => {
+  it('mostra o Por distribuir e, em cada categoria, só o disponível e o estado', async () => {
     const context = await setup()
     render(<BudgetsScreen context={context} />)
 
     expect(await screen.findByText('Setembro de 2026')).toBeInTheDocument()
-    expect(readyToAssign().getByText('3 200 MT')).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Necessidades' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /^Alimentação/ })).toHaveTextContent('Disponível')
-    expect(screen.getByRole('button', { name: /^Transporte/ })).toHaveTextContent('Sem dinheiro')
+    expect(readyToAssign().getByText('2 700 MT')).toBeInTheDocument()
+    expect(row('Alimentação')).toHaveTextContent('1 800 MT')
+    expect(row('Alimentação')).toHaveTextContent('Disponível')
+    expect(row('Transporte')).toHaveTextContent('Sem dinheiro')
+    expect(row('Alimentação')).not.toHaveTextContent('Distribuído')
   })
 
-  it('distribuir numa categoria baixa o Por distribuir', async () => {
+  it('dar dinheiro a uma categoria tira do Por distribuir', async () => {
     const context = await setup()
     render(<BudgetsScreen context={context} />)
     fireEvent.click(await screen.findByRole('button', { name: /^Transporte/ }))
 
-    fireEvent.change(screen.getByLabelText('Distribuído em Transporte este mês'), {
+    fireEvent.change(screen.getByLabelText('Quanto queres dar a Transporte?'), {
       target: { value: '700' },
     })
-    expect(screen.getByText(/Por distribuir depois/)).toHaveTextContent('2 500 MT')
-    fireEvent.click(screen.getByRole('button', { name: 'Guardar' }))
+    click('Dar dinheiro')
+
+    expect(await readyToAssign().findByText('2 000 MT')).toBeInTheDocument()
+    expect(row('Transporte')).toHaveTextContent('700 MT')
+  })
+
+  it('tirar dinheiro devolve-o ao Por distribuir, até ao que a categoria tem', async () => {
+    const context = await setup()
+    render(<BudgetsScreen context={context} />)
+    fireEvent.click(await screen.findByRole('button', { name: /^Passeios/ }))
+    click('Tirar')
+
+    const input = screen.getByLabelText('Quanto queres tirar de Passeios?')
+    fireEvent.change(input, { target: { value: '600' } })
+    expect(screen.getByRole('alert')).toHaveTextContent('Só tens 500 MT em Passeios.')
+    expect(screen.getByRole('button', { name: 'Tirar dinheiro' })).toBeDisabled()
+
+    fireEvent.change(input, { target: { value: '500' } })
+    click('Tirar dinheiro')
+
+    expect(await readyToAssign().findByText('3 200 MT')).toBeInTheDocument()
+    expect(row('Passeios')).toHaveTextContent('Sem dinheiro')
+  })
+
+  it('cobre um gasto a mais com o Por distribuir', async () => {
+    const context = await setup()
+    await overspendFood(context)
+    render(<BudgetsScreen context={context} />)
+
+    const alimentacao = await screen.findByRole('button', { name: /^Alimentação/ })
+    expect(alimentacao).toHaveTextContent('Faltam 200 MT — gastaste a mais')
+    fireEvent.click(alimentacao)
+    expect(screen.getByRole('button', { name: 'Cobrir' })).toHaveAttribute('aria-pressed', 'true')
+
+    click(/^Por distribuir/)
+    click(/^Cobrir 200\sMT$/)
 
     expect(await readyToAssign().findByText('2 500 MT')).toBeInTheDocument()
-    const assignments = await context.database.monthlyAssignments.toArray()
-    expect(assignments.map((item) => [item.month, item.amount])).toContainEqual(['2026-09', 70000])
+    expect(row('Alimentação')).toHaveTextContent('Sem dinheiro')
   })
 
-  it('pode distribuir mais do que tem: o Por distribuir fica negativo e avisa', async () => {
+  it('cobre um gasto a mais com dinheiro de outra categoria', async () => {
     const context = await setup()
+    await overspendFood(context)
     render(<BudgetsScreen context={context} />)
-    fireEvent.click(await screen.findByRole('button', { name: /^Transporte/ }))
+    fireEvent.click(await screen.findByRole('button', { name: /^Alimentação/ }))
 
-    fireEvent.change(screen.getByLabelText('Distribuído em Transporte este mês'), {
-      target: { value: '4 000' },
-    })
-    fireEvent.click(screen.getByRole('button', { name: 'Guardar' }))
+    click(/^Passeios ·/)
+    click(/^Cobrir 200\sMT$/)
 
-    expect(await readyToAssign().findByText('−800 MT')).toBeInTheDocument()
-    expect(readyToAssign().getByText(/Distribuíste mais do que tens/)).toBeInTheDocument()
-  })
-
-  it('uma categoria que passou o disponível pode ser coberta com o Por distribuir', async () => {
-    const context = await setup()
-    const [carteira] = await context.database.accounts.toArray()
-    const alimentacao = (await context.database.categories.toArray()).find(
-      (category) => category.name === 'Alimentação',
-    )
-    await recordExpense(
-      {
-        accountId: carteira?.id ?? '',
-        categoryId: alimentacao?.id ?? '',
-        amount: 200000,
-        date: '2026-09-26',
-      },
-      context,
-    )
-    render(<BudgetsScreen context={context} />)
-
-    const row = await screen.findByRole('button', { name: /^Alimentação/ })
-    expect(row).toHaveTextContent('Gastaste mais 200 MT')
-    fireEvent.click(row)
-    fireEvent.click(screen.getByRole('button', { name: /^Cobrir os 200\sMT que faltam$/ }))
-    expect(screen.getByLabelText('Distribuído em Alimentação este mês')).toHaveValue('2000')
-    fireEvent.click(screen.getByRole('button', { name: 'Guardar' }))
-
-    expect(await readyToAssign().findByText('3 000 MT')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /^Alimentação/ })).toHaveTextContent('Sem dinheiro')
+    expect(await screen.findByText('300 MT')).toBeInTheDocument()
+    expect(row('Alimentação')).toHaveTextContent('Sem dinheiro')
+    expect(readyToAssign().getByText('2 700 MT')).toBeInTheDocument()
   })
 
   it('não aceita texto que não é número', async () => {
@@ -111,10 +146,10 @@ describe('Orçamentos (RF13, D22)', () => {
     render(<BudgetsScreen context={context} />)
     fireEvent.click(await screen.findByRole('button', { name: /^Transporte/ }))
 
-    fireEvent.change(screen.getByLabelText('Distribuído em Transporte este mês'), {
+    fireEvent.change(screen.getByLabelText('Quanto queres dar a Transporte?'), {
       target: { value: 'abc' },
     })
-    expect(screen.getByRole('alert')).toHaveTextContent('Escreve só números')
-    expect(screen.getByRole('button', { name: 'Guardar' })).toBeDisabled()
+    expect(screen.getByRole('alert')).toHaveTextContent('Escreve um valor maior do que zero')
+    expect(screen.getByRole('button', { name: 'Dar dinheiro' })).toBeDisabled()
   })
 })
