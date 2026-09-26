@@ -311,4 +311,3 @@ describe('poupança com meta até uma data', () => {
     expect(await readyToAssign().findByText('2 800 MT')).toBeInTheDocument()
   })
 })
-
