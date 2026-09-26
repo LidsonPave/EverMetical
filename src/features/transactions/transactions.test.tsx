@@ -280,4 +280,3 @@ describe('corrigir e apagar movimentos (RF09, RF10)', () => {
     expect(screen.queryByRole('link', { name: /^Saldo inicial/ })).not.toBeInTheDocument()
   })
 })
-

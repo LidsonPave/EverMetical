@@ -67,7 +67,8 @@ async function saveTransfer(
 
   return guardStorage(() =>
     database.transaction('rw', [database.accounts, database.transfers], async () => {
-      const existing = existingId === undefined ? undefined : await database.transfers.get(existingId)
+      const existing =
+        existingId === undefined ? undefined : await database.transfers.get(existingId)
       if (existingId !== undefined && !existing) {
         throw new ValidationError('Este movimento já não existe.')
       }

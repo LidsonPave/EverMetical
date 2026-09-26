@@ -218,7 +218,13 @@ describe('corrigir e apagar movimentos (RF09, RF10)', () => {
   it('corrigir uma receita mantém o id e a data de criação e recalcula tudo', async () => {
     const { context, carteira, mpesa, salario } = await scenario()
     const income = await recordIncome(
-      { accountId: carteira.id, categoryId: salario.id, amount: mt(800), date: '2026-09-26', note: 'x' },
+      {
+        accountId: carteira.id,
+        categoryId: salario.id,
+        amount: mt(800),
+        date: '2026-09-26',
+        note: 'x',
+      },
       context,
     )
 
@@ -279,13 +285,23 @@ describe('corrigir e apagar movimentos (RF09, RF10)', () => {
   it('corrige e apaga transferências', async () => {
     const { context, carteira, mpesa } = await scenario()
     const transfer = await recordTransfer(
-      { sourceAccountId: carteira.id, destinationAccountId: mpesa.id, amount: mt(500), date: '2026-09-26' },
+      {
+        sourceAccountId: carteira.id,
+        destinationAccountId: mpesa.id,
+        amount: mt(500),
+        date: '2026-09-26',
+      },
       context,
     )
 
     await updateTransfer(
       transfer.id,
-      { sourceAccountId: carteira.id, destinationAccountId: mpesa.id, amount: mt(700), date: '2026-09-26' },
+      {
+        sourceAccountId: carteira.id,
+        destinationAccountId: mpesa.id,
+        amount: mt(700),
+        date: '2026-09-26',
+      },
       context,
     )
     let balances = calculateAccountBalances((await loadLedger(context)).snapshot)
@@ -298,4 +314,3 @@ describe('corrigir e apagar movimentos (RF09, RF10)', () => {
     expect(balances.get(carteira.id)).toBe(mt(5000))
   })
 })
-

@@ -310,7 +310,7 @@ function AddTransactionForm({ ledger, initialKind, context, editing }: AddTransa
       </div>
 
       {editing ? null : (
-      <div
+        <div
           className={`grid gap-1 rounded-2xl bg-border/60 p-1 ${canTransfer ? 'grid-cols-3' : 'grid-cols-2'}`}
           role="group"
           aria-label="Tipo"
@@ -554,10 +554,10 @@ function AddTransactionForm({ ledger, initialKind, context, editing }: AddTransa
             : editing
               ? 'Guardar correcção'
               : kind === 'expense'
-              ? 'Registar despesa'
-              : kind === 'income'
-                ? 'Registar receita'
-                : 'Transferir'}
+                ? 'Registar despesa'
+                : kind === 'income'
+                  ? 'Registar receita'
+                  : 'Transferir'}
         </Button>
         {editing ? (
           confirmingDelete ? (
@@ -574,11 +574,7 @@ function AddTransactionForm({ ledger, initialKind, context, editing }: AddTransa
                 <Button variant="text" onClick={() => setConfirmingDelete(false)}>
                   Não apagar
                 </Button>
-                <Button
-                  variant="danger"
-                  disabled={saving}
-                  onClick={() => void remove()}
-                >
+                <Button variant="danger" disabled={saving} onClick={() => void remove()}>
                   Sim, apagar
                 </Button>
               </div>
