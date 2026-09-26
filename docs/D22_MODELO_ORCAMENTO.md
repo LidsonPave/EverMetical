@@ -112,7 +112,7 @@ Prioridade: Gastaste mais → Falta para a meta → Vazia → Em dia (`src/domai
 | Tipo | Exemplo | Quanto é preciso este mês |
 |---|---|---|
 | Por mês (`monthly`) | "Energia/Água: 500 MT por mês" | 500 − distribuído(mês) |
-| Até uma data (`by_date`) | "Estudos: 6 000 MT até Janeiro" | (6 000 − transitado) ÷ meses que faltam, incluindo o actual, arredondado ao centavo para cima, menos o já distribuído no mês. Depois do mês da meta, pede tudo o que falta. |
+| Até uma data (`by_date`) | "Estudos: 6 000 MT até Janeiro" | (6 000 − transitado) ÷ meses que faltam, incluindo o actual, arredondado ao metical para cima (D52; nunca mais do que falta), menos o já distribuído no mês. Depois do mês da meta, pede tudo o que falta. |
 
 ## 7. Entidades
 

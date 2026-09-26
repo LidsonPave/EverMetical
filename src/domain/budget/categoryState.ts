@@ -20,7 +20,7 @@ export interface CategoryState {
  * Quanto a meta pede para este mês, antes de descontar o que já foi distribuído (D22 §6, DN6).
  * - `monthly`: o valor da meta, todos os meses.
  * - `by_date`: o que falta até à meta a partir do transitado (disponível no início do mês),
- *   dividido pelos meses que faltam, incluindo o actual, e arredondado ao centavo para cima.
+ *   dividido pelos meses que faltam, incluindo o actual, e arredondado ao metical para cima (D52).
  *   Depois do mês da meta, pede tudo o que falta.
  * Devolve `null` quando a categoria não tem uma meta completa.
  */
@@ -39,7 +39,9 @@ export function monthlyTargetAmount(
   if (targetType === 'by_date' && targetMonth !== undefined) {
     const remaining = Math.max(targetAmount - summary.carryover, 0)
     const monthsLeft = Math.max(monthsBetween(month, targetMonth) + 1, 1)
-    return Math.ceil(remaining / monthsLeft)
+    // Arredonda ao metical para cima (D52): "167 MT" em vez de "166,67 MT". Nunca pede mais
+    // do que falta; no último mês pede o valor exacto.
+    return Math.min(Math.ceil(remaining / monthsLeft / 100) * 100, remaining)
   }
   return null
 }

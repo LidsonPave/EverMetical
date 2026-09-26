@@ -39,13 +39,17 @@ describe('metas (D22 §6, DN6)', () => {
     expect(monthlyTargetAmount(estudos, summary({ carryover: mt(3000) }), '2026-11')).toBe(mt(1000))
   })
 
-  it('até uma data: arredonda ao centavo para cima', () => {
+  it('até uma data: arredonda ao metical para cima, sem passar do que falta (D52)', () => {
     const meta: CategoryTarget = {
       targetType: 'by_date',
-      targetAmount: mt(1000),
+      targetAmount: mt(500),
       targetMonth: '2026-11',
     }
-    expect(monthlyTargetAmount(meta, summary({}), '2026-09')).toBe(33334)
+    expect(monthlyTargetAmount(meta, summary({}), '2026-09')).toBe(mt(167))
+    expect(monthlyTargetAmount(meta, summary({ carryover: mt(334) }), '2026-11')).toBe(mt(166))
+    expect(
+      monthlyTargetAmount({ ...meta, targetAmount: 50 }, summary({}), '2026-09'),
+    ).toBe(50)
   })
 
   it('depois do mês da meta, pede tudo o que falta', () => {

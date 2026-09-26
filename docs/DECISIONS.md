@@ -203,3 +203,6 @@ Cada categoria mostra só o nome, o disponível e o estado (com ícone e texto).
 ### D51 — Dar só o dinheiro que existe
 Nos Orçamentos, **Dar** aceita no máximo o que está no Por distribuir (e **Tirar** no máximo o disponível da categoria). Para dar mais, tira-se primeiro de outra categoria. O YNAB permite distribuir mais do que se tem (Por distribuir negativo), mas isso confundia quem começa: ao adicionar uma conta, o dinheiro novo "desaparecia" a tapar o buraco. O Por distribuir ainda pode ficar negativo por outras vias (apagar uma receita, corrigir um saldo para baixo, gasto a mais não coberto no mês anterior); nesse caso o Início mostra "Distribuíste X a mais do que tens" e o botão "Corrigir nos Orçamentos".
 
+
+### D52 — Metas "até uma data" em meticais inteiros
+O valor que a meta pede por mês arredonda ao **metical** para cima (ex.: 500 MT até Novembro, a partir de Setembro → 167 MT por mês, e não 166,67 MT). Nunca pede mais do que falta; como o cálculo é refeito todos os meses a partir do que já está junto, o último mês pede o valor exacto (ex.: 166 MT). Substitui o arredondamento ao centavo da D22.
