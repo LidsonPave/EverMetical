@@ -34,13 +34,13 @@ describe('ler o valor escrito pelo utilizador', () => {
 
 describe('apresentar meticais', () => {
   it('usa espaço nos milhares e mostra centavos só quando existem', () => {
-    expect(formatMoney(500000)).toBe('5 000 MT')
-    expect(formatMoney(500050)).toBe('5 000,50 MT')
-    expect(formatMoney(0)).toBe('0 MT')
-    expect(formatMoney(123456789)).toBe('1 234 567,89 MT')
+    expect(formatMoney(500000)).toBe('5\u00a0000\u00a0MT')
+    expect(formatMoney(500050)).toBe('5\u00a0000,50\u00a0MT')
+    expect(formatMoney(0)).toBe('0\u00a0MT')
+    expect(formatMoney(123456789)).toBe('1\u00a0234\u00a0567,89\u00a0MT')
   })
 
   it('valores negativos levam o sinal − (D43)', () => {
-    expect(formatMoney(-20000)).toBe('−200 MT')
+    expect(formatMoney(-20000)).toBe('\u2212200\u00a0MT')
   })
 })
