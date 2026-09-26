@@ -98,11 +98,13 @@ Verificado por teste depois de cada operação. Transferências entre contas nã
 
 ### Estados de uma categoria (cor + texto + ícone)
 
+Prioridade: Gastaste mais → Falta para a meta → Vazia → Em dia (`src/domain/budget/categoryState.ts`).
+
 | Estado | Condição | Texto (exemplo) |
 |---|---|---|
 | Gastaste mais | disponível < 0 | "Gastaste mais 200 MT" |
 | Falta para a meta | tem meta e o distribuído do mês é menor do que o necessário | "Faltam 300 MT para a meta" |
-| Em dia | disponível > 0 e meta cumprida (ou sem meta) | "Disponível" |
+| Em dia | meta cumprida (mesmo com o disponível a 0, se o dinheiro foi gasto como planeado), ou disponível > 0 sem meta | "Disponível" |
 | Vazia | disponível = 0 e sem meta | — |
 
 ### Metas
@@ -110,7 +112,7 @@ Verificado por teste depois de cada operação. Transferências entre contas nã
 | Tipo | Exemplo | Quanto é preciso este mês |
 |---|---|---|
 | Por mês (`monthly`) | "Energia/Água: 500 MT por mês" | 500 − distribuído(mês) |
-| Até uma data (`by_date`) | "Estudos: 6 000 MT até Janeiro" | (6 000 − disponível) ÷ meses que faltam, arredondado ao centavo para cima |
+| Até uma data (`by_date`) | "Estudos: 6 000 MT até Janeiro" | (6 000 − transitado) ÷ meses que faltam, incluindo o actual, arredondado ao centavo para cima, menos o já distribuído no mês. Depois do mês da meta, pede tudo o que falta. |
 
 ## 7. Entidades
 

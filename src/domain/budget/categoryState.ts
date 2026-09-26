@@ -1,0 +1,72 @@
+import { monthsBetween, type Month } from '../dates'
+import type { Centavos } from '../money'
+import type { Category } from '../models/category'
+import type { CategoryMonthSummary } from './calculateBudget'
+
+/** Estado de uma categoria num mês (D22 §6). A interface mostra-o sempre com cor, texto e ícone (D43). */
+export type CategoryStatus = 'overspent' | 'underfunded' | 'funded' | 'empty'
+
+export type CategoryTarget = Pick<Category, 'targetType' | 'targetAmount' | 'targetMonth'>
+
+export interface CategoryState {
+  status: CategoryStatus
+  /** Quanto falta distribuir este mês para cumprir a meta (0 sem meta ou com a meta cumprida). */
+  needed: Centavos
+  /** Quanto se gastou a mais (0 se a categoria não estiver negativa). */
+  overspent: Centavos
+}
+
+/**
+ * Quanto a meta pede para este mês, antes de descontar o que já foi distribuído (D22 §6, DN6).
+ * - `monthly`: o valor da meta, todos os meses.
+ * - `by_date`: o que falta até à meta a partir do transitado (disponível no início do mês),
+ *   dividido pelos meses que faltam, incluindo o actual, e arredondado ao centavo para cima.
+ *   Depois do mês da meta, pede tudo o que falta.
+ * Devolve `null` quando a categoria não tem uma meta completa.
+ */
+export function monthlyTargetAmount(
+  target: CategoryTarget,
+  summary: CategoryMonthSummary,
+  month: Month,
+): Centavos | null {
+  const { targetType, targetAmount, targetMonth } = target
+  if (targetAmount === undefined) {
+    return null
+  }
+  if (targetType === 'monthly') {
+    return targetAmount
+  }
+  if (targetType === 'by_date' && targetMonth !== undefined) {
+    const remaining = Math.max(targetAmount - summary.carryover, 0)
+    const monthsLeft = Math.max(monthsBetween(month, targetMonth) + 1, 1)
+    return Math.ceil(remaining / monthsLeft)
+  }
+  return null
+}
+
+/**
+ * Estado da categoria, por ordem de prioridade:
+ * 1. `overspent` — disponível negativo ("Gastaste mais 200 MT");
+ * 2. `underfunded` — a meta pede mais do que o distribuído no mês ("Faltam 300 MT para a meta");
+ * 3. `empty` — sem meta e sem dinheiro disponível;
+ * 4. `funded` — meta cumprida, ou dinheiro disponível sem meta ("Disponível").
+ */
+export function calculateCategoryState(
+  target: CategoryTarget,
+  summary: CategoryMonthSummary,
+  month: Month,
+): CategoryState {
+  const goal = monthlyTargetAmount(target, summary, month)
+  const needed = goal === null ? 0 : Math.max(goal - summary.assigned, 0)
+
+  if (summary.available < 0) {
+    return { status: 'overspent', needed, overspent: -summary.available }
+  }
+  if (needed > 0) {
+    return { status: 'underfunded', needed, overspent: 0 }
+  }
+  if (summary.available === 0 && goal === null) {
+    return { status: 'empty', needed: 0, overspent: 0 }
+  }
+  return { status: 'funded', needed: 0, overspent: 0 }
+}
