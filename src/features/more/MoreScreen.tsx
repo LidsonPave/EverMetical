@@ -1,11 +1,59 @@
-import { ComingSoon } from '../../components/feedback/ComingSoon'
+import { ChevronRight, HandCoins, Settings, Users, type LucideIcon } from 'lucide-react'
+import { Link } from 'react-router'
 import { ScreenHeader } from '../../components/ui/ScreenHeader'
+
+interface MoreItem {
+  label: string
+  description: string
+  icon: LucideIcon
+  to?: string
+}
+
+const ITEMS: readonly MoreItem[] = [
+  {
+    label: 'Dívidas',
+    description: 'Quem te deve e a quem deves.',
+    icon: HandCoins,
+    to: '/mais/dividas',
+  },
+  { label: 'Xitique', description: 'Em breve.', icon: Users },
+  { label: 'Configurações', description: 'PIN e cópia de segurança — em breve.', icon: Settings },
+]
 
 export function MoreScreen() {
   return (
     <>
-      <ScreenHeader title="Mais" description="Dívidas, Xitique, relatórios e configurações." />
-      <ComingSoon phase="Fase 5" />
+      <ScreenHeader title="Mais" />
+      <ul className="divide-y divide-border rounded-2xl border border-border bg-surface px-4">
+        {ITEMS.map(({ label, description, icon: Icon, to }) => {
+          const content = (
+            <>
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10">
+                <Icon aria-hidden="true" size={20} className="text-primary" />
+              </span>
+              <span className="flex grow flex-col">
+                <span className="font-semibold">{label}</span>
+                <span className="text-sm text-muted">{description}</span>
+              </span>
+            </>
+          )
+          return (
+            <li key={label}>
+              {to ? (
+                <Link
+                  to={to}
+                  className="flex items-center gap-3 rounded-xl py-3.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                >
+                  {content}
+                  <ChevronRight aria-hidden="true" size={20} className="text-muted" />
+                </Link>
+              ) : (
+                <div className="flex items-center gap-3 py-3.5">{content}</div>
+              )}
+            </li>
+          )
+        })}
+      </ul>
     </>
   )
 }

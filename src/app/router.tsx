@@ -3,6 +3,7 @@ import { AppShell } from '../components/ui/AppShell'
 import { AccountsScreen } from '../features/accounts/AccountsScreen'
 import { BudgetsScreen } from '../features/budgets/BudgetsScreen'
 import { HomeScreen } from '../features/dashboard/HomeScreen'
+import { DebtsScreen } from '../features/debts/DebtsScreen'
 import { MoreScreen } from '../features/more/MoreScreen'
 import {
   AddTransactionScreen,
@@ -20,6 +21,7 @@ export const routes: RouteObject[] = [
       { path: 'orcamentos', element: <BudgetsScreen /> },
       { path: 'contas', element: <AccountsScreen /> },
       { path: 'mais', element: <MoreScreen /> },
+      { path: 'mais/dividas', element: <DebtsScreen /> },
       { path: '*', element: <Navigate to="/" replace /> },
     ],
   },
