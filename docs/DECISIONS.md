@@ -156,3 +156,9 @@ O símbolo e o logo mantêm exactamente a imagem aprovada; não são redesenhado
 - `public/favicon.ico` (16, 32, 48 px) e `favicon-32.png` — enquadramento mais apertado, para ler bem em tamanho pequeno;
 - `docs/brand/EverMetical-logo.png` — logo completo com o slogan oficial **"Cada metical com um propósito."** em Inter, no lugar do slogan antigo.
 Os ficheiros são reproduzíveis com `docs/brand/gerar_icones.py`.
+
+### D46 — Manifest e service worker
+- `theme_color` `#F8FAFC` (igual ao fundo da app, para a barra do sistema não destoar); `background_color` `#002329` (ecrã de arranque em verde-petróleo, D43).
+- Service worker com vite-plugin-pwa/Workbox em modo `prompt`: uma nova versão só é aplicada quando o utilizador toca em "Actualizar".
+- Precache do app shell (JS, CSS, HTML, ícones e Inter latina). Os subconjuntos cirílico, grego e vietnamita da Inter não entram no cache offline.
+- Os dados financeiros ficam no IndexedDB; o service worker não guarda dados.

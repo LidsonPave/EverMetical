@@ -77,3 +77,7 @@
 @utility pb-bottom-nav {
   padding-bottom: calc(var(--em-bottom-nav-height) + env(safe-area-inset-bottom) + 1.5rem);
 }
+
+@utility bottom-above-nav {
+  bottom: calc(var(--em-bottom-nav-height) + env(safe-area-inset-bottom) + 0.75rem);
+}
