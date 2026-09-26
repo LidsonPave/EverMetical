@@ -30,9 +30,7 @@ describe('metas (D22 §6, DN6)', () => {
   })
 
   it('até uma data: conta com o que já transitou', () => {
-    expect(monthlyTargetAmount(estudos, summary({ carryover: mt(3000) }), '2026-11')).toBe(
-      mt(1000),
-    )
+    expect(monthlyTargetAmount(estudos, summary({ carryover: mt(3000) }), '2026-11')).toBe(mt(1000))
   })
 
   it('até uma data: arredonda ao centavo para cima', () => {
@@ -45,9 +43,7 @@ describe('metas (D22 §6, DN6)', () => {
   })
 
   it('depois do mês da meta, pede tudo o que falta', () => {
-    expect(monthlyTargetAmount(estudos, summary({ carryover: mt(5000) }), '2027-02')).toBe(
-      mt(1000),
-    )
+    expect(monthlyTargetAmount(estudos, summary({ carryover: mt(5000) }), '2027-02')).toBe(mt(1000))
   })
 
   it('uma meta já atingida não pede nada', () => {
