@@ -114,7 +114,7 @@ A aplicação deve guiar quem nunca usou uma aplicação de orçamento, sem expl
 - dicas curtas e contextuais na primeira vez que o utilizador entra numa área (ex.: Xitique, Dívidas);
 - começar a meio do mês sem obrigar a registar o passado.
 
-[DECISÃO NECESSÁRIA] Conteúdo exacto dos ecrãs, perguntas iniciais e ordem dos passos — fechar antes da Fase 3.
+Conteúdo, perguntas e ordem dos passos: fechados na D47 (`DECISIONS.md`) e em `UX_FLOWS.md` — Primeiro acesso.
 
 ## RNF01 — Performance
 Carregamento rápido e componentes sem trabalho desnecessário.

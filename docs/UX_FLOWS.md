@@ -16,13 +16,16 @@ Dívidas, Xitique, Relatórios e Configurações ficam em "Mais", sem sobrecarre
 
 ## Primeiro acesso
 
-Boas-vindas
-→ explicação curta
-→ criar perfil
-→ criar primeira conta
-→ saldo inicial opcional
-→ dashboard
-→ indicação discreta da primeira acção.
+Aprovado na D47 (desenho de referência: canvas "EverMetical — Primeiro acesso").
+
+1. Boas-vindas — slogan e três frases curtas; botão "Começar".
+2. Como te chamas? — opcional, com "Saltar".
+3. Quanto dinheiro tens agora? — Carteira, M-Pesa, e-Mola, Banco e "Outra conta"; só o dinheiro que já existe; total visível; sem registar gastos antigos.
+4. Para que serve o teu dinheiro? — categorias sugeridas (DN7) todas desmarcadas; tocar selecciona com ✓, tocar outra vez desmarca; pelo menos uma para continuar; botão opcional "Ajuda-me a escolher".
+5. Dá uma missão ao teu dinheiro — "Por distribuir" em destaque e um valor por categoria; é possível concluir sem distribuir tudo.
+6. Início — "Por distribuir" com acção "Distribuir" e a lista "Primeiros passos" com o próximo passo.
+
+"Ajuda-me a escolher" (opcional, a partir do passo 4): três perguntas, uma por ecrã (1 de 3 → 3 de 3), escolha múltipla, cada uma pode ser saltada; termina em "Estas são as categorias que parecem fazer sentido para ti", com as sugestões marcadas e totalmente editáveis.
 
 ## Guia para o utilizador novo
 

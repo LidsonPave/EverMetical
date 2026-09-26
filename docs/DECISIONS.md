@@ -162,3 +162,17 @@ Os ficheiros são reproduzíveis com `docs/brand/gerar_icones.py`.
 - Service worker com vite-plugin-pwa/Workbox em modo `prompt`: uma nova versão só é aplicada quando o utilizador toca em "Actualizar".
 - Precache do app shell (JS, CSS, HTML, ícones e Inter latina). Os subconjuntos cirílico, grego e vietnamita da Inter não entram no cache offline.
 - Os dados financeiros ficam no IndexedDB; o service worker não guarda dados.
+
+### D47 — Primeiro acesso (onboarding)
+Fluxo de 6 ecrãs descrito em `UX_FLOWS.md` — Primeiro acesso.
+1. **Categorias:** as sugestões da DN7 aparecem todas **desmarcadas**; o utilizador escolhe, com ✓ explícito (D43); pode desmarcar a qualquer momento; é obrigatório escolher **pelo menos uma** para continuar; pode criar e personalizar categorias depois.
+2. **"Ajuda-me a escolher" (opcional):** três perguntas de escolha múltipla, que podem ser saltadas. As respostas só geram **sugestões**; o utilizador confirma ou edita. Perguntas → sugestões → confirmação → configuração final; nunca a app decide sozinha.
+   - *De onde costuma vir o teu dinheiro?* Salário · Negócio ou venda · Biscates ou trabalho por conta própria · Ajuda da família ou de outra pessoa · Bolsa ou mesada · Pensão ou reforma · De momento, não tenho entradas regulares (exclusiva). Não cria categorias nem origens: prepara as sugestões de origem.
+   - *Com o que costumas gastar dinheiro?* Comida e mercado → Alimentação · Chapa, táxi ou combustível → Transporte · Renda ou prestação da casa → Habitação · Luz e água (Credelec, água) → Energia/Água · Crédito e internet → Comunicação · Saúde e farmácia → Saúde · Escola, propinas e material → Educação · Apoio à família → Apoio à família · Sair, passear, comer fora → Comer fora e Passeios · Roupa, cabelo e cuidados pessoais → Compras pessoais.
+   - *Para que gostarias de juntar dinheiro?* Para uma emergência → Fundo de emergência · Para uma compra grande → Grandes compras · Para estudos → Estudos · Para um negócio → Negócio · Só quero poupar, sem objectivo definido → Poupança geral · Ainda não sei (exclusiva, sem sugestão).
+   - Perguntas sobre Xitique e Dívidas só entram quando esses módulos existirem. Não acrescentar perguntas nesta fase.
+3. **Nova categoria "Apoio à família"** em 🏠 Necessidades (despesa regular/planeada), separada de "Emergências familiares" (despesa inesperada).
+4. **Origens de receita sugeridas:** Salário, Negócio, Biscates, Ajuda de familiares, Bolsa/mesada, Pensão. Uma origem só é criada quando o utilizador a escolhe ao registar uma entrada de dinheiro.
+5. **Respostas guardadas localmente** (`AppSettings.onboardingAnswers`), sem valores financeiros, para personalização futura; seguem as mesmas regras de privacidade dos restantes dados locais.
+6. O nome do utilizador (opcional) fica em `AppSettings.displayName` na V1; a entidade `Profile` do `DATABASE.md` entra quando houver mais dados de perfil.
+7. O onboarding grava tudo numa única transacção no fim (contas, saldos iniciais, grupos, categorias, distribuições, respostas e `onboardingCompleted`). Fechar a app a meio não deixa dados parciais.

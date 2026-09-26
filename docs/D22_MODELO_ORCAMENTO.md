@@ -187,7 +187,7 @@ Sugeridos no primeiro acesso (RF23). O utilizador pode criar, editar, mover e el
 
 | Grupo | Categorias sugeridas |
 |---|---|
-| 🏠 Necessidades | Alimentação, Transporte, Habitação, Energia/Água, Comunicação, Saúde, Educação |
+| 🏠 Necessidades | Alimentação, Transporte, Habitação, Energia/Água, Comunicação, Saúde, Educação, Apoio à família |
 | 🚨 Emergência | Fundo de emergência, Saúde inesperada, Reparações, Emergências familiares |
 | 💰 Economias | Objetivos, Grandes compras, Estudos, Negócio, Poupança geral |
 | 🎮 Lazer | Entretenimento, Comer fora, Passeios, Compras pessoais |
