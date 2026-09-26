@@ -100,6 +100,11 @@ As voltas são calculadas (data da 1.ª volta + frequência). Não há tabela `X
 - id
 - theme: system | light | dark (D25; por defeito system = Automático)
 - pinEnabled
+- pin? { hash, salt, iterations, length } (D55; nunca o PIN em texto)
+- biometricCredentialId? (WebAuthn, D55)
+- lockAfterSeconds? (0 | 60 | 300)
+- pinFailures?, pinLockedUntil? (tentativas erradas)
+- lastBackupAt? (D56)
 - onboardingCompleted
 - displayName? (nome do perfil, até 40 letras)
 - avatar? (foto do perfil: JPEG 256×256 em data URL, só neste telemóvel)

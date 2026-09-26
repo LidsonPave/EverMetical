@@ -1,9 +1,11 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { describe, expect, it } from 'vitest'
 import { StorageGate } from '../../app/providers/StorageGate'
 import { createDatabase } from '../../data/db/database'
 import type { ServiceContext } from '../../domain/services/context'
+import { createAccount } from '../../domain/services/accountService'
+import { exportBackup } from '../../domain/services/backupService'
 import { updateAvatar } from '../../domain/services/settingsService'
 import { SettingsScreen } from './SettingsScreen'
 
@@ -87,5 +89,114 @@ describe('Configurações (D54)', () => {
     await expect(updateAvatar('https://exemplo.com/foto.jpg', context)).rejects.toThrow(
       'Não foi possível usar esta imagem',
     )
+  })
+
+describe('Segurança nas Configurações (D55)', () => {
+  it('criar PIN, escolher quando bloquear e desligar com o PIN actual', async () => {
+    const context = await setup()
+    const section = screen.getByRole('region', { name: 'Segurança' })
+    fireEvent.click(within(section).getByRole('button', { name: 'Criar PIN' }))
+    fireEvent.change(screen.getByLabelText('Novo PIN (4 a 6 números)'), {
+      target: { value: '2580' },
+    })
+    fireEvent.change(screen.getByLabelText('Repete o novo PIN'), { target: { value: '2581' } })
+    fireEvent.click(within(section).getByRole('button', { name: 'Criar PIN' }))
+    expect(await screen.findByText('Os dois PINs novos não são iguais.')).toBeInTheDocument()
+
+    fireEvent.change(screen.getByLabelText('Repete o novo PIN'), { target: { value: '2580' } })
+    fireEvent.click(within(section).getByRole('button', { name: 'Criar PIN' }))
+    expect(await screen.findByText(/Ligado ✓/)).toBeInTheDocument()
+    expect((await context.database.settings.get('app'))?.pinEnabled).toBe(true)
+
+    expect(screen.getByRole('button', { name: 'Após 1 minuto', pressed: true })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Imediatamente' }))
+    expect(
+      await screen.findByRole('button', { name: 'Imediatamente', pressed: true }),
+    ).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Desligar' }))
+    fireEvent.change(screen.getByLabelText('PIN actual'), { target: { value: '1111' } })
+    fireEvent.click(within(section).getByRole('button', { name: 'Desligar' }))
+    expect(await screen.findByText('O PIN actual está errado.')).toBeInTheDocument()
+
+    fireEvent.change(screen.getByLabelText('PIN actual'), { target: { value: '2580' } })
+    fireEvent.click(within(section).getByRole('button', { name: 'Desligar' }))
+    expect(await within(section).findByRole('button', { name: 'Criar PIN' })).toBeInTheDocument()
+    expect((await context.database.settings.get('app'))?.pinEnabled).toBe(false)
+  })
+})
+
+describe('Os teus dados (D54, D56)', () => {
+  it('fazer uma cópia de segurança', async () => {
+    const context = await setup()
+    expect(screen.getByText(/Ainda não fizeste nenhuma cópia/)).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Fazer cópia' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Criar cópia' }))
+
+    expect(await screen.findByText('Cópia pronta.')).toBeInTheDocument()
+    expect(await screen.findByText('Última cópia: Hoje.')).toBeInTheDocument()
+    expect((await context.database.settings.get('app'))?.lastBackupAt).toBeDefined()
+  })
+
+  it('restaurar uma cópia substitui os dados', async () => {
+    const source: ServiceContext = {
+      database: createDatabase(`evermetical-ui-copia-origem-${counter}`),
+      now: () => new Date('2026-09-26T10:00:00'),
+      createId: () => 'conta-1',
+    }
+    await createAccount({ name: 'M-Pesa', type: 'mpesa', openingBalance: 100000 }, source)
+    const { text } = await exportBackup({}, source)
+
+    const context = await setup()
+    const file = new File([text], 'copia.json', { type: 'application/json' })
+    fireEvent.change(screen.getByLabelText('Restaurar'), { target: { files: [file] } })
+
+    expect(await screen.findByText(/1 conta, 1 movimento/)).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Restaurar' }))
+
+    await screen.findByText(/Última cópia/)
+    expect(await context.database.accounts.count()).toBe(1)
+  })
+
+  it('apagar todos os dados só depois de escrever APAGAR', async () => {
+    const context = await setup()
+    await createAccount({ name: 'Carteira', type: 'cash', openingBalance: 5000 }, context)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Apagar' }))
+    const erase = screen.getByRole('button', { name: 'Apagar tudo' })
+    expect(erase).toBeDisabled()
+    fireEvent.change(screen.getByLabelText('Escreve APAGAR para confirmar'), {
+      target: { value: 'APAGAR' },
+    })
+    fireEvent.click(erase)
+
+    expect(await screen.findByRole('button', { name: 'Apagar' })).toBeInTheDocument()
+    expect(await context.database.accounts.count()).toBe(0)
+  })
+})
+
+describe('Ajuda (D54)', () => {
+  it('enviar opinião abre o e-mail já preenchido', async () => {
+    await setup()
+    fireEvent.click(screen.getByRole('button', { name: /^Enviar opinião/ }))
+    expect(screen.getByRole('button', { name: 'Enviar por e-mail' })).toBeDisabled()
+
+    fireEvent.click(screen.getByRole('button', { name: '4 de 5' }))
+    fireEvent.change(screen.getByLabelText('O que achaste da app?'), {
+      target: { value: 'Muito útil' },
+    })
+
+    const link = screen.getByRole('link', { name: 'Enviar por e-mail' })
+    const href = link.getAttribute('href') ?? ''
+    expect(href.startsWith('mailto:everymetical.suporte@gmail.com?subject=')).toBe(true)
+    expect(decodeURIComponent(href)).toContain('Muito útil')
+    expect(decodeURIComponent(href)).toContain('(4 de 5)')
+  })
+
+  it('sobre a app mostra a versão', async () => {
+    await setup()
+    fireEvent.click(screen.getByRole('button', { name: /^Sobre a app/ }))
+    expect(screen.getByText(/Os teus dados ficam só neste telemóvel: não há contas/)).toBeInTheDocument()
   })
 })

@@ -12,7 +12,8 @@ export const NAME_MAX_LENGTH = 40
 
 const THEMES: readonly ThemePreference[] = ['system', 'light', 'dark']
 
-async function updateSettings(
+/** Lê, altera e grava as configurações numa transacção. */
+export async function updateSettings(
   change: (current: AppSettings) => AppSettings,
   context: ServiceContext,
 ): Promise<AppSettings> {

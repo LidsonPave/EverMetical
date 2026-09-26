@@ -119,6 +119,7 @@ A V1 não tem conta online nem backend (complementa D13 e D14).
 A V1 é local-first e offline-first. A arquitectura fica preparada para backend e sincronização futuros, sem os implementar.
 
 ### D33 — Backup cifrado
+**Fechada (2026-09-26):** palavra-passe opcional na cópia de segurança (D56).
 O backup existe na V1, com possibilidade de backup cifrado.
 
 ### D34 — Fonte local
@@ -240,4 +241,20 @@ Mais → **Configurações**, em quatro secções:
 
 **Enviar opinião:** a pessoa escreve o que achou e dá uma nota de 1 a 5; ao tocar em Enviar abre-se a app de e-mail dela já preenchida (para `everymetical.suporte@gmail.com`, assunto "Opinião sobre o EverMetical", com a versão da app) e ela só carrega em enviar. Sem servidor, sem contas externas e sem dados financeiros. Envio directo por um serviço de formulários (ex.: Web3Forms) fica como opção futura.
 
-Ordem: 6.1 ecrã + nome + tema · 6.2 foto · 6.3 opinião, sobre, apagar tudo · 6.4 PIN · 6.5 cópia de segurança.
+Ordem: 6.1 ecrã + nome + tema · 6.2 foto · depois, num só passo, opinião, sobre, apagar tudo, PIN e impressão digital, cópia de segurança.
+
+### D55 — PIN e impressão digital
+- **Criar PIN** (4 a 6 números, escrito duas vezes) em Configurações → Segurança. O PIN nunca é guardado como está: PBKDF2-SHA-256 com sal aleatório (100 000 iterações). **Mudar** e **Desligar** pedem o PIN actual (ou a impressão digital, em "Esqueci o PIN actual").
+- **Desbloquear com impressão digital** (opcional, só com PIN): WebAuthn com o autenticador do telemóvel (`userVerification: required`), sem servidor. A janela é a do sistema, como no WhatsApp: aceita a impressão digital, o rosto ou o código/padrão do telemóvel. Só funciona em endereço seguro (https ou localhost).
+- **Ecrã de bloqueio:** ao abrir, aparece logo a janela do telemóvel; tocar fora fecha-a e fica o botão **Desbloquear**; **PIN** em baixo à esquerda abre o teclado do PIN da app; **Esqueci o PIN** em baixo à direita.
+- **Quando bloquear:** sempre ao abrir e depois de algum tempo em segundo plano — **Imediatamente**, **Após 1 minuto** (por defeito) ou **Após 5 minutos**. Janelas do sistema abertas pela própria app (galeria, câmara, ficheiros, partilhar) não contam.
+- **Tentativas:** 5 erros seguidos → esperar 30 s; depois 60 s, 120 s… até 15 min. Os erros ficam guardados (fechar a app não os apaga).
+- **Esqueci o PIN:** com impressão digital ligada, entra-se com ela e cria-se um PIN novo; sem ela, a única saída é apagar os dados desta app (e restaurar uma cópia de segurança).
+- O conteúdo por baixo do bloqueio continua montado mas inerte: não se perde o que estava a meio.
+- Limite honesto (SECURITY.md §3): impede que outra pessoa abra a app no telemóvel; não protege contra quem tenha acesso técnico total ao aparelho.
+
+### D56 — Cópia de segurança
+- **Fazer cópia:** um ficheiro `evermetical-copia-AAAA-MM-DD.json` com todas as tabelas; **Guardar ficheiro** (descarregar) ou **Enviar para…** (partilhar: Drive, e-mail, WhatsApp). Mostra "Última cópia: …".
+- **Palavra-passe opcional** (fecha a D33): PBKDF2-SHA-256 (250 000 iterações, sal aleatório) + AES-GCM. Sem ela a cópia não abre; ninguém a recupera.
+- **Restaurar:** escolher o ficheiro → (palavra-passe, se tiver) → resumo ("1 conta, 120 movimentos…") → **Restaurar** substitui os dados deste telemóvel. O PIN, a impressão digital e o tempo de bloqueio deste telemóvel mantêm-se; nunca vão na cópia.
+- **Importação segura** (SECURITY.md §5): nada é executado; valida-se o tipo, o tamanho (máx. 25 MB), a versão (cópias de versões mais novas da app são recusadas), os campos de cada registo, ids repetidos e as relações (movimentos → contas e categorias, etc.). A mensagem diz onde está o problema.

@@ -12,6 +12,8 @@ Usar derivação de chave apropriada com Web Crypto, salt aleatório e parâmetr
 
 O PIN não deve ser considerado equivalente a autenticação de servidor.
 
+Implementado (D55): PBKDF2-SHA-256, 100 000 iterações, sal de 16 bytes; comparação sem saída antecipada. Como um PIN de 4–6 números tem poucas combinações, a protecção principal é o limite de tentativas guardado na base de dados (5 livres, depois 30 s a 15 min). Impressão digital via WebAuthn (autenticador do telemóvel, verificação obrigatória da pessoa, sem servidor); a credencial nunca sai do telemóvel e não vai na cópia de segurança.
+
 ## 3. Limitações
 
 Como aplicação local, não é possível garantir segurança contra alguém que tenha controlo completo do dispositivo ou ambiente do navegador.
@@ -24,7 +26,7 @@ Backups contêm dados financeiros e devem ser tratados como ficheiros privados.
 
 Não enviar automaticamente para qualquer servidor.
 
-A V1 deve oferecer backup cifrado opcional (D33): chave derivada de uma palavra-passe com Web Crypto (PBKDF2 ou equivalente) e cifragem autenticada (AES-GCM). Parâmetros finais definidos na Fase 6.
+A V1 oferece backup cifrado opcional (D33, D56): PBKDF2-SHA-256 com 250 000 iterações e sal de 16 bytes, AES-GCM de 256 bits com IV de 12 bytes. O ficheiro guarda os parâmetros (para os poder aumentar no futuro) e nunca a palavra-passe.
 
 ## 5. Importação
 

@@ -134,7 +134,14 @@ Mais → **Xitique**: explicação curta no topo ("todos põem a mesma quantia e
 
 ## Configurações (D54)
 
-Mais → **Configurações**: **Perfil** (foto ou inicial, nome, "Editar nome"), **Aparência** (Tema: Automático / Claro / Escuro, D25), **Segurança e dados** (PIN, Cópia de segurança, Apagar todos os dados) e **Ajuda** (Enviar opinião, Sobre a app). O que ainda não existe aparece com "Em breve".
+Mais → **Configurações**:
+- **Perfil:** foto ou inicial, nome; Escolher/Mudar/Remover foto, Editar nome. A foto também aparece no Início (toca para abrir as Configurações).
+- **Aparência:** Tema — Automático / Claro / Escuro (D25).
+- **Segurança (D55):** Criar PIN → Mudar PIN / Desligar; interruptor "Desbloquear com impressão digital"; "Bloquear quando sais da app": Imediatamente / Após 1 minuto / Após 5 minutos.
+- **Os teus dados (D56):** "Última cópia: …"; Fazer cópia (palavra-passe opcional) → Guardar ficheiro / Enviar para…; Restaurar (ficheiro → palavra-passe → resumo → Restaurar). Apagar todos os dados (escrever APAGAR).
+- **Ajuda:** Enviar opinião (nota 1–5 + texto → abre o e-mail já preenchido para everymetical.suporte@gmail.com); Sobre a app (versão, privacidade, autor).
+
+**Ecrã de bloqueio (D55):** fundo petróleo, cadeado, "EverMetical". Com impressão digital: abre logo a janela do telemóvel; se a pessoa tocar fora, fica **Desbloquear**; **PIN** em baixo à esquerda. Com PIN: pontos + teclado numérico; "PIN errado. Tenta outra vez."; depois de 5 erros, contagem decrescente; **Esqueci o PIN** em baixo à direita.
 
 ## Estados vazios
 

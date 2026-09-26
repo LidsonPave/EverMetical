@@ -50,6 +50,7 @@
 Implementar apenas depois da definição final dos modelos.
 
 ## Fase 6 — Segurança e dados
+Feita (2026-09-26): Configurações (D54), tema escuro (D25), PIN e impressão digital (D55), cópia de segurança com restauro e importação segura (D56).
 - PIN;
 - backup;
 - restauro;
@@ -65,7 +66,7 @@ Notas recolhidas nos testes do Lidson (2026-09-26), para rever no polimento:
 - responsividade;
 - acessibilidade;
 - microinterações;
-- dark mode, se aprovado.
+- dark mode: aprovado e feito (D25); rever o acabamento.
 
 ## Fase 8 — PWA/offline
 - instalação;

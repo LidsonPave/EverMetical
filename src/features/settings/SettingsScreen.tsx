@@ -1,12 +1,4 @@
-import {
-  DatabaseBackup,
-  Info,
-  Lock,
-  MessageSquareText,
-  Trash2,
-  Camera,
-  type LucideIcon,
-} from 'lucide-react'
+import { Camera } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useSettings } from '../../app/providers/SettingsContext'
 import { Avatar } from '../../components/ui/Avatar'
@@ -21,7 +13,11 @@ import {
   updateDisplayName,
   updateTheme,
 } from '../../domain/services/settingsService'
+import { pauseAutoLock } from '../security/autoLockPause'
+import { EraseAllRow, SecuritySettings } from '../security/SecuritySettings'
 import { resizeToAvatar } from './avatarImage'
+import { BackupSettings } from './BackupSettings'
+import { HelpSettings } from './HelpSettings'
 
 const THEME_OPTIONS: readonly { value: ThemePreference; label: string }[] = [
   { value: 'system', label: 'Automático' },
@@ -38,30 +34,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   )
 }
 
-/** Opção que ainda não existe: fica visível, com "em breve", para se saber o que vem aí. */
-function SoonItem({
-  icon: Icon,
-  label,
-  description,
-}: {
-  icon: LucideIcon
-  label: string
-  description: string
-}) {
-  return (
-    <li className="flex items-center gap-3 py-3">
-      <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10">
-        <Icon aria-hidden="true" size={20} className="text-primary" />
-      </span>
-      <span className="flex grow flex-col">
-        <span className="font-semibold">{label}</span>
-        <span className="text-sm text-muted">{description} Em breve.</span>
-      </span>
-    </li>
-  )
-}
-
-/** Configurações (D54): perfil, aparência, segurança e dados, ajuda. */
+/** Configurações (D54): perfil, aparência, segurança, os teus dados e ajuda. */
 export function SettingsScreen({ context = defaultContext }: { context?: ServiceContext }) {
   const { settings, reload } = useSettings()
   const [editingName, setEditingName] = useState(false)
@@ -163,6 +136,7 @@ export function SettingsScreen({ context = defaultContext }: { context?: Service
                     accept="image/*"
                     className="sr-only"
                     disabled={saving}
+                    onClick={() => pauseAutoLock()}
                     onChange={(event) => {
                       const file = event.target.files?.[0]
                       event.target.value = ''
@@ -223,31 +197,22 @@ export function SettingsScreen({ context = defaultContext }: { context?: Service
           </fieldset>
         </Section>
 
-        <Section title="Segurança e dados">
-          <ul className="-my-3 divide-y divide-border">
-            <SoonItem icon={Lock} label="PIN" description="Um código para abrir a app." />
-            <SoonItem
-              icon={DatabaseBackup}
-              label="Cópia de segurança"
-              description="Guardar os teus dados num ficheiro e recuperá-los."
-            />
-            <SoonItem
-              icon={Trash2}
-              label="Apagar todos os dados"
-              description="Para começar do zero."
-            />
-          </ul>
+
+        <Section title="Segurança">
+          <SecuritySettings context={context} />
+        </Section>
+
+        <Section title="Os teus dados">
+          <div className="flex flex-col gap-4">
+            <BackupSettings context={context} />
+            <div className="border-t border-border pt-4">
+              <EraseAllRow context={context} />
+            </div>
+          </div>
         </Section>
 
         <Section title="Ajuda">
-          <ul className="-my-3 divide-y divide-border">
-            <SoonItem
-              icon={MessageSquareText}
-              label="Enviar opinião"
-              description="Diz-nos o que achas da app."
-            />
-            <SoonItem icon={Info} label="Sobre a app" description="Versão e privacidade." />
-          </ul>
+          <HelpSettings />
         </Section>
       </div>
     </>

@@ -24,7 +24,7 @@ const ITEMS: readonly MoreItem[] = [
   },
   {
     label: 'Configurações',
-    description: 'Perfil, tema escuro, segurança e opinião.',
+    description: 'Perfil, tema, PIN, cópia de segurança e opinião.',
     icon: Settings,
     to: '/mais/configuracoes',
   },
