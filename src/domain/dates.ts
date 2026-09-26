@@ -65,3 +65,37 @@ export function monthsBetween(from: Month, to: Month): number {
 export function isFutureDate(date: LocalDate, today: LocalDate): boolean {
   return date > today
 }
+
+/** Soma (ou subtrai) dias a uma data local. */
+export function addDays(date: LocalDate, amount: number): LocalDate {
+  if (!isLocalDate(date) || !Number.isInteger(amount)) {
+    throw new RangeError(`Data ou quantidade inválidas: ${date}, ${amount}`)
+  }
+  const [year, month, day] = date.split('-').map(Number) as [number, number, number]
+  return toLocalDate(new Date(year, month - 1, day + amount))
+}
+
+const MONTH_NAMES = [
+  'Janeiro',
+  'Fevereiro',
+  'Março',
+  'Abril',
+  'Maio',
+  'Junho',
+  'Julho',
+  'Agosto',
+  'Setembro',
+  'Outubro',
+  'Novembro',
+  'Dezembro',
+] as const
+
+/** "Hoje", "Ontem", "Amanhã" ou "26 de Setembro" (com o ano só quando não é o ano actual). */
+export function formatDayLabel(date: LocalDate, today: LocalDate): string {
+  if (date === today) return 'Hoje'
+  if (date === addDays(today, -1)) return 'Ontem'
+  if (date === addDays(today, 1)) return 'Amanhã'
+  const [year, month, day] = date.split('-').map(Number) as [number, number, number]
+  const label = `${day} de ${MONTH_NAMES[month - 1] ?? ''}`
+  return date.slice(0, 4) === today.slice(0, 4) ? label : `${label} de ${year}`
+}

@@ -1,11 +1,157 @@
-import { ComingSoon } from '../../components/feedback/ComingSoon'
+import {
+  ArrowDownLeft,
+  ArrowLeftRight,
+  ArrowUpRight,
+  CalendarClock,
+  CircleCheck,
+  Plus,
+  type LucideIcon,
+} from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { Link, useLocation } from 'react-router'
+import { ErrorState } from '../../components/feedback/ErrorState'
 import { ScreenHeader } from '../../components/ui/ScreenHeader'
+import { formatDayLabel, type LocalDate } from '../../domain/dates'
+import { buildHistory, type HistoryEntry } from '../../domain/history/history'
+import { formatMoney } from '../../domain/money'
+import { defaultContext, type ServiceContext } from '../../domain/services/context'
+import type { TransactionNotice } from './AddTransactionScreen'
+import { useLedger } from './useLedger'
 
-export function TransactionsScreen() {
+function entryIcon(entry: HistoryEntry): LucideIcon {
+  if (entry.kind === 'transfer') return ArrowLeftRight
+  return entry.amount < 0 ? ArrowUpRight : ArrowDownLeft
+}
+
+/** Valor com sinal escrito (D43): "+" nas entradas, "−" nas saídas; transferências sem sinal. */
+function entryAmount(entry: HistoryEntry): { text: string; className: string } {
+  if (entry.kind === 'transfer') return { text: formatMoney(entry.amount), className: 'text-muted' }
+  if (entry.amount < 0) return { text: formatMoney(entry.amount), className: 'text-text' }
+  return { text: `+${formatMoney(entry.amount)}`, className: 'text-primary' }
+}
+
+function EntryRow({ entry, when }: { entry: HistoryEntry; when?: string }) {
+  const Icon = entryIcon(entry)
+  const amount = entryAmount(entry)
+  return (
+    <li className="flex items-center gap-3 py-3">
+      <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-background">
+        <Icon aria-hidden="true" size={20} className="text-muted" />
+      </span>
+      <span className="flex min-w-0 grow flex-col">
+        <span className="truncate font-semibold">{entry.title}</span>
+        <span className="truncate text-sm text-muted">
+          {when ? `${when} · ` : ''}
+          {entry.detail}
+          {entry.note ? ` · ${entry.note}` : ''}
+        </span>
+      </span>
+      <span className={`shrink-0 font-semibold ${amount.className}`}>{amount.text}</span>
+    </li>
+  )
+}
+
+function Notice({ text }: { text: string }) {
+  const [visible, setVisible] = useState(true)
+  useEffect(() => {
+    const timer = window.setTimeout(() => setVisible(false), 5000)
+    return () => window.clearTimeout(timer)
+  }, [])
+  if (!visible) return null
+  return (
+    <p role="status" className="mb-4 flex gap-2 rounded-xl bg-primary/10 p-3 font-medium">
+      <CircleCheck aria-hidden="true" size={20} className="shrink-0 text-primary" />
+      <span>{text}</span>
+    </p>
+  )
+}
+
+function DaySection({ label, entries }: { label: string; entries: HistoryEntry[] }) {
+  return (
+    <section className="rounded-2xl border border-border bg-surface px-4 py-1">
+      <h2 className="pt-3 text-sm font-semibold text-muted">{label}</h2>
+      <ul className="divide-y divide-border">
+        {entries.map((entry) => (
+          <EntryRow key={entry.id} entry={entry} />
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+export function TransactionsScreen({ context = defaultContext }: { context?: ServiceContext }) {
+  const { state, reload } = useLedger(context)
+  const location = useLocation()
+  const notice = (location.state as TransactionNotice | null)?.notice
+
+  if (state.status === 'error') {
+    return (
+      <ErrorState
+        title="Não foi possível abrir os movimentos"
+        message="Os teus dados continuam guardados neste dispositivo. Tenta novamente."
+        onRetry={reload}
+      />
+    )
+  }
+
+  const { ledger } = state.status === 'ready' ? state : { ledger: null }
+  const history = ledger
+    ? buildHistory({
+        today: ledger.snapshot.today,
+        transactions: ledger.snapshot.transactions,
+        transfers: ledger.snapshot.transfers,
+        accounts: ledger.accounts,
+        categories: ledger.categories,
+      })
+    : null
+  const today: LocalDate = ledger?.snapshot.today ?? ''
+
   return (
     <>
       <ScreenHeader title="Movimentos" />
-      <ComingSoon phase="Fase 3" />
+      {notice ? <Notice key={location.key} text={notice} /> : null}
+
+      {history && history.days.length === 0 && history.upcoming.length === 0 ? (
+        <section className="flex flex-col gap-3 rounded-2xl border border-border bg-surface p-4">
+          <h2 className="font-bold">Ainda não há movimentos</h2>
+          <p className="text-muted">
+            Regista o que gastas e o que recebes. Assim sabes sempre onde está o teu dinheiro.
+          </p>
+          <Link
+            to="/adicionar"
+            className="flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-primary px-4 font-semibold text-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          >
+            <Plus aria-hidden="true" size={20} />
+            Registar despesa
+          </Link>
+        </section>
+      ) : null}
+
+      {history ? (
+        <div className="flex flex-col gap-4">
+          {history.upcoming.length > 0 ? (
+            <section className="rounded-2xl border border-dashed border-border bg-surface px-4 py-1">
+              <h2 className="flex items-center gap-1.5 pt-3 text-sm font-semibold text-muted">
+                <CalendarClock aria-hidden="true" size={16} />
+                Agendados — ainda não contam
+              </h2>
+              <ul className="divide-y divide-border">
+                {history.upcoming.map((entry) => (
+                  <EntryRow key={entry.id} entry={entry} when={formatDayLabel(entry.date, today)} />
+                ))}
+              </ul>
+            </section>
+          ) : null}
+
+          {history.days.map((day) => (
+            <DaySection
+              key={day.date}
+              label={formatDayLabel(day.date, today)}
+              entries={day.entries}
+            />
+          ))}
+        </div>
+      ) : null}
     </>
   )
 }

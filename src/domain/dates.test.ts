@@ -1,7 +1,9 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
 import {
+  addDays,
   addMonths,
+  formatDayLabel,
   isFutureDate,
   isLocalDate,
   isMonth,
@@ -53,5 +55,19 @@ describe('datas locais', () => {
     expect(isFutureDate('2026-10-05', '2026-09-26')).toBe(true)
     expect(isFutureDate('2026-09-26', '2026-09-26')).toBe(false)
     expect(isFutureDate('2026-09-01', '2026-09-26')).toBe(false)
+  })
+
+  it('soma dias, incluindo fim de mês e de ano', () => {
+    expect(addDays('2026-09-30', 1)).toBe('2026-10-01')
+    expect(addDays('2026-01-01', -1)).toBe('2025-12-31')
+    expect(addDays('2028-02-28', 1)).toBe('2028-02-29')
+  })
+
+  it('escreve o dia de forma simples', () => {
+    expect(formatDayLabel('2026-09-26', '2026-09-26')).toBe('Hoje')
+    expect(formatDayLabel('2026-09-25', '2026-09-26')).toBe('Ontem')
+    expect(formatDayLabel('2026-09-27', '2026-09-26')).toBe('Amanhã')
+    expect(formatDayLabel('2026-09-03', '2026-09-26')).toBe('3 de Setembro')
+    expect(formatDayLabel('2025-12-31', '2026-09-26')).toBe('31 de Dezembro de 2025')
   })
 })

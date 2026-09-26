@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { MemoryRouter } from 'react-router'
 import { describe, expect, it, vi } from 'vitest'
 import { createDatabase } from '../../data/db/database'
 import type { ServiceContext } from '../../domain/services/context'
@@ -159,7 +160,11 @@ describe('Início depois do primeiro acesso (RF23)', () => {
       context,
     )
 
-    render(<HomeScreen context={context} />)
+    render(
+      <MemoryRouter>
+        <HomeScreen context={context} />
+      </MemoryRouter>,
+    )
 
     expect(await screen.findByText('2 000 MT')).toBeInTheDocument()
     expect(screen.getByText('Próximo passo: distribuir tudo')).toBeInTheDocument()

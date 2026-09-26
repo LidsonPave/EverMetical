@@ -1,4 +1,5 @@
 import { Check, Circle, Clock } from 'lucide-react'
+import { Link } from 'react-router'
 import { useOptionalSettings } from '../../app/providers/SettingsContext'
 import { ScreenHeader } from '../../components/ui/ScreenHeader'
 import { formatMoney } from '../../domain/money'
@@ -54,6 +55,14 @@ export function HomeScreen({ context = defaultContext }: { context?: ServiceCont
                       <span className="flex flex-col gap-0.5">
                         <span className="font-bold">Próximo passo: {step.label.toLowerCase()}</span>
                         {step.hint ? <span className="text-sm">{step.hint}</span> : null}
+                        {step.action ? (
+                          <Link
+                            to={step.action.to}
+                            className="mt-1.5 flex min-h-11 w-fit items-center rounded-xl bg-primary px-4 text-sm font-semibold text-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                          >
+                            {step.action.label}
+                          </Link>
+                        ) : null}
                       </span>
                     </li>
                   ) : (
