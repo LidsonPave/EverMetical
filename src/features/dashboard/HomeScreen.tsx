@@ -156,7 +156,13 @@ export function HomeScreen({ context = defaultContext }: { context?: ServiceCont
               <ul className="flex flex-col gap-2">
                 {summary.alerts.map((alert) => (
                   <AlertItem
-                    key={alert.kind === 'overspent' ? `o-${alert.categoryName}` : alert.kind === 'negativeAccount' ? `a-${alert.accountName}` : 'goals'}
+                    key={
+                      alert.kind === 'overspent'
+                        ? `o-${alert.categoryName}`
+                        : alert.kind === 'negativeAccount'
+                          ? `a-${alert.accountName}`
+                          : 'goals'
+                    }
                     alert={alert}
                   />
                 ))}
