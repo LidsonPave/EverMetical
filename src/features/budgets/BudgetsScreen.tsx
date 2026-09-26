@@ -9,12 +9,7 @@ import {
 } from '../../domain/budget/calculateBudget'
 import { calculateCategoryState, type CategoryState } from '../../domain/budget/categoryState'
 import { formatMonthLabel, monthOf, type Month } from '../../domain/dates'
-import {
-  formatMoney,
-  formatMoneyInput,
-  parseMoneyInput,
-  type Centavos,
-} from '../../domain/money'
+import { formatMoney, formatMoneyInput, parseMoneyInput, type Centavos } from '../../domain/money'
 import type { Category } from '../../domain/models/category'
 import { setAssigned } from '../../domain/services/budgetService'
 import { defaultContext, type ServiceContext } from '../../domain/services/context'
@@ -139,7 +134,8 @@ function AssignEditor({
         </p>
       ) : (
         <p className="text-sm text-muted" aria-live="polite">
-          Por distribuir depois: <strong className="text-text">{formatMoney(readyAfter ?? 0)}</strong>
+          Por distribuir depois:{' '}
+          <strong className="text-text">{formatMoney(readyAfter ?? 0)}</strong>
         </p>
       )}
       {error ? (
@@ -182,7 +178,10 @@ export function BudgetsScreen({ context = defaultContext }: { context?: ServiceC
   const month = monthOf(ledger.snapshot.today)
   const budget = calculateBudgetMonth(ledger.snapshot, month)
   const summaries = new Map(budget.categories.map((summary) => [summary.categoryId, summary]))
-  const uncovered = budget.uncoveredFromPreviousMonth.reduce((total, item) => total + item.amount, 0)
+  const uncovered = budget.uncoveredFromPreviousMonth.reduce(
+    (total, item) => total + item.amount,
+    0,
+  )
 
   const groups = ledger.groups
     .filter((group) => group.status === 'active')
@@ -235,7 +234,11 @@ export function BudgetsScreen({ context = defaultContext }: { context?: ServiceC
             <ul className="divide-y divide-border">
               {categories.map((category) => {
                 const summary = summaries.get(category.id) ?? EMPTY_SUMMARY
-                const categoryState = calculateCategoryState(category, { categoryId: category.id, ...summary }, month)
+                const categoryState = calculateCategoryState(
+                  category,
+                  { categoryId: category.id, ...summary },
+                  month,
+                )
                 const view = statusView(categoryState)
                 const Icon = view.icon
                 const open = openId === category.id
@@ -260,7 +263,9 @@ export function BudgetsScreen({ context = defaultContext }: { context?: ServiceC
                         <span className={`font-bold ${view.className}`}>
                           {formatMoney(summary.available)}
                         </span>
-                        <span className={`flex items-center gap-1 text-xs font-medium ${view.className}`}>
+                        <span
+                          className={`flex items-center gap-1 text-xs font-medium ${view.className}`}
+                        >
                           <Icon aria-hidden="true" size={14} />
                           {view.label}
                         </span>
