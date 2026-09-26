@@ -4,7 +4,12 @@ import { createDatabase } from '../../data/db/database'
 import type { Centavos } from '../money'
 import { createAccount } from './accountService'
 import { changeAssigned } from './budgetService'
-import { archiveCategory, createCategory, createCategoryGroup, renameCategory } from './categoryService'
+import {
+  archiveCategory,
+  createCategory,
+  createCategoryGroup,
+  renameCategory,
+} from './categoryService'
 import type { ServiceContext } from './context'
 import { recordExpense } from './transactionService'
 
@@ -39,7 +44,10 @@ describe('gerir categorias', () => {
     const { context, group, alimentacao } = await setup()
 
     await expect(
-      createCategory({ groupId: group.id, name: 'alimentacao', icon: '', type: 'expense' }, context),
+      createCategory(
+        { groupId: group.id, name: 'alimentacao', icon: '', type: 'expense' },
+        context,
+      ),
     ).rejects.toThrow('Já tens uma categoria chamada "Alimentação".')
     const renda = await createCategory(
       { groupId: group.id, name: 'Renda', icon: '', type: 'expense' },

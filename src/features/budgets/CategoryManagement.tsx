@@ -88,8 +88,7 @@ export function CategorySettings({ category, available, context, onSaved }: Cate
 
       {available !== 0 ? (
         <p className="text-sm text-muted">
-          Para arquivar, a categoria tem de ficar a 0 MT: tira o dinheiro ou cobre o valor em
-          falta.
+          Para arquivar, a categoria tem de ficar a 0 MT: tira o dinheiro ou cobre o valor em falta.
         </p>
       ) : confirming ? (
         <div role="alertdialog" aria-label="Arquivar categoria" className="flex flex-col gap-2">

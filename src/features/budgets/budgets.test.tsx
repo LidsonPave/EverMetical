@@ -166,7 +166,9 @@ describe('gerir categorias nos Orçamentos', () => {
     })
     click('Criar categoria')
 
-    expect(await screen.findByRole('button', { name: /^Futebol/ })).toHaveTextContent('Sem dinheiro')
+    expect(await screen.findByRole('button', { name: /^Futebol/ })).toHaveTextContent(
+      'Sem dinheiro',
+    )
   })
 
   it('muda o nome de uma categoria', async () => {
@@ -203,4 +205,3 @@ describe('gerir categorias nos Orçamentos', () => {
     expect(screen.getByRole('button', { name: /^Passeios/ })).toBeInTheDocument()
   })
 })
-
