@@ -1,4 +1,5 @@
-import { ArrowLeftRight, Landmark, Smartphone, Wallet, type LucideIcon } from 'lucide-react'
+import { ArrowLeftRight, Landmark, Plus, Smartphone, Wallet, type LucideIcon } from 'lucide-react'
+import { useState } from 'react'
 import { Link } from 'react-router'
 import { ErrorState } from '../../components/feedback/ErrorState'
 import { ScreenHeader } from '../../components/ui/ScreenHeader'
@@ -7,6 +8,7 @@ import { formatMoney } from '../../domain/money'
 import type { AccountType } from '../../domain/models/account'
 import { defaultContext, type ServiceContext } from '../../domain/services/context'
 import { useLedger } from '../transactions/useLedger'
+import { AddAccountForm } from './AddAccountForm'
 
 const ACCOUNT_ICONS: Record<AccountType, LucideIcon> = {
   cash: Wallet,
@@ -19,6 +21,7 @@ const ACCOUNT_ICONS: Record<AccountType, LucideIcon> = {
 /** Contas (RF04, UX_FLOWS — Contas): quanto tenho e onde está o dinheiro. */
 export function AccountsScreen({ context = defaultContext }: { context?: ServiceContext }) {
   const { state, reload } = useLedger(context)
+  const [adding, setAdding] = useState(false)
 
   if (state.status === 'error') {
     return (
@@ -69,7 +72,27 @@ export function AccountsScreen({ context = defaultContext }: { context?: Service
           })}
         </ul>
 
-        {accounts.length >= 2 ? (
+        {adding ? (
+          <AddAccountForm
+            context={context}
+            onCancel={() => setAdding(false)}
+            onSaved={() => {
+              setAdding(false)
+              reload()
+            }}
+          />
+        ) : (
+          <button
+            type="button"
+            onClick={() => setAdding(true)}
+            className="flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-dashed border-primary bg-surface px-4 font-semibold text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          >
+            <Plus aria-hidden="true" size={20} />
+            Adicionar conta
+          </button>
+        )}
+
+        {accounts.length >= 2 && !adding ? (
           <Link
             to="/adicionar?tipo=transferencia"
             className="flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-primary bg-surface px-4 font-semibold text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
