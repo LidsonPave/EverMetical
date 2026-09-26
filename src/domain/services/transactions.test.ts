@@ -325,7 +325,10 @@ describe('corrigir saldo de uma conta (RO-11)', () => {
 
     const up = await adjustAccountBalance({ accountId: mpesa.id, actualBalance: mt(3200) }, context)
     expect(up).toMatchObject({ type: 'adjustment', amount: mt(200), categoryId: null })
-    const down = await adjustAccountBalance({ accountId: mpesa.id, actualBalance: mt(2900) }, context)
+    const down = await adjustAccountBalance(
+      { accountId: mpesa.id, actualBalance: mt(2900) },
+      context,
+    )
     expect(down.amount).toBe(-mt(300))
 
     const { snapshot } = await loadLedger(context)
@@ -348,4 +351,3 @@ describe('corrigir saldo de uma conta (RO-11)', () => {
     expect(await context.database.transactions.count()).toBe(1)
   })
 })
-

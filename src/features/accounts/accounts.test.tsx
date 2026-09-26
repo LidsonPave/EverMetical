@@ -134,4 +134,3 @@ describe('Corrigir saldo (RO-11)', () => {
     expect(adjustments.map((transaction) => transaction.amount)).toEqual([-20000])
   })
 })
-
