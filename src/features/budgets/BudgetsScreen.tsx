@@ -115,7 +115,10 @@ function CategoryPanel({
 
   const value = text.trim() === '' ? null : parseMoneyInput(text)
   const invalid = text.trim() !== '' && (value === null || value === 0)
-  const tooMuch = mode === 'take' && value !== null && value > summary.available
+  // Só se dá o que existe no Por distribuir e só se tira o que a categoria tem (D51).
+  const limit = mode === 'take' ? summary.available : Math.max(readyToAssign, 0)
+  const tooMuch = mode !== 'cover' && value !== null && value > limit
+  const goalGift = Math.min(state.needed, Math.max(readyToAssign, 0))
   const ready = mode === 'cover' ? coverAmount > 0 : value !== null && value > 0 && !tooMuch
 
   const switchMode = (next: Mode) => {
@@ -239,13 +242,15 @@ function CategoryPanel({
             />
             <span className="font-semibold text-muted">MT</span>
           </div>
-          {mode === 'give' && state.needed > 0 ? (
+          {mode === 'give' && goalGift > 0 ? (
             <button
               type="button"
-              onClick={() => setText(formatMoneyInput(state.needed))}
+              onClick={() => setText(formatMoneyInput(goalGift))}
               className="min-h-11 w-fit rounded-full border border-primary px-3.5 text-sm font-semibold text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >
-              Dar o que falta para a meta ({formatMoney(state.needed)})
+              {goalGift === state.needed
+                ? `Dar o que falta para a meta (${formatMoney(goalGift)})`
+                : `Dar o que tens para a meta (${formatMoney(goalGift)})`}
             </button>
           ) : null}
           {invalid ? (
@@ -254,16 +259,17 @@ function CategoryPanel({
             </p>
           ) : tooMuch ? (
             <p role="alert" className="text-sm font-medium text-danger">
-              Só tens {formatMoney(summary.available)} em {category.name}.
+              {mode === 'take'
+                ? `Só tens ${formatMoney(summary.available)} em ${category.name}.`
+                : readyToAssign > 0
+                  ? `Só tens ${formatMoney(readyToAssign)} por distribuir. Para dar mais, tira primeiro de outra categoria.`
+                  : 'Não há dinheiro por distribuir. Primeiro tira de outra categoria ou regista uma receita.'}
             </p>
           ) : mode === 'give' ? (
             <p className="text-sm text-muted">
               {readyToAssign > 0
                 ? `Sai do Por distribuir (tens ${formatMoney(readyToAssign)}).`
                 : 'Não há dinheiro por distribuir. Primeiro tira de outra categoria ou regista uma receita.'}
-              {value !== null && value > readyToAssign
-                ? ` O Por distribuir vai ficar em ${formatMoney(readyToAssign - value)}.`
-                : ''}
             </p>
           ) : savingGoal ? (
             <p role="status" className="flex gap-2 rounded-xl bg-warning/10 p-3 text-sm">

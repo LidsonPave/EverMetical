@@ -311,3 +311,18 @@ describe('poupança com meta até uma data', () => {
     expect(await readyToAssign().findByText('2 800 MT')).toBeInTheDocument()
   })
 })
+
+describe('dar só o que existe (D51)', () => {
+  it('não deixa dar mais do que está por distribuir', async () => {
+    const context = await setup()
+    render(<BudgetsScreen context={context} />)
+    fireEvent.click(await screen.findByRole('button', { name: /^Transporte/ }))
+
+    fireEvent.change(screen.getByLabelText('Quanto queres dar a Transporte?'), {
+      target: { value: '3 000' },
+    })
+    expect(screen.getByRole('alert')).toHaveTextContent('Só tens 2 700 MT por distribuir.')
+    expect(screen.getByRole('button', { name: 'Dar dinheiro' })).toBeDisabled()
+  })
+})
+

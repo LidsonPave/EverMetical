@@ -199,3 +199,7 @@ Cada categoria mostra só o nome, o disponível e o estado (com ícone e texto).
 - campos de texto ≥ 16px; valores principais de `text-lg` a `text-4xl` conforme a hierarquia;
 - tamanhos em `rem`, definidos como tokens em `src/styles/index.css`; sem tamanhos soltos (`text-[…]`). Garantido por `src/styles/typography.test.ts`;
 - contraste WCAG AA (4,5:1 texto normal; 3:1 texto grande), verificado em `src/styles/tokens.test.ts`; estados nunca só por cor (D43).
+
+### D51 — Dar só o dinheiro que existe
+Nos Orçamentos, **Dar** aceita no máximo o que está no Por distribuir (e **Tirar** no máximo o disponível da categoria). Para dar mais, tira-se primeiro de outra categoria. O YNAB permite distribuir mais do que se tem (Por distribuir negativo), mas isso confundia quem começa: ao adicionar uma conta, o dinheiro novo "desaparecia" a tapar o buraco. O Por distribuir ainda pode ficar negativo por outras vias (apagar uma receita, corrigir um saldo para baixo, gasto a mais não coberto no mês anterior); nesse caso o Início mostra "Distribuíste X a mais do que tens" e o botão "Corrigir nos Orçamentos".
+
