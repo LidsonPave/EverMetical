@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import type { Account } from '../models/account'
 import type { Category } from '../models/category'
 import type { Transaction, Transfer } from '../models/transaction'
-import { buildHistory } from './history'
+import { activeFilterCount, buildHistory, filterHistory, NO_FILTERS } from './history'
 
 const stamp = '2026-09-01T10:00:00.000Z'
 
@@ -141,3 +141,71 @@ describe('lista de movimentos (RF08)', () => {
     })
   })
 })
+
+describe('filtros dos movimentos (RF08)', () => {
+  const history = buildHistory({
+    today: '2026-09-26',
+    accounts,
+    categories,
+    transfers: [
+      {
+        id: 't1',
+        sourceAccountId: 'mpesa',
+        destinationAccountId: 'carteira',
+        amount: 50000,
+        date: '2026-09-25',
+        createdAt: '2026-09-25T12:00:00.000Z',
+      },
+    ],
+    transactions: [
+      transaction('e1', 'expense', -35000, '2026-09-26', {
+        categoryId: 'alimentacao',
+        note: 'Mercado Xipamanine',
+      }),
+      transaction('e2', 'expense', -1000, '2026-08-10', { categoryId: 'alimentacao' }),
+      transaction('i1', 'income', 800000, '2026-09-25', { categoryId: 'salario', accountId: 'mpesa' }),
+      transaction('f1', 'expense', -2000, '2026-10-05', { categoryId: 'alimentacao' }),
+    ],
+  })
+  const ids = (filtered: ReturnType<typeof filterHistory>) => [
+    ...filtered.upcoming.map((entry) => entry.id),
+    ...filtered.days.flatMap((day) => day.entries.map((entry) => entry.id)),
+  ]
+
+  it('sem filtros mostra tudo', () => {
+    expect(ids(filterHistory(history, NO_FILTERS, '2026-09-26'))).toEqual([
+      'f1',
+      'e1',
+      't1',
+      'i1',
+      'e2',
+    ])
+    expect(activeFilterCount(NO_FILTERS)).toBe(0)
+  })
+
+  it('filtra por tipo, conta, categoria e período', () => {
+    expect(ids(filterHistory(history, { ...NO_FILTERS, kind: 'transfer' }, '2026-09-26'))).toEqual([
+      't1',
+    ])
+    expect(
+      ids(filterHistory(history, { ...NO_FILTERS, accountId: 'mpesa' }, '2026-09-26')),
+    ).toEqual(['t1', 'i1'])
+    expect(
+      ids(filterHistory(history, { ...NO_FILTERS, categoryId: 'alimentacao' }, '2026-09-26')),
+    ).toEqual(['f1', 'e1', 'e2'])
+    expect(
+      ids(filterHistory(history, { ...NO_FILTERS, period: 'lastMonth' }, '2026-09-26')),
+    ).toEqual(['e2'])
+  })
+
+  it('procura sem ligar a maiúsculas nem acentos, também na nota', () => {
+    expect(
+      ids(filterHistory(history, { ...NO_FILTERS, search: 'xipamanine' }, '2026-09-26')),
+    ).toEqual(['e1'])
+    expect(ids(filterHistory(history, { ...NO_FILTERS, search: 'SALARIO' }, '2026-09-26'))).toEqual(
+      ['i1'],
+    )
+    expect(activeFilterCount({ ...NO_FILTERS, search: ' x ', kind: 'income' })).toBe(2)
+  })
+})
+

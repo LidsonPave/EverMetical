@@ -12,10 +12,18 @@ import { Link, useLocation } from 'react-router'
 import { ErrorState } from '../../components/feedback/ErrorState'
 import { ScreenHeader } from '../../components/ui/ScreenHeader'
 import { formatDayLabel, type LocalDate } from '../../domain/dates'
-import { buildHistory, type HistoryEntry } from '../../domain/history/history'
+import {
+  activeFilterCount,
+  buildHistory,
+  filterHistory,
+  NO_FILTERS,
+  type HistoryEntry,
+  type HistoryFilters,
+} from '../../domain/history/history'
 import { formatMoney } from '../../domain/money'
 import { defaultContext, type ServiceContext } from '../../domain/services/context'
 import type { TransactionNotice } from './AddTransactionScreen'
+import { HistoryFiltersBar } from './HistoryFiltersBar'
 import { useLedger } from './useLedger'
 
 function entryIcon(entry: HistoryEntry): LucideIcon {
@@ -98,6 +106,7 @@ export function TransactionsScreen({ context = defaultContext }: { context?: Ser
   const { state, reload } = useLedger(context)
   const location = useLocation()
   const notice = (location.state as TransactionNotice | null)?.notice
+  const [filters, setFilters] = useState<HistoryFilters>(NO_FILTERS)
 
   if (state.status === 'error') {
     return (
@@ -110,7 +119,7 @@ export function TransactionsScreen({ context = defaultContext }: { context?: Ser
   }
 
   const { ledger } = state.status === 'ready' ? state : { ledger: null }
-  const history = ledger
+  const fullHistory = ledger
     ? buildHistory({
         today: ledger.snapshot.today,
         transactions: ledger.snapshot.transactions,
@@ -120,13 +129,37 @@ export function TransactionsScreen({ context = defaultContext }: { context?: Ser
       })
     : null
   const today: LocalDate = ledger?.snapshot.today ?? ''
+  const filtering = activeFilterCount(filters) > 0
+  const history = fullHistory ? filterHistory(fullHistory, filters, today) : null
+  const shown = history
+    ? history.upcoming.length + history.days.reduce((sum, day) => sum + day.entries.length, 0)
+    : 0
 
   return (
     <>
       <ScreenHeader title="Movimentos" />
       {notice ? <Notice key={location.key} text={notice} /> : null}
 
-      {history && history.days.length === 0 && history.upcoming.length === 0 ? (
+      {ledger && fullHistory && (fullHistory.days.length > 0 || fullHistory.upcoming.length > 0) ? (
+        <HistoryFiltersBar
+          filters={filters}
+          onChange={setFilters}
+          accounts={ledger.accounts.filter((account) => account.status === 'active')}
+          categories={ledger.categories.filter((category) => category.status === 'active')}
+        />
+      ) : null}
+
+      {filtering && history ? (
+        <p className="mb-3 text-sm text-muted" aria-live="polite">
+          {shown === 0
+            ? 'Nenhum movimento com estes filtros.'
+            : shown === 1
+              ? '1 movimento'
+              : `${shown} movimentos`}
+        </p>
+      ) : null}
+
+      {!filtering && history && history.days.length === 0 && history.upcoming.length === 0 ? (
         <section className="flex flex-col gap-3 rounded-2xl border border-border bg-surface p-4">
           <h2 className="font-bold">Ainda não há movimentos</h2>
           <p className="text-muted">

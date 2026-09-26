@@ -74,6 +74,10 @@ Adicionar
 4. Primeiros passos (enquanto não estiverem feitos).
 5. Informação complementar: "Tens no total" (→ Contas) e os 3 últimos movimentos (→ Ver todos).
 
+## Procurar e filtrar movimentos (RF08)
+
+Em Movimentos: campo **Procurar** sempre à vista (nome, conta ou nota, sem ligar a maiúsculas nem acentos) e o botão **Filtros** que abre: Tipo (Todos · Despesas · Receitas · Transferências), Período (Tudo · Este mês · Mês passado), Conta e Categoria ou origem. Com filtros: "N movimentos" e **Limpar filtros**.
+
 ## Corrigir e apagar movimentos (RF09, RF10)
 
 Movimentos → tocar numa despesa, receita ou transferência → o mesmo ecrã do registo, já preenchido (sem mudar o tipo) → **Guardar correcção**. **Apagar movimento** pede confirmação ("Apagar este movimento?" · Não apagar / Sim, apagar). Saldos e orçamento recalculam-se sozinhos. O saldo inicial não se edita aqui: corrige-se com um ajuste de saldo nas Contas (RO-11).

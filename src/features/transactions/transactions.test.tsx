@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { createDatabase } from '../../data/db/database'
 import type { ServiceContext } from '../../domain/services/context'
 import { completeOnboarding } from '../../domain/services/onboardingService'
-import { recordExpense } from '../../domain/services/transactionService'
+import { recordExpense, recordIncome } from '../../domain/services/transactionService'
 import { AddTransactionScreen, EditTransactionScreen } from './AddTransactionScreen'
 import { TransactionsScreen } from './TransactionsScreen'
 
@@ -280,3 +280,51 @@ describe('corrigir e apagar movimentos (RF09, RF10)', () => {
     expect(screen.queryByRole('link', { name: /^Saldo inicial/ })).not.toBeInTheDocument()
   })
 })
+
+describe('procurar e filtrar movimentos (RF08)', () => {
+  it('procura pela nota e filtra por tipo e conta', async () => {
+    const context = await setup()
+    const accounts = await context.database.accounts.toArray()
+    const carteira = accounts.find((account) => account.name === 'Carteira')
+    const mpesa = accounts.find((account) => account.name === 'M-Pesa')
+    const alimentacao = (await context.database.categories.toArray()).find(
+      (category) => category.name === 'Alimentação',
+    )
+    await recordExpense(
+      {
+        accountId: carteira?.id ?? '',
+        categoryId: alimentacao?.id ?? '',
+        amount: 35000,
+        date: '2026-09-26',
+        note: 'Mercado Xipamanine',
+      },
+      context,
+    )
+    await recordIncome(
+      { accountId: mpesa?.id ?? '', originName: 'Biscates', amount: 150000, date: '2026-09-26' },
+      context,
+    )
+    renderAt(context, '/movimentos')
+    expect(await screen.findByText('Biscates')).toBeInTheDocument()
+
+    fireEvent.change(screen.getByLabelText('Procurar movimentos'), {
+      target: { value: 'xipamanine' },
+    })
+    expect(screen.getByText('1 movimento')).toBeInTheDocument()
+    expect(screen.getByText('Alimentação')).toBeInTheDocument()
+    expect(screen.queryByText('Biscates')).not.toBeInTheDocument()
+
+    click('Limpar filtros')
+    click('Filtros')
+    click('Receitas')
+    expect(screen.getByText('Biscates')).toBeInTheDocument()
+    expect(screen.queryByText('Alimentação')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Filtros (1)' })).toBeInTheDocument()
+
+    click('Todos')
+    fireEvent.change(screen.getByLabelText('Conta'), { target: { value: carteira?.id ?? '' } })
+    expect(screen.getByText('Alimentação')).toBeInTheDocument()
+    expect(screen.queryByText('Biscates')).not.toBeInTheDocument()
+  })
+})
+
