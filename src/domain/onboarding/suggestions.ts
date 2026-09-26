@@ -55,9 +55,7 @@ export function suggestCategories(answers: OnboardingAnswers): string[] {
       }
     }
   }
-  return SUGGESTED_GROUPS.flatMap((group) => group.categories).filter((name) =>
-    suggested.has(name),
-  )
+  return SUGGESTED_GROUPS.flatMap((group) => group.categories).filter((name) => suggested.has(name))
 }
 
 /** As 6 origens de receita sugeridas, com as que a pessoa indicou primeiro (D47 §4). */
