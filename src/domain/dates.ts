@@ -127,3 +127,15 @@ export function daysBetween(from: LocalDate, to: LocalDate): number {
   }
   return Math.round((toTime(to) - toTime(from)) / 86_400_000)
 }
+
+/** Soma meses a uma data, mantendo o dia (ou o último dia do mês, se não existir). */
+export function addMonthsToDate(date: LocalDate, amount: number): LocalDate {
+  if (!isLocalDate(date) || !Number.isInteger(amount)) {
+    throw new RangeError(`Data ou quantidade inválidas: ${date}, ${amount}`)
+  }
+  const month = addMonths(monthOf(date), amount)
+  const [year, monthNumber] = month.split('-').map(Number) as [number, number]
+  const lastDay = new Date(year, monthNumber, 0).getDate()
+  const day = Math.min(Number(date.slice(8, 10)), lastDay)
+  return `${month}-${String(day).padStart(2, '0')}`
+}

@@ -5,6 +5,7 @@ import type { Debt } from '../../domain/models/debt'
 import type { MonthlyAssignment } from '../../domain/models/monthlyAssignment'
 import type { AppSettings } from '../../domain/models/settings'
 import type { Transaction, Transfer } from '../../domain/models/transaction'
+import type { XitiqueGroup } from '../../domain/models/xitique'
 
 export type EverMeticalDatabase = Dexie & {
   settings: Table<AppSettings, AppSettings['id']>
@@ -15,6 +16,7 @@ export type EverMeticalDatabase = Dexie & {
   transfers: Table<Transfer, string>
   monthlyAssignments: Table<MonthlyAssignment, string>
   debts: Table<Debt, string>
+  xitiqueGroups: Table<XitiqueGroup, string>
 }
 
 export const DATABASE_NAME = 'evermetical'
@@ -27,6 +29,7 @@ export const DATABASE_NAME = 'evermetical'
  * Versão 2 — modelo de orçamento da D22: contas, grupos, categorias, movimentos, transferências
  *            e distribuições mensais. Só acrescenta tabelas; não há dados a converter.
  * Versão 3 — Dívidas (D23). Só acrescenta a tabela `debts`.
+ * Versão 4 — Xitique (D24). Só acrescenta a tabela `xitiqueGroups`.
  */
 export function createDatabase(name: string = DATABASE_NAME): EverMeticalDatabase {
   const database = new Dexie(name) as EverMeticalDatabase
@@ -43,6 +46,9 @@ export function createDatabase(name: string = DATABASE_NAME): EverMeticalDatabas
   })
   database.version(3).stores({
     debts: 'id, direction, status',
+  })
+  database.version(4).stores({
+    xitiqueGroups: 'id, status',
   })
   return database
 }

@@ -12,6 +12,8 @@ export type TransactionType =
 export interface TransactionSource {
   module: 'debt' | 'xitique'
   refId: string
+  /** Xitique: a volta a que a quota ou o recebimento pertence (1 = primeira). */
+  round?: number
 }
 
 export interface Transaction {

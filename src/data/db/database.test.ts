@@ -42,7 +42,7 @@ describe('schema da base de dados', () => {
     const database = createDatabase(name)
     await database.open()
 
-    expect(database.verno).toBe(3)
+    expect(database.verno).toBe(4)
     expect(await database.settings.get('app')).toEqual(createDefaultSettings())
     database.close()
   })
@@ -60,6 +60,7 @@ describe('schema da base de dados', () => {
       'settings',
       'transactions',
       'transfers',
+      'xitiqueGroups',
     ])
     database.close()
   })

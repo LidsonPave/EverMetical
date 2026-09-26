@@ -173,7 +173,7 @@ Testes obrigatórios antes da implementação completa:
 4. Pagar uma quota diminui o disponível da categoria do grupo.
 5. O invariante mantém-se depois de pagamentos e recebimentos.
 
-`[DECISÃO NECESSÁRIA]` **DN10-b** — Nos indicadores de despesas, as quotas pagas contam como despesa normal ou aparecem separadas (ex.: "Xitique: pago X, recebido Y")? Se contarem como despesa e o recebimento não contar como receita, os indicadores mostram mais despesa do que consumo real. Recomendação: mostrar as quotas e os recebimentos numa secção própria do Xitique, fora dos totais de receitas e despesas. Fechar antes da fase de relatórios.
+**DN10-b** (fechada na D24: secção própria, fora dos totais) — Nos indicadores de despesas, as quotas pagas contam como despesa normal ou aparecem separadas (ex.: "Xitique: pago X, recebido Y")? Se contarem como despesa e o recebimento não contar como receita, os indicadores mostram mais despesa do que consumo real. Recomendação: mostrar as quotas e os recebimentos numa secção própria do Xitique, fora dos totais de receitas e despesas. Fechar antes da fase de relatórios.
 
 ## 9. Dívidas no modelo (base para a D23)
 

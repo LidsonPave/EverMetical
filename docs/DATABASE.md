@@ -80,26 +80,21 @@ IndexedDB através de Dexie.
 
 Quanto falta = originalAmount − movimentos ligados (`source = { module: 'debt', refId }`): despesas (devo) ou `debt_in` (devem-me). Não há `remainingAmount` nem `DebtPayment`: cada pagamento é um movimento.
 
-### XitiqueGroup
+### XitiqueGroup (D24)
 - id
 - name
-- contributionAmount
-- frequency
-- memberCount
-- startDate
-- status
-- note
+- contributionAmount (centavos, por volta)
+- frequency: weekly | biweekly | monthly
+- memberCount (= número de voltas)
+- startDate (data da 1.ª volta)
+- myTurn (1…memberCount, ou null = ainda não sei)
+- categoryId ("Xitique: <nome>" no grupo Compromissos)
+- status: active | archived
+- note?
 - createdAt
 - updatedAt
 
-### XitiqueContribution
-- id
-- groupId
-- amount
-- date
-- status
-- note
-- createdAt
+As voltas são calculadas (data da 1.ª volta + frequência). Não há tabela `XitiqueContribution`: cada quota paga é um movimento `expense` e o recebimento um `xitique_payout`, ambos com `source = { module: 'xitique', refId, round }`.
 
 ### AppSettings
 - id

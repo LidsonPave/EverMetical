@@ -79,7 +79,15 @@ Fechar após análise dos screenshots.
 - As categorias das dívidas não aparecem no registo normal de despesas: paga-se pelo ecrã das Dívidas.
 
 ### D24 — Xitique
-Parcialmente decidido na D22 (DN10): quota = gasto na categoria do grupo quando efectivamente paga; recebimento = operação própria `xitique_payout`, fora dos indicadores de receitas. Resto do modelo por fechar.
+**Fechada (2026-09-26).** Base na D22 (§8, DN10). Mais → Xitique; criar um grupo não mexe em dinheiro.
+- Grupo: nome, quota, frequência (**semanal, quinzenal, mensal** — D24-c), número de pessoas (= voltas), data da 1.ª volta, a minha vez (ou "ainda não sei"). Mais do que um grupo é possível (D24-g).
+- **Recebo = quota × número de pessoas** (todos pagam em todas as voltas); corrigível ao registar (D24-a).
+- Só as **minhas** quotas e a **minha** vez (D24-b).
+- Categoria "Xitique: <nome>" no grupo de sistema **Compromissos**, com **meta mensal = quota × voltas por mês** (semanal 4, quinzenal 2, mensal 1 — D24-d).
+- **Paguei** = despesa nessa categoria ligada à volta (`source.round`); não se paga a mesma volta duas vezes. Quota atrasada fica "Por pagar" com aviso (D24-e).
+- **Recebi** = `xitique_payout` (conta + Por distribuir; não é receita).
+- Termina quando todas as quotas estão pagas e já recebi; arquiva-se e o histórico fica. Apagar só sem quotas (D24-f).
+- **DN10-b fechada:** nos relatórios, quotas e recebimentos ficam numa secção própria do Xitique, fora dos totais de receitas e despesas.
 
 ### D25 — Dark mode
 Aprovar ou excluir.

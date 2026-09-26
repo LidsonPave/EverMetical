@@ -95,6 +95,7 @@ function ledger(): Ledger {
     accounts: [account('carteira', 'Carteira'), account('mpesa', 'M-Pesa')],
     groups: [group],
     debts: [],
+    xitiqueGroups: [],
     categories: [
       category('alimentacao', 'Alimentação'),
       category('transporte', 'Transporte'),
