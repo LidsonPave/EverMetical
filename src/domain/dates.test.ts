@@ -4,6 +4,7 @@ import {
   addDays,
   addMonths,
   formatDayLabel,
+  formatMonthLabel,
   isFutureDate,
   isLocalDate,
   isMonth,
@@ -69,5 +70,10 @@ describe('datas locais', () => {
     expect(formatDayLabel('2026-09-27', '2026-09-26')).toBe('Amanhã')
     expect(formatDayLabel('2026-09-03', '2026-09-26')).toBe('3 de Setembro')
     expect(formatDayLabel('2025-12-31', '2026-09-26')).toBe('31 de Dezembro de 2025')
+  })
+
+  it('escreve o mês por extenso', () => {
+    expect(formatMonthLabel('2026-09')).toBe('Setembro de 2026')
+    expect(formatMonthLabel('2027-01')).toBe('Janeiro de 2027')
   })
 })

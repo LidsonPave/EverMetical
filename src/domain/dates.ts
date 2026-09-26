@@ -99,3 +99,11 @@ export function formatDayLabel(date: LocalDate, today: LocalDate): string {
   const label = `${day} de ${MONTH_NAMES[month - 1] ?? ''}`
   return date.slice(0, 4) === today.slice(0, 4) ? label : `${label} de ${year}`
 }
+
+/** "Setembro de 2026". */
+export function formatMonthLabel(month: Month): string {
+  if (!isMonth(month)) {
+    throw new RangeError(`Mês inválido: ${month}`)
+  }
+  return `${MONTH_NAMES[Number(month.slice(5, 7)) - 1] ?? ''} de ${month.slice(0, 4)}`
+}

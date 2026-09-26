@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
-import { formatMoney, isCentavos, parseMoneyInput } from './money'
+import { formatMoney, formatMoneyInput, isCentavos, parseMoneyInput } from './money'
 
 describe('centavos', () => {
   it('aceita apenas inteiros seguros', () => {
@@ -42,5 +42,15 @@ describe('apresentar meticais', () => {
 
   it('valores negativos levam o sinal − (D43)', () => {
     expect(formatMoney(-20000)).toBe('\u2212200\u00a0MT')
+  })
+})
+
+describe('valor para editar', () => {
+  it('escreve o valor como o utilizador o escreveria, e volta a ler igual', () => {
+    expect(formatMoneyInput(180000)).toBe('1800')
+    expect(formatMoneyInput(15050)).toBe('150,50')
+    expect(formatMoneyInput(5)).toBe('0,05')
+    expect(formatMoneyInput(0)).toBe('0')
+    expect(parseMoneyInput(formatMoneyInput(15050))).toBe(15050)
   })
 })

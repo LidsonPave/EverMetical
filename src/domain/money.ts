@@ -38,3 +38,11 @@ export function formatMoney(value: Centavos): string {
   const decimals = cents === 0 ? '' : `,${String(cents).padStart(2, '0')}`
   return `${sign}${units}${decimals}\u00a0MT`
 }
+
+/** Valor para pôr num campo de texto editável: "1800", "150,50", "-200" (sem "MT" nem espaços). */
+export function formatMoneyInput(value: Centavos): string {
+  const sign = value < 0 ? '-' : ''
+  const absolute = Math.abs(value)
+  const cents = absolute % 100
+  return `${sign}${Math.floor(absolute / 100)}${cents === 0 ? '' : `,${String(cents).padStart(2, '0')}`}`
+}
