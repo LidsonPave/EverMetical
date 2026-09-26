@@ -3,11 +3,7 @@ import type { Centavos } from '../money'
 
 /** Tipos de movimento (D22 §7). Transferências entre contas são uma entidade à parte. */
 export type TransactionType =
-  | 'income'
-  | 'expense'
-  | 'opening_balance'
-  | 'adjustment'
-  | 'xitique_payout'
+  'income' | 'expense' | 'opening_balance' | 'adjustment' | 'xitique_payout'
 
 export interface TransactionSource {
   module: 'debt' | 'xitique'
