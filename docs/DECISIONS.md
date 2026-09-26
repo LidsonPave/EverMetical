@@ -127,10 +127,10 @@ A aplicação guia o utilizador novo conforme RF23. Detalhes fechados antes da F
 ## Decisões necessárias (acrescentadas em 2026-09-25)
 
 ### D40 — Testes E2E
-Playwright não corre no Termux. Decidir onde correm os testes E2E (ex.: GitHub Actions).
+**Fechada (2026-09-26):** os testes E2E correm no GitHub Actions (o Playwright não corre no Termux). O CI (`.github/workflows/ci.yml`) corre `npm run check` em cada envio para `main` e em cada pull request.
 
 ### D41 — Visibilidade do repositório
-Público ou privado no GitHub.
+**Fechada (2026-09-26):** repositório **privado** `LidsonPave/EverMetical`. Pode passar a público mais tarde; o inverso não apaga o que já tiver sido visto.
 
 ## Decisões técnicas fechadas na Fase 1
 

@@ -6,7 +6,7 @@ PWA de finanças pessoais para Moçambique: local-first, offline-first e mobile-
 
 ## Estado
 
-Fase 1 — Fundação técnica (em curso).
+Fase 1 — Fundação técnica (concluída). Próximo: modelo de orçamento (D22) antes da Fase 2.
 
 ## Documentação
 
@@ -19,3 +19,7 @@ Decisões em `docs/DECISIONS.md`.
 - `npm run typecheck` — verificação de tipos
 - `npm run build` — build de produção
 - `npm run preview` — pré-visualizar o build
+
+## Qualidade
+
+O `npm run check` (tipos, lint, formatação, testes e build) corre também no GitHub Actions em cada envio.
