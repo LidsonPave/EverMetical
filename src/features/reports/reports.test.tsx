@@ -85,7 +85,10 @@ describe('Relatórios (RF17, D57)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Mês anterior' }))
 
     const summary = screen.getByRole('region', { name: 'Resumo de Agosto' })
-    expect(within(summary).getByText('2 000 MT')).toBeInTheDocument()
+    // Saiu 2 000 MT e, sem receitas, "Gastaste mais do que entrou" 2 000 MT.
+    expect(within(summary).getAllByText('2 000 MT')).toHaveLength(2)
+    expect(within(summary).getByText('Gastaste mais do que entrou')).toBeInTheDocument()
+    expect(within(summary).getByText('Em Julho não registaste gastos.')).toBeInTheDocument()
   })
 
   it('tocar numa categoria abre os movimentos dela', async () => {
