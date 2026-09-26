@@ -126,9 +126,11 @@ Cores devem ser complementares ao texto, nunca a única forma de comunicar estad
 
 Mais → **Dívidas**, abas **Devo** / **Devem-me**, total ("Deves no total"; "Devem-te no total — não conta como teu até te devolverem"). Cartões por ordem de data: pessoa, "Faltam pagar X de Y", barra, "Vence em 3 dias" / "Atrasada". **Registar**: pessoa, valor, data opcional; devo: "Recebi o dinheiro" (conta) ou "Comprei fiado"; devem-me: de que conta saiu. Tocar num cartão: pagar / registar devolução (parte ou tudo) e, sem pagamentos, "Apagar (registei por engano)". Pagas/recebidas à parte, com Arquivar. Início avisa dívidas a vencer em até 3 dias ou atrasadas.
 
-## Xitique
+## Xitique (D24)
 
 A entrada deve explicar os conceitos de forma simples. Evitar jargão não explicado.
+
+Mais → **Xitique**: explicação curta no topo ("todos põem a mesma quantia e, em cada volta, uma pessoa recebe tudo"). Cartão por grupo: nome, "1 000 MT por mês · 10 pessoas · pagaste 3 de 10", "Recebes 10 000 MT na 5.ª volta — 26 de Janeiro" (ou "Ainda não sabes a tua vez"), quotas atrasadas ou a próxima quota. **Novo grupo**: nome, quota, frequência (Semanal / Quinzenal / Mensal), pessoas (= voltas), data da 1.ª volta, a tua vez (pode ficar "Ainda não sei"), com pré-visualização de quanto recebes e quando; criar não mexe em dinheiro. Tocar no cartão: lista de voltas com **Paguei** (escolher a conta), **Recebi os X da minha vez** (valor corrigível; entra no Por distribuir e não é receita), escolher a vez se ainda não sabia, **Apagar (criei por engano)** sem movimentos e **Terminado ✓ · Arquivar** no fim.
 
 ## Estados vazios
 

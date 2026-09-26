@@ -16,7 +16,12 @@ const ITEMS: readonly MoreItem[] = [
     icon: HandCoins,
     to: '/mais/dividas',
   },
-  { label: 'Xitique', description: 'Em breve.', icon: Users },
+  {
+    label: 'Xitique',
+    description: 'Poupança em grupo: quotas e a tua vez.',
+    icon: Users,
+    to: '/mais/xitique',
+  },
   { label: 'Configurações', description: 'PIN e cópia de segurança — em breve.', icon: Settings },
 ]
 

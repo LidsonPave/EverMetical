@@ -10,6 +10,7 @@ import {
   EditTransactionScreen,
 } from '../features/transactions/AddTransactionScreen'
 import { TransactionsScreen } from '../features/transactions/TransactionsScreen'
+import { XitiqueScreen } from '../features/xitique/XitiqueScreen'
 
 export const routes: RouteObject[] = [
   {
@@ -22,6 +23,7 @@ export const routes: RouteObject[] = [
       { path: 'contas', element: <AccountsScreen /> },
       { path: 'mais', element: <MoreScreen /> },
       { path: 'mais/dividas', element: <DebtsScreen /> },
+      { path: 'mais/xitique', element: <XitiqueScreen /> },
       { path: '*', element: <Navigate to="/" replace /> },
     ],
   },
