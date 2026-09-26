@@ -23,8 +23,7 @@ function ReadyToAssignCard({ amount }: { amount: Centavos }) {
       {amount > 0 ? (
         <>
           <h2 className="text-xl leading-snug font-bold">
-            Ainda tens <span className="text-highlight">{formatMoney(amount)}</span> por
-            distribuir.
+            Ainda tens <span className="text-highlight">{formatMoney(amount)}</span> por distribuir.
           </h2>
           <p className="text-surface/90">
             Dá uma missão ao teu dinheiro antes de começares a gastar.

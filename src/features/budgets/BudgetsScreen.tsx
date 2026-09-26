@@ -49,7 +49,11 @@ function statusView(state: CategoryState): { icon: LucideIcon; className: string
 
 type Mode = CategoryAction
 
-const ACTION_LABELS: Record<CategoryAction, string> = { cover: 'Cobrir', give: 'Dar', take: 'Tirar' }
+const ACTION_LABELS: Record<CategoryAction, string> = {
+  cover: 'Cobrir',
+  give: 'Dar',
+  take: 'Tirar',
+}
 
 /** De onde vem o dinheiro para cobrir: `'ready'` (Por distribuir) ou o id de outra categoria. */
 type CoverSource = string
