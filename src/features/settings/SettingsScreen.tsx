@@ -223,7 +223,6 @@ export function SettingsScreen({ context = defaultContext }: { context?: Service
           </fieldset>
         </Section>
 
-
         <Section title="Segurança e dados">
           <ul className="-my-3 divide-y divide-border">
             <SoonItem icon={Lock} label="PIN" description="Um código para abrir a app." />
