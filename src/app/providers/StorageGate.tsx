@@ -5,9 +5,7 @@ import type { AppSettings } from '../../domain/models/settings'
 import { SettingsContext } from './SettingsContext'
 
 type StorageState =
-  | { status: 'loading' }
-  | { status: 'ready'; settings: AppSettings }
-  | { status: 'error' }
+  { status: 'loading' } | { status: 'ready'; settings: AppSettings } | { status: 'error' }
 
 /**
  * Abre os dados locais antes de mostrar a aplicação e partilha as configurações.

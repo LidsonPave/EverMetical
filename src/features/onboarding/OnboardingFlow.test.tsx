@@ -94,10 +94,7 @@ describe('primeiro acesso — ecrãs (D47)', () => {
     expect(screen.getByText('1 de 3')).toBeInTheDocument()
     click('Salário')
     click('De momento, não tenho entradas regulares')
-    expect(screen.getByRole('button', { name: 'Salário' })).toHaveAttribute(
-      'aria-pressed',
-      'false',
-    )
+    expect(screen.getByRole('button', { name: 'Salário' })).toHaveAttribute('aria-pressed', 'false')
     click('Continuar')
 
     click('Comida e mercado')
