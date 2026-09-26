@@ -5,3 +5,11 @@ export class StorageError extends Error {
     this.name = 'StorageError'
   }
 }
+
+/** Dados inválidos para uma operação. A mensagem é mostrada ao utilizador, em linguagem simples. */
+export class ValidationError extends Error {
+  constructor(message: string) {
+    super(message)
+    this.name = 'ValidationError'
+  }
+}
