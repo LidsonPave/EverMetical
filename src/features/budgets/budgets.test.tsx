@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { createDatabase } from '../../data/db/database'
 import type { ServiceContext } from '../../domain/services/context'
@@ -153,3 +153,54 @@ describe('Orçamentos (RF13, D22)', () => {
     expect(screen.getByRole('button', { name: 'Dar dinheiro' })).toBeDisabled()
   })
 })
+
+describe('gerir categorias nos Orçamentos', () => {
+  it('cria uma categoria nova num grupo, a começar sem dinheiro', async () => {
+    const context = await setup()
+    render(<BudgetsScreen context={context} />)
+    await screen.findByText('Setembro de 2026')
+
+    click('Nova categoria em Lazer')
+    fireEvent.change(screen.getByLabelText('Nome da nova categoria'), {
+      target: { value: 'Futebol' },
+    })
+    click('Criar categoria')
+
+    expect(await screen.findByRole('button', { name: /^Futebol/ })).toHaveTextContent('Sem dinheiro')
+  })
+
+  it('muda o nome de uma categoria', async () => {
+    const context = await setup()
+    render(<BudgetsScreen context={context} />)
+    fireEvent.click(await screen.findByRole('button', { name: /^Transporte/ }))
+
+    click('Mudar nome ou arquivar')
+    fireEvent.change(screen.getByLabelText('Nome da categoria'), {
+      target: { value: 'Chapa e táxi' },
+    })
+    click('Guardar')
+
+    expect(await screen.findByRole('button', { name: /^Chapa e táxi/ })).toBeInTheDocument()
+  })
+
+  it('arquiva só uma categoria a 0, com confirmação', async () => {
+    const context = await setup()
+    render(<BudgetsScreen context={context} />)
+
+    fireEvent.click(await screen.findByRole('button', { name: /^Passeios/ }))
+    click('Mudar nome ou arquivar')
+    expect(screen.getByText(/Para arquivar, a categoria tem de ficar a 0/)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Arquivar categoria' })).not.toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: /^Transporte/ }))
+    click('Mudar nome ou arquivar')
+    click('Arquivar categoria')
+    click('Sim, arquivar')
+
+    await waitFor(() =>
+      expect(screen.queryByRole('button', { name: /^Transporte/ })).not.toBeInTheDocument(),
+    )
+    expect(screen.getByRole('button', { name: /^Passeios/ })).toBeInTheDocument()
+  })
+})
+

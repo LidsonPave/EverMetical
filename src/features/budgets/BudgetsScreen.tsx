@@ -20,6 +20,7 @@ import type { Category } from '../../domain/models/category'
 import { changeAssigned, moveMoney } from '../../domain/services/budgetService'
 import { defaultContext, type ServiceContext } from '../../domain/services/context'
 import { useLedger } from '../transactions/useLedger'
+import { CategorySettings, NewCategoryForm } from './CategoryManagement'
 
 type Summary = Omit<CategoryMonthSummary, 'categoryId'>
 
@@ -407,10 +408,23 @@ export function BudgetsScreen({ context = defaultContext }: { context?: ServiceC
                         }}
                       />
                     ) : null}
+                    {open ? (
+                      <CategorySettings
+                        key={`definicoes-${category.id}`}
+                        category={category}
+                        available={summary.available}
+                        context={context}
+                        onSaved={() => {
+                          setOpenId(null)
+                          reload()
+                        }}
+                      />
+                    ) : null}
                   </li>
                 )
               })}
             </ul>
+            <NewCategoryForm group={group} context={context} onSaved={reload} />
           </section>
         ))}
       </div>
