@@ -9,6 +9,7 @@ import { BudgetsScreen } from '../budgets/BudgetsScreen'
 import { HomeScreen } from '../dashboard/HomeScreen'
 import { ReportsScreen } from '../reports/ReportsScreen'
 import { AddTransactionScreen } from '../transactions/AddTransactionScreen'
+import { GuidedDistributionScreen } from './GuidedDistributionScreen'
 
 let counter = 0
 async function setup(): Promise<ServiceContext> {
@@ -53,10 +54,17 @@ describe('Evi no Início (DE2)', () => {
       within(card).getByText('Próximo passo: dar uma missão a este dinheiro.'),
     ).toBeInTheDocument()
     expect(within(card).getByText(/Assim sabes quanto podes gastar/)).toBeInTheDocument()
-    expect(within(card).getByRole('link', { name: 'Distribuir dinheiro' })).toHaveAttribute(
+    expect(within(card).getByRole('link', { name: 'Guiar-me' })).toHaveAttribute(
+      'href',
+      '/distribuir',
+    )
+    expect(within(card).getByRole('link', { name: 'Faço sozinho' })).toHaveAttribute(
       'href',
       '/orcamentos',
     )
+    expect(
+      within(card).getByText('Pergunto categoria a categoria; tu decides cada valor.'),
+    ).toBeInTheDocument()
     expect(within(card).getByText('Primeiros passos: 2 de 4')).toBeInTheDocument()
 
     fireEvent.click(within(card).getByRole('button', { name: 'O que é Por distribuir?' }))
@@ -138,5 +146,72 @@ describe('Evi quando algo não corre bem (DE11)', () => {
     fireEvent.change(valor, { target: { value: '50' } })
     fireEvent.change(valor, { target: { value: '50 meticais' } })
     expect(screen.getByText(/escreve só o número/)).toBeInTheDocument()
+  })
+})
+
+describe('distribuição guiada nos Orçamentos (DE1)', () => {
+  function renderGuided(context: ServiceContext) {
+    const router = createMemoryRouter(
+      [
+        { path: '/orcamentos', element: <h1>Orçamentos</h1> },
+        { path: '/distribuir', element: <GuidedDistributionScreen context={context} /> },
+      ],
+      { initialEntries: ['/orcamentos', '/distribuir'], initialIndex: 1 },
+    )
+    render(<RouterProvider router={router} />)
+  }
+
+  async function assignedByName(context: ServiceContext) {
+    const categories = await context.database.categories.toArray()
+    const assignments = await context.database.monthlyAssignments.toArray()
+    return Object.fromEntries(
+      assignments.map((item) => [
+        categories.find((category) => category.id === item.categoryId)?.name,
+        item.amount,
+      ]),
+    )
+  }
+
+  it('pergunta uma de cada vez, não deixa passar do que existe e só grava no fim', async () => {
+    const context = await setup()
+    renderGuided(context)
+
+    expect(await screen.findByText(/Vamos por partes\. Tens/)).toBeInTheDocument()
+    expect(screen.getByText(/Precisas de juntar mais\?/)).toBeInTheDocument()
+    fireEvent.change(screen.getByLabelText('Valor para Alimentação'), { target: { value: '500' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Reservar' }))
+
+    expect(screen.getByRole('region', { name: 'Distribuição' })).toHaveTextContent(
+      /Falta distribuir\s*1\s800\sMT/,
+    )
+    expect(screen.getByText(/Quanto precisas para Transporte/)).toBeInTheDocument()
+    fireEvent.change(screen.getByLabelText('Valor para Transporte'), { target: { value: '2 000' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Reservar' }))
+    fireEvent.click(screen.getByRole('button', { name: /^Reservar 1\s800\sMT$/ }))
+
+    const summary = screen.getByRole('region', { name: 'Resumo' })
+    expect(summary).toHaveTextContent(/Alimentação\s*500\sMT/)
+    expect(summary).toHaveTextContent(/Transporte\s*1\s800\sMT/)
+    expect(await assignedByName(context)).toEqual({ Alimentação: 270000 })
+
+    fireEvent.click(screen.getByRole('button', { name: 'Confirmar distribuição' }))
+
+    expect(await screen.findByRole('status')).toHaveTextContent(
+      /Pronto\. Distribuíste 2\s300\sMT: cada metical tem uma missão\./,
+    )
+    expect(await assignedByName(context)).toEqual({ Alimentação: 320000, Transporte: 180000 })
+  })
+
+  it('sair antes de confirmar não deixa nada gravado', async () => {
+    const context = await setup()
+    renderGuided(context)
+    fireEvent.change(await screen.findByLabelText('Valor para Alimentação'), {
+      target: { value: '500' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Reservar' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Sair sem gravar' }))
+
+    expect(await screen.findByRole('heading', { name: 'Orçamentos' })).toBeInTheDocument()
+    expect(await assignedByName(context)).toEqual({ Alimentação: 270000 })
   })
 })

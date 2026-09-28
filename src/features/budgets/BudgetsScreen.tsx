@@ -189,6 +189,7 @@ function CategoryPanel({
         {formatMonthName(month)}: distribuído {formatMoney(summary.assigned)} · gasto{' '}
         {formatMoney(Math.max(-summary.activity, 0))}
       </p>
+      <ExplainToggle concept="available" label="O que é o disponível?" />
 
       <div className="flex gap-1 rounded-xl bg-border/60 p-1" role="group" aria-label="Acção">
         {tabs.map((tab) => (
@@ -435,6 +436,14 @@ export function BudgetsScreen({ context = defaultContext }: { context?: ServiceC
             <span className="font-semibold text-highlight">Evi: </span>
             <EviText text={budgetsSituation(rta)} />
           </span>
+          {rta > 0 && month === currentMonth ? (
+            <a
+              href="#/distribuir"
+              className="mt-2 flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-highlight px-4 font-semibold text-brand-petrol focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-highlight"
+            >
+              Guiar-me a distribuir
+            </a>
+          ) : null}
         </section>
 
         {tip ? <EviCard message={tip} onDismiss={evi.dismiss} /> : null}

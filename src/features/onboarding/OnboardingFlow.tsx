@@ -52,7 +52,8 @@ export function OnboardingFlow({ onComplete, context = defaultContext }: Onboard
     group.categories.filter((category) => selected.includes(category)),
   )
 
-  const finish = async () => {
+  /** `guided`: valores da distribuição guiada (por nome de categoria), em vez dos campos. */
+  const finish = async (guided?: Record<string, number>) => {
     setSaving(true)
     setError(null)
     const withMoney = accounts.filter((account) => account.openingBalance > 0)
@@ -68,7 +69,9 @@ export function OnboardingFlow({ onComplete, context = defaultContext }: Onboard
           ),
           assignments: chosen.map((category) => ({
             categoryName: category,
-            amount: parseMoneyInput(assignments[category] ?? '') ?? 0,
+            amount: guided
+              ? (guided[category] ?? 0)
+              : (parseMoneyInput(assignments[category] ?? '') ?? 0),
           })),
           ...(usedHelp ? { answers } : {}),
         },
@@ -78,6 +81,8 @@ export function OnboardingFlow({ onComplete, context = defaultContext }: Onboard
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : 'Não foi possível guardar.')
       setSaving(false)
+      // Na distribuição guiada, o erro aparece no próprio resumo.
+      if (guided) throw caught
     }
   }
 
@@ -178,6 +183,9 @@ export function OnboardingFlow({ onComplete, context = defaultContext }: Onboard
           }
           onBack={() => setStep('categories')}
           onFinish={() => void finish()}
+          onFinishGuided={(plan) =>
+            finish(Object.fromEntries(plan.map((entry) => [entry.key, entry.amount])))
+          }
         />
       )
   }

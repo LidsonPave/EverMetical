@@ -14,6 +14,7 @@ import {
   type CategoryTargetInput,
 } from '../../domain/services/categoryService'
 import type { ServiceContext } from '../../domain/services/context'
+import { ExplainToggle } from '../evi/ExplainToggle'
 
 const INPUT_CLASS =
   'h-12 rounded-xl border border-border bg-surface px-3 focus:border-primary focus:outline-none'
@@ -298,6 +299,7 @@ export function TargetEditor({
               Sem meta. Uma meta diz quanto esta categoria precisa.
             </span>
           )}
+          <ExplainToggle concept="target" label="O que é uma meta?" />
         </span>
         <button
           type="button"

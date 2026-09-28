@@ -148,6 +148,48 @@ describe('primeiro acesso — ecrãs (D47)', () => {
   })
 })
 
+describe('primeiro acesso com a Evi (EVI §9, DE1)', () => {
+  it('"Quero ajuda": a Evi pergunta, mostra o resumo e só grava ao confirmar', async () => {
+    const context = testContext()
+    const onComplete = vi.fn()
+    render(<OnboardingFlow onComplete={onComplete} context={context} />)
+    goToCategories()
+    click('Alimentação')
+    click('Transporte')
+    click('Continuar')
+
+    click('Quero ajuda')
+    expect(screen.getByText(/Quanto precisas para Alimentação/)).toBeInTheDocument()
+    type('Valor para Alimentação', '1 500')
+    click('Reservar')
+    expect(screen.getByRole('region', { name: 'Distribuição' })).toHaveTextContent(
+      /Falta distribuir\s*3\s500\sMT/,
+    )
+    click('Nada agora')
+
+    const summary = screen.getByRole('region', { name: 'Resumo' })
+    expect(summary).toHaveTextContent(/Alimentação\s*1\s500\sMT/)
+    expect(summary).toHaveTextContent(/Fica 3\s500\sMT por distribuir/)
+    expect(onComplete).not.toHaveBeenCalled()
+    expect(await context.database.accounts.count()).toBe(0)
+
+    click('Confirmar e concluir')
+    await waitFor(() => expect(onComplete).toHaveBeenCalledTimes(1))
+    const assignments = await context.database.monthlyAssignments.toArray()
+    expect(assignments.map((item) => item.amount)).toEqual([150000])
+  })
+
+  it('"Prefiro fazer sozinho" deixa só os campos', () => {
+    render(<OnboardingFlow onComplete={vi.fn()} context={testContext()} />)
+    goToCategories()
+    click('Alimentação')
+    click('Continuar')
+    click('Prefiro fazer sozinho')
+    expect(screen.queryByRole('button', { name: 'Quero ajuda' })).not.toBeInTheDocument()
+    expect(screen.getByLabelText('Alimentação')).toBeInTheDocument()
+  })
+})
+
 describe('Início depois do primeiro acesso (RF23)', () => {
   it('mostra o Por distribuir e o próximo passo', async () => {
     const context = testContext()
@@ -170,13 +212,14 @@ describe('Início depois do primeiro acesso (RF23)', () => {
     expect(
       screen.getByRole('heading', { name: /^Ainda tens 2\s000\sMT por distribuir\.$/ }),
     ).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Distribuir dinheiro' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Guiar-me' })).toHaveAttribute('href', '/distribuir')
+    expect(screen.getByRole('link', { name: 'Faço sozinho' })).toHaveAttribute(
       'href',
       '/orcamentos',
     )
     expect(screen.getByText('Próximo passo: dar uma missão a este dinheiro.')).toBeInTheDocument()
     expect(
-      screen.getByText('Abre os Orçamentos: tocas numa categoria e dás-lhe dinheiro.'),
+      screen.getByText('Pergunto categoria a categoria; tu decides cada valor.'),
     ).toBeInTheDocument()
     expect(screen.getByText('Primeiros passos: 2 de 4')).toBeInTheDocument()
   })

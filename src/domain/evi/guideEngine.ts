@@ -77,7 +77,12 @@ export function homeSituation(ledger: Ledger): EviMessage {
       concept: 'readyToAssign',
       actions: [
         {
-          label: 'Distribuir dinheiro',
+          label: 'Guiar-me',
+          intent: { type: 'navigate', to: '/distribuir' },
+          hint: 'Pergunto categoria a categoria; tu decides cada valor.',
+        },
+        {
+          label: 'Faço sozinho',
           intent: { type: 'navigate', to: '/orcamentos' },
           hint: 'Abre os Orçamentos: tocas numa categoria e dás-lhe dinheiro.',
         },

@@ -4,6 +4,8 @@ import { EviBadge } from './EviCard'
 import { EviEmoji, EviText } from './EviText'
 import { ExplainToggle } from './ExplainToggle'
 
+const SECONDARY_CLASS =
+  'flex min-h-12 items-center justify-center rounded-2xl border border-on-petrol/40 px-4 font-semibold text-on-petrol focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-highlight'
 const ACTION_CLASS =
   'flex min-h-12 items-center justify-center rounded-2xl bg-highlight px-4 font-semibold text-brand-petrol focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-highlight'
 
@@ -38,18 +40,33 @@ export function EviSituationCard({ message }: { message: EviMessage }) {
           <EviText text={message.why} />
         </p>
       ) : null}
-      {message.actions.map((action) =>
-        action.intent.type === 'navigate' ? (
-          <div key={action.label} className="mt-1 flex flex-col gap-1">
-            <Link to={action.intent.to} className={ACTION_CLASS}>
-              {action.label}
-            </Link>
-            {action.hint ? (
-              <span className="text-center text-sm text-on-petrol/80">{action.hint}</span>
-            ) : null}
+      {message.actions.length > 0 ? (
+        <div className="mt-1 flex flex-col gap-2">
+          <div className={`grid gap-2 ${message.actions.length > 1 ? 'grid-cols-2' : ''}`}>
+            {message.actions.map((action, index) =>
+              action.intent.type === 'navigate' ? (
+                <Link
+                  key={action.label}
+                  to={action.intent.to}
+                  className={index === 0 ? ACTION_CLASS : SECONDARY_CLASS}
+                >
+                  {action.label}
+                </Link>
+              ) : null,
+            )}
           </div>
-        ) : null,
-      )}
+          {message.actions.map((action) =>
+            action.hint ? (
+              <span key={action.label} className="text-sm text-on-petrol/80">
+                {message.actions.length > 1 ? (
+                  <span className="font-semibold text-on-petrol">{action.label}: </span>
+                ) : null}
+                {action.hint}
+              </span>
+            ) : null,
+          )}
+        </div>
+      ) : null}
       {progress ? (
         <div className="mt-1 flex flex-col gap-1.5 border-t border-on-petrol/20 pt-3">
           <span className="text-sm font-medium">

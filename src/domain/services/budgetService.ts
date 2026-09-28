@@ -6,7 +6,7 @@ import {
 } from '../budget/calculateBudget'
 import type { Month } from '../dates'
 import { ValidationError } from '../errors'
-import type { Centavos } from '../money'
+import { formatMoney, type Centavos } from '../money'
 import type { MonthlyAssignment } from '../models/monthlyAssignment'
 import { defaultContext, guardStorage, timestampOf, todayOf, type ServiceContext } from './context'
 import { requireAmount, requireMonth, requirePositiveAmount } from './validation'
@@ -158,5 +158,56 @@ export async function changeAssigned(
       await requireExpenseCategory(database, input.categoryId)
       return adjustAssigned(context, input.categoryId, month, amount)
     }),
+  )
+}
+
+export interface DistributionEntry {
+  categoryId: string
+  /** Valor positivo a dar à categoria, em centavos. */
+  amount: Centavos
+}
+
+/**
+ * Grava uma distribuição inteira de uma só vez (distribuição guiada — DE1): ou tudo, ou nada.
+ * Recalcula o Por distribuir dentro da transacção e recusa se o total passar do que existe (D51).
+ */
+export async function applyDistribution(
+  input: { month: Month; entries: readonly DistributionEntry[] },
+  context: ServiceContext = defaultContext,
+): Promise<void> {
+  const month = requireMonth(input.month)
+  const entries = input.entries.filter((entry) => entry.amount !== 0)
+  if (entries.length === 0) {
+    throw new ValidationError('Não há nada para distribuir.')
+  }
+  for (const entry of entries) requirePositiveAmount(entry.amount)
+  const total = entries.reduce((sum, entry) => sum + entry.amount, 0)
+  const { database } = context
+
+  await guardStorage(() =>
+    database.transaction(
+      'rw',
+      [database.categories, database.monthlyAssignments, database.transactions, database.transfers],
+      async () => {
+        const budget = calculateBudgetMonth(
+          {
+            today: todayOf(context),
+            transactions: await database.transactions.toArray(),
+            transfers: await database.transfers.toArray(),
+            assignments: await database.monthlyAssignments.toArray(),
+          },
+          month,
+        )
+        if (total > budget.readyToAssign) {
+          throw new ValidationError(
+            `Só tens ${formatMoney(Math.max(budget.readyToAssign, 0))} por distribuir.`,
+          )
+        }
+        for (const entry of entries) {
+          await requireExpenseCategory(database, entry.categoryId)
+          await adjustAssigned(context, entry.categoryId, month, entry.amount)
+        }
+      },
+    ),
   )
 }

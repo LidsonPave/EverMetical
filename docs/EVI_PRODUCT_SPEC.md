@@ -294,4 +294,14 @@ Texto livre/chat; IA generativa; leitura automática da caixa de SMS; notificaç
 - **Primeiro acesso:** "Olá! Eu sou a Evi 👋…" nas boas-vindas.
 - **DE11:** o valor fica inválido duas vezes → a Evi explica como escrever.
 - **Configurações:** secção "Evi, a tua assistente" com **Dicas da Evi** e **Mostrar outra vez as dicas**.
-- **Ainda não:** botão "Guiar-me" (chega com a distribuição guiada, Fase 2 — até lá o botão diz o que faz: "Distribuir dinheiro" abre os Orçamentos); ⓘ de "Disponível" e "Meta" dentro do painel da categoria (Fase 2, junto com a distribuição guiada); avatar próprio da Evi (polimento; por agora um ícone ✦ e o nome).
+- **Ainda não:** avatar próprio da Evi (polimento; por agora um ícone ✦ e o nome).
+
+### Fase 2 — Distribuição guiada (2026-09-28)
+
+- **Domínio** (`src/domain/evi/guidedDistribution.ts`): máquina de estados pura — `startGuided`, `currentItem`, `answer` (recusa mais do que falta: `tooMuch` com o máximo — D51), `skip` ("Nada agora"), `stop` ("Parar aqui"), `back`, `plan`, `remaining`; `guidedItemsForBudget` (grupos pela ordem, metas por cumprir primeiro, sem categorias de sistema); e a voz da Evi (`guidedIntro`, `guidedQuestion`, `guidedReaction`, `guidedTooMuch`, `guidedSummary`).
+- **Sugestões sem inventar (R1):** a única sugestão de valor é o que a **meta da própria pessoa** ainda pede este mês ("Alimentação tem uma meta: faltam 2 000 MT este mês. Queres reservar esse valor?"). Se a categoria já tem dinheiro: "…já tem 500 MT este mês. Precisas de juntar mais?". Sem meta: "Quanto precisas para Transporte até receberes dinheiro outra vez?".
+- **Gravação atómica (DE1):** `applyDistribution` (budgetService) grava tudo numa transacção, recalcula o Por distribuir lá dentro e recusa se passar (D51); uma categoria inválida desfaz tudo. No primeiro acesso, a confirmação conclui o onboarding com `completeOnboarding` (D47 §7).
+- **Interface:** `GuidedDistribution` (conversa: balões da Evi à esquerda, respostas à direita; cartão fixo "Já com missão X de Y · Falta distribuir Z"; uma pergunta de cada vez; Reservar / Nada agora / Parar aqui / Voltar à anterior / Sair sem gravar; resumo "Vou reservar:" + Confirmar) e `GuidedDistributionScreen` (rota `/distribuir`, ecrã inteiro).
+- **Entradas:** Início → **Guiar-me** / **Faço sozinho** (cada um com o que faz escrito por baixo); Orçamentos → **Guiar-me a distribuir** no cartão do Por distribuir (mês actual, com dinheiro); primeiro acesso → cartão da Evi "Já temos 5 000 MT…" com **Quero ajuda** / **Prefiro fazer sozinho**.
+- **ⓘ** "O que é o disponível?" no painel da categoria e "O que é uma meta?" na meta.
+

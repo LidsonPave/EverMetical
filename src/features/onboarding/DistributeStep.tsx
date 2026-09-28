@@ -1,5 +1,10 @@
+import { Sparkles } from 'lucide-react'
+import { useState } from 'react'
 import { Button } from '../../components/ui/Button'
+import type { GuidedAnswer } from '../../domain/evi/guidedDistribution'
 import { formatMoney, parseMoneyInput, type Centavos } from '../../domain/money'
+import { SUGGESTED_GROUPS } from '../../domain/onboarding/catalog'
+import { GuidedDistribution } from '../evi/GuidedDistribution'
 import { StepLayout } from './StepLayout'
 
 interface DistributeStepProps {
@@ -11,6 +16,8 @@ interface DistributeStepProps {
   onChange: (category: string, value: string) => void
   onBack: () => void
   onFinish: () => void
+  /** Distribuição guiada confirmada: grava o primeiro acesso com estes valores (DE1). */
+  onFinishGuided: (plan: GuidedAnswer[]) => Promise<void>
 }
 
 /** Primeira distribuição: dar uma missão ao dinheiro até o Por distribuir chegar a 0 (D22). */
@@ -23,7 +30,37 @@ export function DistributeStep({
   onChange,
   onBack,
   onFinish,
+  onFinishGuided,
 }: DistributeStepProps) {
+  // Com dinheiro, a Evi oferece ajuda (EVI §9); "Prefiro fazer sozinho" deixa só os campos.
+  const [mode, setMode] = useState<'offer' | 'manual' | 'guided'>(total > 0 ? 'offer' : 'manual')
+
+  if (mode === 'guided') {
+    return (
+      <StepLayout
+        label="Passo 4 de 4"
+        progress={1}
+        title="Dá uma missão ao teu dinheiro"
+        description="A Evi pergunta, tu decides. Nada fica gravado até confirmares."
+        onBack={() => setMode('offer')}
+        footer={null}
+      >
+        <GuidedDistribution
+          total={total}
+          items={categories.map((name) => ({
+            key: name,
+            name,
+            group: SUGGESTED_GROUPS.find((group) => group.categories.includes(name))?.name ?? '',
+            alreadyAssigned: 0,
+          }))}
+          confirmLabel="Confirmar e concluir"
+          onCancel={() => setMode('manual')}
+          onConfirm={onFinishGuided}
+        />
+      </StepLayout>
+    )
+  }
+
   let assigned = 0
   let invalid = false
   for (const category of categories) {
@@ -62,6 +99,36 @@ export function DistributeStep({
         </>
       }
     >
+      {mode === 'offer' ? (
+        <section
+          aria-label="Evi"
+          className="flex flex-col gap-3 rounded-2xl border border-primary/40 bg-primary/10 p-4"
+        >
+          <p className="flex items-start gap-2">
+            <Sparkles aria-hidden="true" size={18} className="mt-0.5 shrink-0 text-primary" />
+            <span>
+              Já temos <strong>{formatMoney(total)}</strong>. Agora precisamos decidir para que esse
+              dinheiro serve.
+            </span>
+          </p>
+          <div className="grid grid-cols-2 gap-2">
+            <Button onClick={() => setMode('guided')}>Quero ajuda</Button>
+            <Button variant="text" onClick={() => setMode('manual')}>
+              Prefiro fazer sozinho
+            </Button>
+          </div>
+          <p className="text-sm text-muted">
+            Com ajuda, pergunto categoria a categoria e tu decides cada valor.
+          </p>
+        </section>
+      ) : null}
+      {total === 0 ? (
+        <p className="flex items-start gap-2 rounded-2xl bg-primary/10 p-4">
+          <Sparkles aria-hidden="true" size={18} className="mt-0.5 shrink-0 text-primary" />
+          <span>Quando o dinheiro entrar, eu ajudo-te a dar-lhe uma missão.</span>
+        </p>
+      ) : null}
+
       <div className="flex flex-col gap-2.5 rounded-2xl bg-brand-petrol p-4.5 text-on-petrol">
         <span className="text-sm font-medium text-on-petrol/80">Por distribuir</span>
         <span className="text-4xl font-bold tracking-tight text-highlight" aria-live="polite">

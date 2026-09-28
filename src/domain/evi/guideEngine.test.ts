@@ -99,8 +99,9 @@ describe('situação do Início (DE2): o que acontece, próximo passo, porquê e
     expect(title(message)).toBe('Ainda tens 2300 MT por distribuir.')
     expect(text(message)).toBe('Próximo passo: dar uma missão a este dinheiro.')
     expect(message.why).toBeDefined()
-    expect(message.actions[0]?.label).toBe('Distribuir dinheiro')
-    expect(message.actions[0]?.hint).toBe(
+    expect(message.actions.map((action) => action.label)).toEqual(['Guiar-me', 'Faço sozinho'])
+    expect(message.actions[0]?.intent).toEqual({ type: 'navigate', to: '/distribuir' })
+    expect(message.actions[1]?.hint).toBe(
       'Abre os Orçamentos: tocas numa categoria e dás-lhe dinheiro.',
     )
     expect(message.progress).toEqual({ label: 'Primeiros passos', done: 2, total: 4 })
