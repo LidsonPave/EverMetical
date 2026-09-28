@@ -388,8 +388,8 @@ function AddTransactionForm({ ledger, initialKind, context, editing }: AddTransa
         {amountInvalid && invalidCount >= 2 ? (
           <p className="rounded-xl bg-primary/10 p-3 text-sm">
             <span className="font-semibold text-primary">Evi: </span>
-            escreve só o número, sem letras nem &quot;MT&quot;. Por exemplo 1500, 1 500 ou 150,50 — os
-            centavos vão depois da vírgula.
+            escreve só o número, sem letras nem &quot;MT&quot;. Por exemplo 1500, 1 500 ou 150,50 —
+            os centavos vão depois da vírgula.
             <span aria-hidden="true"> 💡</span>
           </p>
         ) : null}
