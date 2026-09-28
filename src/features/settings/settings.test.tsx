@@ -6,6 +6,7 @@ import { createDatabase } from '../../data/db/database'
 import type { ServiceContext } from '../../domain/services/context'
 import { createAccount } from '../../domain/services/accountService'
 import { exportBackup } from '../../domain/services/backupService'
+import { dismissEviMessage } from '../../domain/services/eviService'
 import { updateAvatar } from '../../domain/services/settingsService'
 import { SettingsScreen } from './SettingsScreen'
 
@@ -201,5 +202,25 @@ describe('Ajuda (D54)', () => {
     expect(
       screen.getByText(/Os teus dados ficam só neste telemóvel: não há contas/),
     ).toBeInTheDocument()
+  })
+})
+
+describe('Evi nas Configurações (DE9)', () => {
+  it('desligar as dicas e mostrar outra vez as que foram fechadas', async () => {
+    const context = await setup()
+    await dismissEviMessage({ id: 'tip.reports', repeat: 'once' }, context)
+    const section = screen.getByRole('region', { name: 'Evi, a tua assistente' })
+    const toggle = within(section).getByRole('switch', { name: 'Dicas da Evi' })
+    expect(toggle).toHaveAttribute('aria-checked', 'true')
+
+    fireEvent.click(toggle)
+    expect(
+      await within(section).findByRole('switch', { name: 'Dicas da Evi', checked: false }),
+    ).toBeInTheDocument()
+    expect((await context.database.settings.get('app'))?.evi?.tips).toBe(false)
+
+    fireEvent.click(within(section).getByRole('button', { name: 'Mostrar outra vez as dicas' }))
+    expect(await within(section).findByText(/as dicas que fechaste voltam/)).toBeInTheDocument()
+    expect((await context.database.settings.get('app'))?.evi?.seen).toEqual({})
   })
 })

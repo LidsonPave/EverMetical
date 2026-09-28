@@ -13,6 +13,7 @@ import {
   updateDisplayName,
   updateTheme,
 } from '../../domain/services/settingsService'
+import { EviSettings } from '../evi/EviSettings'
 import { pauseAutoLock } from '../security/autoLockPause'
 import { EraseAllRow, SecuritySettings } from '../security/SecuritySettings'
 import { resizeToAvatar } from './avatarImage'
@@ -208,6 +209,10 @@ export function SettingsScreen({ context = defaultContext }: { context?: Service
               <EraseAllRow context={context} />
             </div>
           </div>
+        </Section>
+
+        <Section title="Evi, a tua assistente">
+          <EviSettings context={context} />
         </Section>
 
         <Section title="Ajuda">

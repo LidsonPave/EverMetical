@@ -1,4 +1,5 @@
 import type { OnboardingAnswers } from '../onboarding/suggestions'
+import type { EviState } from '../evi/types'
 import type { StoredPin } from '../security/pin'
 
 /** Tema da aplicação (D25): automático segue o tema do telemóvel. */
@@ -25,6 +26,8 @@ export interface AppSettings {
   pinLockedUntil?: string
   /** Quando foi feita a última cópia de segurança (D56). */
   lastBackupAt?: string
+  /** O que a Evi já mostrou/foi fechado e se as dicas estão ligadas (D58, EVI §8). */
+  evi?: EviState
   onboardingCompleted: boolean
   /** Nome opcional do utilizador (D47 §6). */
   displayName?: string

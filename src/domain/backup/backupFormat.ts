@@ -262,7 +262,22 @@ function checkSettings(value: unknown): AppSettings {
   if (typeof value.avatar === 'string' && !value.avatar.startsWith('data:image/')) {
     throw damaged('configurações, campo avatar')
   }
+  if (value.evi !== undefined && !isEviState(value.evi)) {
+    throw damaged('configurações, campo evi')
+  }
   return portableSettings({ ...(value as unknown as AppSettings), pinEnabled: false })
+}
+
+/** Estado da Evi (D58): só mapas de texto e o interruptor das dicas. */
+function isEviState(value: unknown): boolean {
+  const isTextMap = (map: unknown) =>
+    isRecord(map) && Object.values(map).every((item) => typeof item === 'string')
+  return (
+    isRecord(value) &&
+    isTextMap(value.seen) &&
+    isTextMap(value.dismissed) &&
+    typeof value.tips === 'boolean'
+  )
 }
 
 /**

@@ -7,6 +7,8 @@ import { Button } from '../../components/ui/Button'
 import { Chip } from '../../components/ui/Chip'
 import { calculateAccountBalances, calculateBudgetMonth } from '../../domain/budget/calculateBudget'
 import { isFutureDate, isLocalDate, monthOf } from '../../domain/dates'
+import type { EviEvent } from '../../domain/evi/types'
+import { ExplainToggle } from '../evi/ExplainToggle'
 import { formatMoney, formatMoneyInput, parseMoneyInput } from '../../domain/money'
 import type { Transaction, Transfer } from '../../domain/models/transaction'
 import { emptyAnswers, suggestIncomeOrigins } from '../../domain/onboarding/suggestions'
@@ -35,8 +37,14 @@ type Origin =
   { kind: 'existing'; id: string } | { kind: 'suggested'; name: string } | { kind: 'other' }
 
 /** Aviso mostrado na lista de movimentos depois de gravar. */
+/** O que a lista de movimentos recebe depois de gravar: a Evi responde com a consequência (DE3). */
+/** Texto escrito que não dá um valor válido (não é número ou é zero). */
+function isInvalidAmount(text: string): boolean {
+  return text.trim() !== '' && (parseMoneyInput(text) ?? 0) === 0
+}
+
 export interface TransactionNotice {
-  notice: string
+  evi: EviEvent
 }
 
 interface AddTransactionScreenProps {
@@ -136,6 +144,8 @@ function AddTransactionForm({ ledger, initialKind, context, editing }: AddTransa
   )
   const editedTransaction = editing && editing.kind !== 'transfer' ? editing.transaction : null
   const editedTransfer = editing?.kind === 'transfer' ? editing.transfer : null
+  // A Evi ajuda quando o valor fica inválido duas vezes seguidas (DE11).
+  const [invalidCount, setInvalidCount] = useState(0)
   const [amountText, setAmountText] = useState(() => {
     const value = editedTransaction?.amount ?? editedTransfer?.amount
     return value === undefined ? '' : formatMoneyInput(Math.abs(value))
@@ -258,15 +268,21 @@ function AddTransactionForm({ ledger, initialKind, context, editing }: AddTransa
         if (editId) await updateIncome(editId, input, context)
         else await recordIncome(input, context)
       }
-      const notice: TransactionNotice = {
-        notice: editId
-          ? 'Movimento corrigido. Saldos e orçamento actualizados.'
-          : kind === 'expense'
-            ? 'Despesa registada.'
-            : kind === 'income'
-              ? 'Receita registada. Entrou no Por distribuir: dá-lhe uma missão.'
-              : 'Transferência registada. O dinheiro mudou de conta; o orçamento fica igual.',
-      }
+      const event: EviEvent = editId
+        ? { type: 'edited' }
+        : kind === 'expense'
+          ? { type: 'recorded', kind, categoryId: categoryId ?? '', amount, date }
+          : kind === 'income'
+            ? { type: 'recorded', kind, amount, date }
+            : {
+                type: 'recorded',
+                kind,
+                amount,
+                date,
+                fromAccountId: accountId,
+                toAccountId: toAccountId ?? '',
+              }
+      const notice: TransactionNotice = { evi: event }
       void navigate('/movimentos', { replace: true, state: notice })
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : 'Não foi possível guardar.')
@@ -280,9 +296,7 @@ function AddTransactionForm({ ledger, initialKind, context, editing }: AddTransa
     try {
       if (editedTransfer) await deleteTransfer(editedTransfer.id, context)
       else if (editedTransaction) await deleteTransaction(editedTransaction.id, context)
-      const notice: TransactionNotice = {
-        notice: 'Movimento apagado. Saldos e orçamento actualizados.',
-      }
+      const notice: TransactionNotice = { evi: { type: 'deleted' } }
       void navigate('/movimentos', { replace: true, state: notice })
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : 'Não foi possível apagar.')
@@ -357,7 +371,11 @@ function AddTransactionForm({ ledger, initialKind, context, editing }: AddTransa
             value={amountText}
             aria-invalid={amountInvalid}
             aria-describedby={amountInvalid ? 'valor-erro' : undefined}
-            onChange={(event) => setAmountText(event.target.value)}
+            onChange={(event) => {
+              const next = event.target.value
+              if (!amountInvalid && isInvalidAmount(next)) setInvalidCount((count) => count + 1)
+              setAmountText(next)
+            }}
             className="h-16 min-w-0 grow bg-transparent text-3xl font-bold focus:outline-none"
           />
           <span className="text-lg font-semibold text-muted">MT</span>
@@ -365,6 +383,14 @@ function AddTransactionForm({ ledger, initialKind, context, editing }: AddTransa
         {amountInvalid ? (
           <p id="valor-erro" role="alert" className="text-sm font-medium text-danger">
             Escreve um valor maior do que zero, por exemplo 350 ou 150,50.
+          </p>
+        ) : null}
+        {amountInvalid && invalidCount >= 2 ? (
+          <p className="rounded-xl bg-primary/10 p-3 text-sm">
+            <span className="font-semibold text-primary">Evi: </span>
+            escreve só o número, sem letras nem &quot;MT&quot;. Por exemplo 1500, 1 500 ou 150,50 — os
+            centavos vão depois da vírgula.
+            <span aria-hidden="true"> 💡</span>
           </p>
         ) : null}
       </div>
@@ -484,6 +510,9 @@ function AddTransactionForm({ ledger, initialKind, context, editing }: AddTransa
       {kind === 'transfer' ? (
         <fieldset className="flex flex-col gap-2">
           <legend className="mb-2 font-semibold">Para que conta vai?</legend>
+          <span className="-mt-1 flex items-center gap-1 text-sm text-muted">
+            Uma transferência não é receita nem despesa. <ExplainToggle concept="transfer" />
+          </span>
           <div className="flex flex-wrap gap-2">
             {activeAccounts
               .filter((account) => account.id !== accountId)

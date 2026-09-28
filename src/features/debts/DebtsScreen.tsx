@@ -12,6 +12,10 @@ import type { Account } from '../../domain/models/account'
 import type { DebtDirection } from '../../domain/models/debt'
 import { defaultContext, type ServiceContext } from '../../domain/services/context'
 import { archiveDebt, deleteDebt, settleDebt } from '../../domain/services/debtService'
+import { screenTip } from '../../domain/evi/guideEngine'
+import { EviCard } from '../evi/EviCard'
+import { ExplainToggle } from '../evi/ExplainToggle'
+import { useEvi } from '../evi/useEvi'
 import { useLedger } from '../transactions/useLedger'
 import { NewDebtForm } from './NewDebtForm'
 
@@ -224,6 +228,7 @@ function DebtCard({ summary, today, open, onToggle, children }: DebtCardProps) {
 /** Dívidas (RF15, D23): abas Devo / Devem-me, pagar, receber, apagar e arquivar. */
 export function DebtsScreen({ context = defaultContext }: { context?: ServiceContext }) {
   const { state, reload } = useLedger(context)
+  const evi = useEvi(context)
   const [direction, setDirection] = useState<DebtDirection>('payable')
   const [adding, setAdding] = useState(false)
   const [openId, setOpenId] = useState<string | null>(null)
@@ -242,6 +247,7 @@ export function DebtsScreen({ context = defaultContext }: { context?: ServiceCon
   }
 
   const { ledger } = state
+  const tip = evi.visible(screenTip('debts', ledger, evi.state))
   const today = ledger.snapshot.today
   const accounts = ledger.accounts.filter((account) => account.status === 'active')
   const balances = calculateAccountBalances(ledger.snapshot)
@@ -263,7 +269,16 @@ export function DebtsScreen({ context = defaultContext }: { context?: ServiceCon
 
   return (
     <>
-      <ScreenHeader title="Dívidas" description="Quem te deve e a quem deves." />
+      <ScreenHeader
+        title="Dívidas"
+        description="Quem te deve e a quem deves."
+        help={<ExplainToggle concept="debts" label="Como contam as dívidas?" />}
+      />
+      {tip ? (
+        <div className="mb-4">
+          <EviCard message={tip} onDismiss={evi.dismiss} />
+        </div>
+      ) : null}
 
       <div
         className="mb-4 grid grid-cols-2 gap-1 rounded-2xl bg-border/60 p-1"

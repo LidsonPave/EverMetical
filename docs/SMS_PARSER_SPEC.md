@@ -1,6 +1,6 @@
 # Colar SMS — Especificação do Financial SMS Parser
 
-> Estado: **proposta (2026-09-28)**, à espera de aprovação (D59, DE6–DE8, DE10 e DS1–DS6 em §16).
+> Estado: **aprovada (2026-09-28)** — D59, DE6–DE8, DE10 e DS1–DS6 como recomendado. Implementação a seguir à Fase 2 da Evi.
 > Produto: `EVI_PRODUCT_SPEC.md`. Casos de teste: `EVI_SMS_TEST_CASES.md`.
 > **Não inventamos formatos reais de SMS.** Os padrões por operador (M-Pesa, e-Mola, mKesh, bancos) entram a partir de **amostras reais anonimizadas** (§14). Até lá existe só o parser genérico, com confiança limitada.
 

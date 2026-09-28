@@ -1,4 +1,4 @@
-import { Banknote, ShieldCheck, Target } from 'lucide-react'
+import { Banknote, ShieldCheck, Sparkles, Target } from 'lucide-react'
 import { Button } from '../../components/ui/Button'
 
 const points = [
@@ -20,7 +20,15 @@ export function WelcomeStep({ onStart }: { onStart: () => void }) {
           <p className="text-lg font-medium text-highlight">Cada metical com um propósito.</p>
         </div>
 
-        <ul className="mt-12 flex flex-col gap-5">
+        <p className="mt-8 flex items-start gap-2.5 rounded-2xl bg-on-petrol/10 p-4">
+          <Sparkles aria-hidden="true" size={20} className="mt-0.5 shrink-0 text-highlight" />
+          <span>
+            Olá! Eu sou a Evi<span aria-hidden="true"> 👋</span>. Vou ajudar-te a organizar o teu
+            dinheiro sem complicar.
+          </span>
+        </p>
+
+        <ul className="mt-8 flex flex-col gap-5">
           {points.map(({ icon: Icon, text }) => (
             <li key={text} className="flex items-start gap-3.5">
               <Icon aria-hidden="true" size={24} className="mt-0.5 shrink-0 text-highlight" />

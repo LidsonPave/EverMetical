@@ -13,6 +13,9 @@ import {
   type ReportInput,
 } from '../../domain/reports/monthReport'
 import { defaultContext, type ServiceContext } from '../../domain/services/context'
+import { screenTip } from '../../domain/evi/guideEngine'
+import { EviCard } from '../evi/EviCard'
+import { useEvi } from '../evi/useEvi'
 import { useLedger } from '../transactions/useLedger'
 
 const CARD = 'flex flex-col gap-3 rounded-2xl border border-border bg-surface p-4'
@@ -115,6 +118,7 @@ function Row({ label, value, strong = false }: { label: string; value: string; s
 /** Relatórios (RF17, D57): resumo do mês, onde gastaste, evolução, orçamento, Xitique e dívidas. */
 export function ReportsScreen({ context = defaultContext }: { context?: ServiceContext }) {
   const { state, reload } = useLedger(context)
+  const evi = useEvi(context)
   const [viewMonth, setViewMonth] = useState<Month | null>(null)
   const navigate = useNavigate()
 
@@ -132,6 +136,7 @@ export function ReportsScreen({ context = defaultContext }: { context?: ServiceC
   }
 
   const { ledger } = state
+  const tip = evi.visible(screenTip('reports', ledger, evi.state))
   const currentMonth = monthOf(ledger.snapshot.today)
   const month = viewMonth ?? currentMonth
   const firstMonth = ledger.snapshot.transactions
@@ -170,6 +175,11 @@ export function ReportsScreen({ context = defaultContext }: { context?: ServiceC
   return (
     <>
       <ScreenHeader title="Relatórios" />
+      {tip ? (
+        <div className="mb-4">
+          <EviCard message={tip} onDismiss={evi.dismiss} />
+        </div>
+      ) : null}
       <MonthNav
         month={month}
         currentMonth={currentMonth}

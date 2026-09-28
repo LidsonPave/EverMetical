@@ -174,7 +174,10 @@ describe('Início depois do primeiro acesso (RF23)', () => {
       'href',
       '/orcamentos',
     )
-    expect(screen.getByText('Próximo passo: distribuir tudo')).toBeInTheDocument()
-    expect(screen.getByText('2 de 4')).toBeInTheDocument()
+    expect(screen.getByText('Próximo passo: dar uma missão a este dinheiro.')).toBeInTheDocument()
+    expect(
+      screen.getByText('Abre os Orçamentos: tocas numa categoria e dás-lhe dinheiro.'),
+    ).toBeInTheDocument()
+    expect(screen.getByText('Primeiros passos: 2 de 4')).toBeInTheDocument()
   })
 })

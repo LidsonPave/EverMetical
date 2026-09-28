@@ -7,6 +7,10 @@ import { calculateAccountBalances } from '../../domain/budget/calculateBudget'
 import { formatMoney } from '../../domain/money'
 import type { AccountType } from '../../domain/models/account'
 import { defaultContext, type ServiceContext } from '../../domain/services/context'
+import { screenTip } from '../../domain/evi/guideEngine'
+import { EviCard } from '../evi/EviCard'
+import { ExplainToggle } from '../evi/ExplainToggle'
+import { useEvi } from '../evi/useEvi'
 import { useLedger } from '../transactions/useLedger'
 import { AddAccountForm } from './AddAccountForm'
 import { AdjustBalanceForm } from './AdjustBalanceForm'
@@ -22,6 +26,7 @@ const ACCOUNT_ICONS: Record<AccountType, LucideIcon> = {
 /** Contas (RF04, UX_FLOWS — Contas): quanto tenho e onde está o dinheiro. */
 export function AccountsScreen({ context = defaultContext }: { context?: ServiceContext }) {
   const { state, reload } = useLedger(context)
+  const evi = useEvi(context)
   const [adding, setAdding] = useState(false)
   const [openId, setOpenId] = useState<string | null>(null)
 
@@ -39,13 +44,28 @@ export function AccountsScreen({ context = defaultContext }: { context?: Service
   }
 
   const { ledger } = state
+  const tip = evi.visible(screenTip('accounts', ledger, evi.state))
   const balances = calculateAccountBalances(ledger.snapshot)
   const accounts = ledger.accounts.filter((account) => account.status === 'active')
   const total = accounts.reduce((sum, account) => sum + (balances.get(account.id) ?? 0), 0)
 
   return (
     <>
-      <ScreenHeader title="Contas" description="Onde está o teu dinheiro." />
+      <ScreenHeader
+        title="Contas"
+        description="Onde está o teu dinheiro."
+        help={
+          <ExplainToggle
+            concept="accountsVsBudgets"
+            label="Qual é a diferença entre Contas e Orçamentos?"
+          />
+        }
+      />
+      {tip ? (
+        <div className="mb-4">
+          <EviCard message={tip} onDismiss={evi.dismiss} />
+        </div>
+      ) : null}
 
       <div className="flex flex-col gap-4">
         <section

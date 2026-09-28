@@ -3,11 +3,9 @@ import {
   ArrowLeftRight,
   ArrowUpRight,
   CalendarClock,
-  CircleCheck,
-  Plus,
   type LucideIcon,
 } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import { ErrorState } from '../../components/feedback/ErrorState'
 import { ScreenHeader } from '../../components/ui/ScreenHeader'
@@ -22,6 +20,8 @@ import {
 } from '../../domain/history/history'
 import { formatMoney } from '../../domain/money'
 import { defaultContext, type ServiceContext } from '../../domain/services/context'
+import { emptyMessage, recordedFeedback } from '../../domain/evi/guideEngine'
+import { EviCard } from '../evi/EviCard'
 import type { TransactionNotice } from './AddTransactionScreen'
 import { HistoryFiltersBar } from './HistoryFiltersBar'
 import { useLedger } from './useLedger'
@@ -74,21 +74,6 @@ function EntryRow({ entry, when }: { entry: HistoryEntry; when?: string }) {
   )
 }
 
-function Notice({ text }: { text: string }) {
-  const [visible, setVisible] = useState(true)
-  useEffect(() => {
-    const timer = window.setTimeout(() => setVisible(false), 5000)
-    return () => window.clearTimeout(timer)
-  }, [])
-  if (!visible) return null
-  return (
-    <p role="status" className="mb-4 flex gap-2 rounded-xl bg-primary/10 p-3 font-medium">
-      <CircleCheck aria-hidden="true" size={20} className="shrink-0 text-primary" />
-      <span>{text}</span>
-    </p>
-  )
-}
-
 function DaySection({ label, entries }: { label: string; entries: HistoryEntry[] }) {
   return (
     <section className="rounded-2xl border border-border bg-surface px-4 py-1">
@@ -105,7 +90,7 @@ function DaySection({ label, entries }: { label: string; entries: HistoryEntry[]
 export function TransactionsScreen({ context = defaultContext }: { context?: ServiceContext }) {
   const { state, reload } = useLedger(context)
   const location = useLocation()
-  const notice = (location.state as TransactionNotice | null)?.notice
+  const eviEvent = (location.state as Partial<TransactionNotice> | null)?.evi
   // Os Relatórios abrem os movimentos já filtrados (ex.: uma categoria no mês).
   const [filters, setFilters] = useState<HistoryFilters>(() => ({
     ...NO_FILTERS,
@@ -143,7 +128,11 @@ export function TransactionsScreen({ context = defaultContext }: { context?: Ser
   return (
     <>
       <ScreenHeader title="Movimentos" />
-      {notice ? <Notice key={location.key} text={notice} /> : null}
+      {ledger && eviEvent ? (
+        <div className="mb-4">
+          <EviCard key={location.key} message={recordedFeedback(eviEvent, ledger)} />
+        </div>
+      ) : null}
 
       {ledger && fullHistory && (fullHistory.days.length > 0 || fullHistory.upcoming.length > 0) ? (
         <HistoryFiltersBar
@@ -165,19 +154,7 @@ export function TransactionsScreen({ context = defaultContext }: { context?: Ser
       ) : null}
 
       {!filtering && history && history.days.length === 0 && history.upcoming.length === 0 ? (
-        <section className="flex flex-col gap-3 rounded-2xl border border-border bg-surface p-4">
-          <h2 className="font-bold">Ainda não há movimentos</h2>
-          <p className="text-muted">
-            Regista o que gastas e o que recebes. Assim sabes sempre onde está o teu dinheiro.
-          </p>
-          <Link
-            to="/adicionar"
-            className="flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-primary px-4 font-semibold text-on-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-          >
-            <Plus aria-hidden="true" size={20} />
-            Registar despesa
-          </Link>
-        </section>
+        <EviCard message={emptyMessage('movements')} />
       ) : null}
 
       {history ? (

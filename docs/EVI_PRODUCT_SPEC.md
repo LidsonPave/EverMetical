@@ -1,8 +1,8 @@
 # Evi — Especificação de produto
 
-> Estado: **proposta (2026-09-28)**, à espera de aprovação dos pontos DE1–DE12 (§14).
+> Estado: **aprovada (2026-09-28)** — DE1–DE12 como recomendado, com as ressalvas da §15. Fase 1 implementada (§16).
 > Decisões relacionadas: D58 (Evi), D59 (Colar SMS). Parser: `SMS_PARSER_SPEC.md`. Casos de teste: `EVI_SMS_TEST_CASES.md`.
-> Nada disto está implementado. Este documento define **o que** se constrói; a implementação vem depois da aprovação.
+> Este documento define **o que** se constrói. O estado da implementação está na §16.
 
 ## 1. Propósito
 
@@ -273,3 +273,25 @@ Texto livre/chat; IA generativa; leitura automática da caixa de SMS; notificaç
 | DE10 | Correcções aprendidas vão na cópia de segurança? | **Sim** (são preferências da pessoa; não contêm SMS). |
 | DE11 | Detecção de "estou preso" | **Só sinais explícitos na V1** (§5.2). |
 | DE12 | Ordem de implementação | **1)** Guide Engine + mensagens actuais com voz da Evi; **2)** parser genérico + revisão + confirmação; **3)** providers reais com amostras anonimizadas; **4)** aprendizagem local; **5)** partilhar SMS para a app. |
+
+## 15. Ressalvas da aprovação (2026-09-28)
+
+1. **DE2 — a Evi no Início não pode perder clareza.** Ao substituir o cartão do Por distribuir e os Primeiros passos, a pessoa tem de continuar a perceber de imediato: o que está a acontecer, o que falta fazer, qual é o próximo passo, porque importa e o que acontece ao tocar. Não basta uma frase conversacional. O progresso dos Primeiros passos mantém-se, discreto, enquanto ajudar.
+2. **SMS reais:** começar pelo parser genérico, pela arquitectura e pelos testes. Nenhum formato de operador inventado; sem amostras, confiança baixa/média.
+
+## 16. Implementação
+
+### Fase 1 — Evi nas ajudas existentes (2026-09-28)
+
+- **Domínio** (`src/domain/evi/`): `types.ts`, `glossary.ts` (8 conceitos) e `guideEngine.ts` — `homeSituation`, `firstStepsProgress`, `budgetsSituation`, `screenTip`, `isVisible`, `emptyMessage`, `recordedFeedback`, `plainText`. Tudo puro; valores sempre de `calculateBudgetMonth` e dos movimentos.
+- **Estado:** `AppSettings.evi` + `eviService` (`dismissEviMessage`, `setEviTips`, `resetEviTips`). Vai na cópia de segurança e é validado ao restaurar.
+- **Interface** (`src/features/evi/`): `EviSituationCard` (Início), `EviCard` (dicas, respostas, estados vazios), `ExplainToggle` (ⓘ), `EviText`/`EviEmoji`, `useEvi`, `EviSettings`.
+- **Início (DE2 + ressalva 1):** o cartão petróleo passa a ser a situação da Evi, com **título** (o que acontece), **próximo passo**, **porquê**, **botão com a explicação do que faz** por baixo, ⓘ "O que é Por distribuir?" e **Primeiros passos: N de 4** com uma barra discreta (só enquanto faltam passos). A situação **não se fecha**: é o estado actual (D49), não uma dica.
+- **Orçamentos:** frase da Evi no Por distribuir + ⓘ; dica de gasto a mais (a categoria com mais em falta, `untilChange`); "Cobrir" com a voz da Evi e ⓘ; estado vazio sem categorias.
+- **Depois de gravar (DE3):** despesa, 1.ª despesa, despesa que fica abaixo de zero (com Cobrir, sem emoji), receita, 1.ª receita, transferência, agendado, passado, corrigido, apagado.
+- **Primeira visita (dicas `once`):** Contas, Dívidas, Xitique (substitui a caixa de explicação antiga) e Relatórios. ⓘ com texto visível no cabeçalho de Contas, Dívidas e Xitique; ⓘ "Transferência" ao transferir.
+- **Estados vazios:** Movimentos e Orçamentos.
+- **Primeiro acesso:** "Olá! Eu sou a Evi 👋…" nas boas-vindas.
+- **DE11:** o valor fica inválido duas vezes → a Evi explica como escrever.
+- **Configurações:** secção "Evi, a tua assistente" com **Dicas da Evi** e **Mostrar outra vez as dicas**.
+- **Ainda não:** botão "Guiar-me" (chega com a distribuição guiada, Fase 2 — até lá o botão diz o que faz: "Distribuir dinheiro" abre os Orçamentos); ⓘ de "Disponível" e "Meta" dentro do painel da categoria (Fase 2, junto com a distribuição guiada); avatar próprio da Evi (polimento; por agora um ícone ✦ e o nome).

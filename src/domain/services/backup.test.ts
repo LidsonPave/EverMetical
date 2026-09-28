@@ -6,6 +6,7 @@ import { createAccount } from './accountService'
 import { exportBackup, openBackup, restoreBackup } from './backupService'
 import type { ServiceContext } from './context'
 import { createDebt } from './debtService'
+import { dismissEviMessage } from './eviService'
 import { setPin } from './securityService'
 import { updateDisplayName } from './settingsService'
 
@@ -44,6 +45,7 @@ describe('cópia de segurança (D56)', () => {
   it('exporta e restaura tudo noutro telemóvel', async () => {
     const { context } = await withData()
     await setPin('2580', context)
+    await dismissEviMessage({ id: 'tip.reports', repeat: 'once' }, context)
     const exported = await exportBackup({}, context)
 
     expect(exported.fileName).toBe('evermetical-copia-2026-09-26.json')
@@ -62,6 +64,7 @@ describe('cópia de segurança (D56)', () => {
     expect(await other.database.debts.count()).toBe(1)
     const settings = await loadSettings(other.database)
     expect(settings.displayName).toBe('Lidson')
+    expect(Object.keys(settings.evi?.seen ?? {})).toEqual(['tip.reports'])
     expect(settings.onboardingCompleted).toBe(true)
     expect(settings.pinEnabled).toBe(false)
   })

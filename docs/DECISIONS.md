@@ -271,7 +271,7 @@ Mais → **Relatórios**, mês a mês (‹ Setembro de 2026 ›, desde o primeir
 ## Evi e Colar SMS (proposta de 2026-09-28)
 
 ### D58 — Evi, a assistente do EverMetical
-**Proposta — aguarda aprovação de DE1–DE12.** Especificação: `EVI_PRODUCT_SPEC.md`.
+**Aprovada (2026-09-28)** com DE1–DE12 como recomendado e duas ressalvas (EVI §15). Fase 1 implementada (EVI §16). Especificação: `EVI_PRODUCT_SPEC.md`.
 - Na V1 é **determinística e contextual** (regras + estado real + fluxos + preferências locais), não IA generativa; offline, sem backend nem API externa.
 - Três funções: **guiar**, **explicar** (um conceito de cada vez), **ajudar a decidir** por perguntas; e dá voz ao resultado do Colar SMS.
 - Regras invioláveis: nunca inventa valores; nunca decide nem grava sem confirmação; usa só os serviços de domínio e os cálculos da D22 (nenhuma lógica financeira paralela); uma mensagem por ecrã; não distrai; tudo o que faz também se faz sem ela.
@@ -279,7 +279,7 @@ Mais → **Relatórios**, mês a mês (‹ Setembro de 2026 ›, desde o primeir
 - Voz: tu, português de Moçambique natural, ≤ 2 frases, números reais; emojis amigáveis com regras (≤ 1 por mensagem, nunca em avisos negativos, erros ou segurança; `aria-hidden`).
 
 ### D59 — Colar SMS e Financial SMS Parser
-**Proposta — aguarda aprovação de DE6–DE8, DE10 e DS1–DS6.** Especificação: `SMS_PARSER_SPEC.md`; testes: `EVI_SMS_TEST_CASES.md`.
+**Aprovada (2026-09-28)** com DE6–DE8, DE10 e DS1–DS6 como recomendado; começa pelo parser genérico, sem formatos inventados. Especificação: `SMS_PARSER_SPEC.md`; testes: `EVI_SMS_TEST_CASES.md`.
 - Copiar → colar (depois: partilhar) → interpretar → proposta → revisão → **confirmação** → serviço de domínio. Nunca grava automaticamente; nunca promete ler a caixa de SMS.
 - Parser = domínio puro, separado da Evi e da interface, em pipeline de etapas testáveis; operadores como dados (`ProviderDefinition`); templates só a partir de **amostras reais anonimizadas**; parser genérico nunca chega a confiança alta.
 - Confiança por campo (origem + certeza) e global (alta/média/baixa/nenhuma) com regras explícitas; na dúvida entre transferência, receita e despesa, pergunta.
@@ -287,3 +287,6 @@ Mais → **Relatórios**, mês a mês (‹ Setembro de 2026 ›, desde o primeir
 - Duplicados por hash da referência e por coincidência de valor/conta/dia; transferências vistas dos dois lados não contam duas vezes.
 - Correcções aprendidas = tabela simples de preferências locais (categoria, origem, conta própria), visíveis e apagáveis nas Configurações.
 - Privacidade: o SMS nunca é guardado, registado em logs, posto no URL ou enviado; só os dados financeiros confirmados + hash da referência.
+
+### D60 — A situação do Início não se fecha
+Na Fase 1 da Evi (D58), a mensagem do Início é a **situação actual** (D49), não uma dica: não tem "fechar" nem desaparece com "Dicas da Evi" desligadas. As dicas (`once`/`untilChange`) é que se fecham. Enquanto não existir a distribuição guiada, o único botão é o que já existia ("Distribuir dinheiro"), com uma linha a dizer o que acontece ao tocar.

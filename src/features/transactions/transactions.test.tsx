@@ -85,7 +85,9 @@ describe('registar despesa (UX_FLOWS)', () => {
     click('Registar despesa')
 
     expect(await screen.findByRole('heading', { name: 'Movimentos' })).toBeInTheDocument()
-    expect(screen.getByText('Despesa registada.')).toBeInTheDocument()
+    expect(await screen.findByRole('status')).toHaveTextContent(
+      /^EviEsta é a tua primeira despesa\. Alimentação ficou com 1\s450\sMT disponíveis\./,
+    )
     expect(await screen.findByText('Alimentação')).toBeInTheDocument()
     expect(screen.getByText('−350 MT')).toBeInTheDocument()
     expect(screen.getByText('Carteira · Mercado')).toBeInTheDocument()
@@ -165,7 +167,9 @@ describe('registar receita (D47 §4)', () => {
     click('Biscates')
     click('Registar receita')
 
-    expect(await screen.findByText(/Receita registada/)).toBeInTheDocument()
+    expect(await screen.findByRole('status')).toHaveTextContent(
+      /O dinheiro entrou\. Tens 4\s700\sMT por distribuir/,
+    )
     expect(await screen.findByText('Biscates')).toBeInTheDocument()
     expect(screen.getByText('+1 500 MT')).toBeInTheDocument()
     const origins = await context.database.categories.where('type').equals('income').toArray()
@@ -210,7 +214,9 @@ describe('transferir entre contas (RF07)', () => {
     )
     click('Transferir')
 
-    expect(await screen.findByText(/Transferência registada/)).toBeInTheDocument()
+    expect(await screen.findByRole('status')).toHaveTextContent(
+      /Passaram 1\s000\sMT de M-Pesa para Carteira\. O orçamento fica igual\./,
+    )
     expect(await screen.findByText('M-Pesa → Carteira')).toBeInTheDocument()
     expect(await context.database.transfers.count()).toBe(1)
   })

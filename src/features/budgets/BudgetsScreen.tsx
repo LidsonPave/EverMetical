@@ -29,6 +29,11 @@ import { formatMoney, formatMoneyInput, parseMoneyInput, type Centavos } from '.
 import type { Category } from '../../domain/models/category'
 import { changeAssigned, moveMoney } from '../../domain/services/budgetService'
 import { defaultContext, type ServiceContext } from '../../domain/services/context'
+import { budgetsSituation, emptyMessage, screenTip } from '../../domain/evi/guideEngine'
+import { EviCard } from '../evi/EviCard'
+import { EviText } from '../evi/EviText'
+import { ExplainToggle } from '../evi/ExplainToggle'
+import { useEvi } from '../evi/useEvi'
 import { useLedger } from '../transactions/useLedger'
 import { CategorySettings, NewCategoryForm, NewGroupForm, TargetEditor } from './CategoryManagement'
 
@@ -204,8 +209,12 @@ function CategoryPanel({
       {mode === 'cover' ? (
         <fieldset className="flex flex-col gap-2">
           <legend className="mb-1 text-sm font-semibold">
-            Gastaste {formatMoney(overspent)} a mais. De onde vem o dinheiro?
+            {category.name} ficou {formatMoney(overspent)} abaixo de zero. De onde vem o dinheiro
+            para cobrir?
           </legend>
+          <span className="-mt-1 flex items-center gap-1 text-sm text-muted">
+            O que é cobrir? <ExplainToggle concept="cover" />
+          </span>
           {coverOptions.length === 0 ? (
             <p className="text-sm text-muted">
               Não há dinheiro livre. Regista uma receita ou tira dinheiro de outra categoria.
@@ -348,6 +357,7 @@ function ProgressBar({ progress }: { progress: TargetProgress }) {
 /** Orçamentos (RF13, D22): Por distribuir e categorias como envelopes, mês a mês (D53). */
 export function BudgetsScreen({ context = defaultContext }: { context?: ServiceContext }) {
   const { state, reload } = useLedger(context)
+  const evi = useEvi(context)
   const [openId, setOpenId] = useState<string | null>(null)
   const [viewMonth, setViewMonth] = useState<Month | null>(null)
 
@@ -386,6 +396,8 @@ export function BudgetsScreen({ context = defaultContext }: { context?: ServiceC
     0,
   )
   const rta = budget.readyToAssign
+  // Uma dica de cada vez (R6), só no mês actual.
+  const tip = month === currentMonth ? evi.visible(screenTip('budgets', ledger, evi.state)) : null
 
   const expenseCategories = ledger.categories.filter(
     (category) => category.type === 'expense' && category.status === 'active',
@@ -414,16 +426,20 @@ export function BudgetsScreen({ context = defaultContext }: { context?: ServiceC
           aria-label="Por distribuir"
           className="flex flex-col gap-1 rounded-2xl bg-brand-petrol p-4.5 text-on-petrol"
         >
-          <span className="text-sm font-medium text-on-petrol/80">Por distribuir</span>
+          <span className="flex items-center gap-1 text-sm font-medium text-on-petrol/80">
+            Por distribuir
+            <ExplainToggle concept="readyToAssign" onDark />
+          </span>
           <span className="text-3xl font-bold text-highlight">{formatMoney(rta)}</span>
           <span className="text-sm text-on-petrol/90">
-            {rta > 0
-              ? 'Toca numa categoria para lhe dar dinheiro.'
-              : rta === 0
-                ? 'Cada metical tem um propósito.'
-                : 'Distribuíste mais do que tens. Tira dinheiro de uma categoria.'}
+            <span className="font-semibold text-highlight">Evi: </span>
+            <EviText text={budgetsSituation(rta)} />
           </span>
         </section>
+
+        {tip ? <EviCard message={tip} onDismiss={evi.dismiss} /> : null}
+
+        {groups.length === 0 ? <EviCard message={emptyMessage('budgets')} /> : null}
 
         {readOnly ? (
           <p className="flex gap-2 rounded-xl bg-background p-3 text-sm">

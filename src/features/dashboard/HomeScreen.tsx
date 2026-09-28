@@ -1,9 +1,6 @@
 import {
   CalendarClock,
-  Check,
   ChevronRight,
-  Circle,
-  Clock,
   Star,
   Target,
   TriangleAlert,
@@ -15,11 +12,12 @@ import { Link } from 'react-router'
 import { useOptionalSettings } from '../../app/providers/SettingsContext'
 import { Avatar } from '../../components/ui/Avatar'
 import { ScreenHeader } from '../../components/ui/ScreenHeader'
-import { formatMoney, type Centavos } from '../../domain/money'
+import { formatMoney } from '../../domain/money'
 import { defaultContext, type ServiceContext } from '../../domain/services/context'
 import type { HistoryEntry } from '../../domain/history/history'
+import { homeSituation } from '../../domain/evi/guideEngine'
+import { EviSituationCard } from '../evi/EviSituationCard'
 import { useLedger } from '../transactions/useLedger'
-import { firstSteps } from './firstSteps'
 import { buildHomeData, type HomeAlert } from './homeData'
 
 const CARD = 'flex flex-col gap-3 rounded-2xl border border-border bg-surface p-4'
@@ -150,55 +148,6 @@ function RecentItem({ entry }: { entry: HistoryEntry }) {
   )
 }
 
-const ACTION_CLASS =
-  'mt-2 flex min-h-12 items-center justify-center rounded-2xl bg-highlight px-4 font-semibold text-brand-petrol focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-highlight'
-
-/**
- * Situação actual e próxima acção (D49): primeiro o que está a acontecer com o dinheiro,
- * depois o que fazer agora.
- */
-function ReadyToAssignCard({ amount }: { amount: Centavos }) {
-  return (
-    <section
-      aria-label="Por distribuir"
-      className="flex flex-col gap-1.5 rounded-2xl bg-brand-petrol p-4.5 text-on-petrol"
-    >
-      {amount > 0 ? (
-        <>
-          <h2 className="text-xl leading-snug font-bold">
-            Ainda tens <span className="text-highlight">{formatMoney(amount)}</span> por distribuir.
-          </h2>
-          <p className="text-on-petrol/90">
-            Dá uma missão ao teu dinheiro antes de começares a gastar.
-          </p>
-          <Link to="/orcamentos" className={ACTION_CLASS}>
-            Distribuir dinheiro
-          </Link>
-        </>
-      ) : amount === 0 ? (
-        <>
-          <h2 className="text-xl leading-snug font-bold">Cada metical tem um propósito.</h2>
-          <p className="text-on-petrol/90">
-            <span className="text-highlight">{formatMoney(0)}</span> por distribuir: todo o teu
-            dinheiro tem uma missão.
-          </p>
-        </>
-      ) : (
-        <>
-          <h2 className="text-xl leading-snug font-bold">
-            Distribuíste <span className="text-highlight">{formatMoney(-amount)}</span> a mais do
-            que tens.
-          </h2>
-          <p className="text-on-petrol/90">Tira esse valor de uma categoria nos Orçamentos.</p>
-          <Link to="/orcamentos" className={ACTION_CLASS}>
-            Corrigir nos Orçamentos
-          </Link>
-        </>
-      )}
-    </section>
-  )
-}
-
 export function HomeScreen({ context = defaultContext }: { context?: ServiceContext }) {
   const settings = useOptionalSettings()?.settings
   const name = settings?.displayName
@@ -207,8 +156,10 @@ export function HomeScreen({ context = defaultContext }: { context?: ServiceCont
     () => (state.status === 'ready' ? buildHomeData(state.ledger) : null),
     [state],
   )
-  const steps = summary ? firstSteps(summary) : []
-  const nextIndex = steps.findIndex((step) => !step.done)
+  const situation = useMemo(
+    () => (state.status === 'ready' ? homeSituation(state.ledger) : null),
+    [state],
+  )
 
   return (
     <>
@@ -228,7 +179,7 @@ export function HomeScreen({ context = defaultContext }: { context?: ServiceCont
 
       {summary ? (
         <div className="flex flex-col gap-4">
-          <ReadyToAssignCard amount={summary.readyToAssign} />
+          {situation ? <EviSituationCard message={situation} /> : null}
 
           {summary.alerts.length > 0 ? (
             <section className={CARD}>
@@ -240,55 +191,6 @@ export function HomeScreen({ context = defaultContext }: { context?: ServiceCont
               </ul>
             </section>
           ) : null}
-
-          {nextIndex === -1 ? null : (
-            <section className="flex flex-col gap-3 rounded-2xl border border-border bg-surface p-4">
-              <div className="flex items-baseline gap-1.5">
-                <h2 className="font-bold">Primeiros passos</h2>
-                <span aria-hidden="true" className="text-muted">
-                  ·
-                </span>
-                <span className="text-sm font-medium text-muted">
-                  {steps.filter((step) => step.done).length} de {steps.length}
-                </span>
-              </div>
-              <ol className="flex flex-col gap-2.5">
-                {steps.map((step, index) =>
-                  index === nextIndex ? (
-                    <li
-                      key={step.label}
-                      aria-current="step"
-                      className="flex gap-2.5 rounded-xl border-2 border-primary bg-primary/10 p-3"
-                    >
-                      <Clock aria-hidden="true" size={22} className="shrink-0 text-primary" />
-                      <span className="flex flex-col gap-0.5">
-                        <span className="font-bold">Próximo passo: {step.label.toLowerCase()}</span>
-                        {step.hint ? <span className="text-sm">{step.hint}</span> : null}
-                        {step.action ? (
-                          <Link
-                            to={step.action.to}
-                            className="mt-1.5 flex min-h-11 w-fit items-center rounded-xl bg-primary px-4 font-semibold text-on-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-                          >
-                            {step.action.label}
-                          </Link>
-                        ) : null}
-                      </span>
-                    </li>
-                  ) : (
-                    <li key={step.label} className="flex items-center gap-2.5 text-muted">
-                      {step.done ? (
-                        <Check aria-hidden="true" size={22} className="text-primary" />
-                      ) : (
-                        <Circle aria-hidden="true" size={22} />
-                      )}
-                      <span className={step.done ? 'line-through' : ''}>{step.label}</span>
-                      {step.done ? <span className="sr-only">(feito)</span> : null}
-                    </li>
-                  ),
-                )}
-              </ol>
-            </section>
-          )}
 
           <section aria-label="Total nas contas" className={CARD}>
             <div className="flex items-center gap-3">

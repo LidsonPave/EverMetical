@@ -1,4 +1,4 @@
-import { CircleCheck, Circle, Info, Plus, Star, TriangleAlert, Users } from 'lucide-react'
+import { CircleCheck, Circle, Plus, Star, TriangleAlert, Users } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { ErrorState } from '../../components/feedback/ErrorState'
 import { Button } from '../../components/ui/Button'
@@ -21,6 +21,10 @@ import {
   type XitiqueRound,
   type XitiqueSummary,
 } from '../../domain/xitique/xitiqueSummary'
+import { screenTip } from '../../domain/evi/guideEngine'
+import { EviCard } from '../evi/EviCard'
+import { ExplainToggle } from '../evi/ExplainToggle'
+import { useEvi } from '../evi/useEvi'
 import { useLedger } from '../transactions/useLedger'
 import { FREQUENCY_LABELS, NewXitiqueForm } from './NewXitiqueForm'
 
@@ -290,6 +294,7 @@ function GroupDetail({ summary, accounts, balances, today, context, onDone }: Gr
 /** Xitique (RF16, D24): grupos, voltas, quotas e a minha vez. */
 export function XitiqueScreen({ context = defaultContext }: { context?: ServiceContext }) {
   const { state, reload } = useLedger(context)
+  const evi = useEvi(context)
   const [adding, setAdding] = useState(false)
   const [openId, setOpenId] = useState<string | null>(null)
 
@@ -307,6 +312,7 @@ export function XitiqueScreen({ context = defaultContext }: { context?: ServiceC
   }
 
   const { ledger } = state
+  const tip = evi.visible(screenTip('xitique', ledger, evi.state))
   const today = ledger.snapshot.today
   const accounts = ledger.accounts.filter((account) => account.status === 'active')
   const balances = calculateAccountBalances(ledger.snapshot)
@@ -321,17 +327,17 @@ export function XitiqueScreen({ context = defaultContext }: { context?: ServiceC
 
   return (
     <>
-      <ScreenHeader title="Xitique" />
+      <ScreenHeader
+        title="Xitique"
+        help={<ExplainToggle concept="xitique" label="O que é o Xitique?" />}
+      />
+      {tip ? (
+        <div className="mb-4">
+          <EviCard message={tip} onDismiss={evi.dismiss} />
+        </div>
+      ) : null}
 
       <div className="flex flex-col gap-4">
-        <p className="flex gap-2 rounded-2xl bg-primary/10 p-4 text-sm">
-          <Info aria-hidden="true" size={18} className="shrink-0 text-primary" />
-          <span>
-            O Xitique é uma poupança em grupo: todos põem a mesma quantia e, em cada volta, uma
-            pessoa recebe tudo. Aqui registas as tuas quotas e o dia em que recebes.
-          </span>
-        </p>
-
         {summaries.length === 0 && !adding ? (
           <p className="rounded-2xl border border-border bg-surface p-4 text-muted">
             Ainda não tens grupos. Cria um para a app te lembrar das quotas e da tua vez.
