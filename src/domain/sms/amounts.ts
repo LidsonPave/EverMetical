@@ -30,7 +30,7 @@ export function parseSmsAmount(token: string): { value: Centavos; ambiguous: boo
   if (!last) return null
   const kinds = new Set(separators.map((item) => item.char))
   const after = clean.slice(last.index + 1)
-  let decimalIndex: number | null = null
+  let decimalIndex: number | null
   let ambiguous = false
   if (kinds.size > 1) {
     decimalIndex = last.char === ' ' ? null : last.index

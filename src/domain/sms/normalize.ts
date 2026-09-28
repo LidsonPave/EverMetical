@@ -9,15 +9,15 @@ export interface NormalizedSms {
 export const SMS_MAX_LENGTH = 2000
 
 export function fold(text: string): string {
-  return text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+  return text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 }
 
 export function normalizeSms(input: string): NormalizedSms {
   const text = input
     .normalize('NFC')
-    .replace(/[  ]/g, ' ')
-    .replace(/[“”«»]/g, '"')
-    .replace(/[‘’]/g, "'")
+    .replace(/[\u00A0\u202F]/g, ' ')
+    .replace(/[\u201C\u201D\u00AB\u00BB]/g, '"')
+    .replace(/[\u2018\u2019]/g, "'")
     .replace(/\s+/g, ' ')
     .trim()
     .slice(0, SMS_MAX_LENGTH)
