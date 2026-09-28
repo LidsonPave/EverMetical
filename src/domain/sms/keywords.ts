@@ -80,6 +80,8 @@ const RULES: readonly {
     direction: 'out',
     patterns: [
       /\benviaste\b/,
+      /\benviou\b/,
+      /\btransferiu\b/,
       /\benviado\b/,
       /\btransferiste\b/,
       /\benvio de\b/,
@@ -95,6 +97,7 @@ const RULES: readonly {
       /\bpago\b/,
       /\bcompra\b/,
       /\bcompraste\b/,
+      /\bcomprou\b/,
       /\bdebito\b/,
     ],
   },

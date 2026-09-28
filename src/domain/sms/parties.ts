@@ -40,6 +40,13 @@ const NOT_NAMES = new Set(['MT', 'MZN', 'SALDO', 'TAXA', 'REF', 'ID', 'CONTA', '
 
 /** Nome depois de "para", "a" ou "de" (ex.: "a FARMACIA X", "de NOME"). Pista fraca. */
 export function extractCounterparty(text: string): string | null {
+  // "de 258841234567 - NOME" / "para 841234567 - NOME" (estrutura do M-Pesa real, D62).
+  const byPhone =
+    /\b(?:para|a|de|do|da)\s+\+?\d{9,12}\s*-\s*([A-ZÀ-Ý][A-Za-zÀ-ÿ'&-]*(?:\s+[A-ZÀ-Ý][A-Za-zÀ-ÿ'&-]*){0,4})/.exec(
+      text,
+    )
+  const named = byPhone?.[1]?.trim()
+  if (named && named.length >= 2) return named
   const match =
     /\b(?:para|a|de|do|da)\s+([A-ZÀ-Ý][A-Za-zÀ-ÿ'&-]*(?:\s+[A-ZÀ-Ý0-9][A-Za-zÀ-ÿ0-9'&-]*){0,4})/.exec(
       text,

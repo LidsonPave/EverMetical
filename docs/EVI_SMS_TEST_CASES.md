@@ -163,3 +163,8 @@ Para cada template (`mpesa.sent.v1`, …): a amostra anonimizada, o resultado es
   - com conta e-Mola e categoria de energia: confiança **alta**; sem conta e-Mola: pergunta a conta, confiança média.
 - **Quase igual que não casa:** "FIPAG" em vez de "Credelec", ou SMS cortado → parser genérico, nunca alta.
 
+### Famílias (D63) — estrutura real, frase do meio [hipotética]
+`families.test.ts`: envio, levantamento, Credelec e crédito pelo M-Pesa; recebido, dados e transferência pelo e-Mola.
+- **Esperado em todos:** operador, referência, saldo e hora certos; operação pelas palavras; confiança **nunca alta**.
+- **Outro operador nomeado no texto:** a família não se aplica.
+

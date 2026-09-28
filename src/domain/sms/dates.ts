@@ -50,8 +50,10 @@ export function extractDateTime(folded: string): { date: LocalDate | null; time:
     const month = MONTHS[named[2] ?? '']
     if (month) date = build(Number(named[3]), month, Number(named[1]))
   }
-  const clock = /\b([01]?\d|2[0-3])[:h]([0-5]\d)\b/.exec(folded)
-  const time = clock ? `${pad(Number(clock[1]))}:${clock[2] ?? '00'}` : null
+  const clock = /\b([01]?\d|2[0-3])[:h]([0-5]\d)(?::[0-5]\d)?\b(?: ?([ap]m)\b)?/.exec(folded)
+  const time = clock
+    ? (to24h(`${clock[1]}:${clock[2]}`, clock[3]) ?? `${pad(Number(clock[1]))}:${clock[2]}`)
+    : null
   return { date, time }
 }
 

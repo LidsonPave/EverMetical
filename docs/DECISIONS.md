@@ -323,3 +323,18 @@ Na Fase 1 da Evi (D58), a mensagem do Início é a **situação actual** (D49), 
   - saldo com o nome do operador no meio ("novo saldo M-Pesa e de 131.00MT": antes contava como um segundo valor e baixava a confiança).
 - **Privacidade das amostras:** no repositório só entram amostras com os dados pessoais trocados (nome, telefone, referência, contador), mantendo a estrutura.
 
+### D63 — Famílias de SMS por operador (sem amostra de cada tipo)
+**Implementada (2026-09-28).** O utilizador não tem SMS de todos os tipos, e os operadores não publicam exemplos em texto (só imagens). Em vez de inventar formatos completos, usa-se a **estrutura** que as amostras reais (D62) mostram.
+- **M-Pesa:** "Confirmado REF. …" com, depois da frase, "O teu novo saldo M-Pesa e de X MT" e/ou "Em caso de duvida…".
+- **e-Mola:** "ID da transacao: REF. …" com "Saldo: X MT" e "Obrigado!".
+- **O que a família dá como certo:**
+  - o operador, mesmo sem o nome no texto;
+  - a referência inteira (duplicados fiáveis);
+  - o saldo separado do valor;
+  - data e hora (AM/PM);
+  - a estrutura "de/para TELEFONE - NOME".
+- **O que continua genérico:** a frase do meio (a operação) é lida pelas palavras-chave, só nessa frase (o rodapé não conta). Foram acrescentadas as formas da 3.ª pessoa ("Enviou", "Transferiu", "Comprou") que o e-Mola usa ("Efetuou").
+- **Confiança:** uma família **nunca passa de média**. Só um template exacto (amostra real completa) chega a alta. A pessoa confirma sempre.
+- **Operadores sem nenhuma amostra** (mKesh, bancos) ficam no parser genérico. Se o texto nomeia outro operador, a estrutura do M-Pesa/e-Mola não se aplica.
+- **Ordem:** template exacto → família → genérico. Quando chegar uma amostra real de um tipo, passa a template exacto (com testes), sem apagar a família.
+

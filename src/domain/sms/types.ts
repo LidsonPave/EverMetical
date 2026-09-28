@@ -56,8 +56,13 @@ export interface AmountCandidate {
 /** Etapas 1–8: só dependem do texto (SMS §4). */
 export interface SmsExtraction {
   provider: ProviderId
-  /** Um template real do operador casou (só com amostras reais — até lá, nunca). */
+  /** Um template real do operador casou com o SMS inteiro (D62): pode chegar a confiança alta. */
   templateId: string | null
+  /**
+   * Só a estrutura do operador casou (cabeçalho, referência, data, saldo — tirados de amostras
+   * reais), com uma frase do meio ainda sem amostra (D63). Lida pelas palavras-chave; nunca alta.
+   */
+  familyId: string | null
   operation: SmsOperation
   direction: Direction
   amounts: AmountCandidate[]

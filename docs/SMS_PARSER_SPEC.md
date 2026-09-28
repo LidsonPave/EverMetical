@@ -280,10 +280,12 @@ Ver D62. Formatos com template (amostra real):
 | `mpesa.received.v1` | M-Pesa | dinheiro recebido | valor, saldo, referência, nome, telefone, data (d/m/aa), hora (AM/PM) |
 | `emola.credelec.v1` | e-Mola | Credelec | valor, saldo, referência (com pontos), data, hora; contador ignorado |
 
-Ainda sem amostra (continuam no parser genérico):
+Famílias (D63): para os tipos sem amostra, a estrutura do operador reconhece-se na mesma (`mpesa.confirmado`, `emola.id-transacao`). O operador, a referência, o saldo, a data/hora e o nome ficam certos; a operação é lida pelas palavras-chave na frase do meio; confiança no máximo média.
+
+Ainda sem template exacto:
 - M-Pesa: enviado, pagamento, Credelec, água, crédito, dados, levantamento, depósito, transferência para banco;
 - e-Mola: tudo o que não é Credelec;
 - mKesh e bancos: todos.
 
-Implementação: `templates.ts` (padrões), `providers.ts` (`detectTemplate`: o template reconhece o operador), `extract.ts` (`fromTemplate`: campos a partir dos grupos), `dates.ts` (`dateFromDmy`, `to24h`), `parties.ts` (`normalizePhone`). Testes: `templates.test.ts`.
+Implementação: `templates.ts` (padrões), `families.ts` (estruturas, D63), `providers.ts` (`detectTemplate`: o template reconhece o operador), `extract.ts` (`fromTemplate`: campos a partir dos grupos), `dates.ts` (`dateFromDmy`, `to24h`), `parties.ts` (`normalizePhone`). Testes: `templates.test.ts`.
 
