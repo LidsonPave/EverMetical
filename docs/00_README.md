@@ -18,6 +18,7 @@
 10. TESTING.md
 11. ROADMAP.md
 12. DECISIONS.md
+13. EVI_PRODUCT_SPEC.md, SMS_PARSER_SPEC.md e EVI_SMS_TEST_CASES.md (Evi e Colar SMS — proposta)
 
 ## Regra de execução
 

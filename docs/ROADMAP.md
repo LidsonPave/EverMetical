@@ -57,6 +57,15 @@ Feita (2026-09-26): Configurações (D54), tema escuro (D25), PIN e impressão d
 - restauro;
 - importação segura.
 
+## Fase 6B — Evi e Colar SMS (D58, D59)
+Primeiro inteligência e produto, depois implementação, depois testes, e só depois polimento visual.
+1. Especificação (feita em 2026-09-28, proposta): `EVI_PRODUCT_SPEC.md`, `SMS_PARSER_SPEC.md`, `EVI_SMS_TEST_CASES.md`.
+2. Evi Guide Engine + mensagens actuais com a voz da Evi + distribuição guiada.
+3. Parser genérico + ecrã Colar SMS + revisão + confirmação.
+4. Templates reais por operador, a partir de amostras anonimizadas.
+5. Correcções aprendidas.
+6. Partilhar SMS para a app (Web Share Target).
+
 ## Fase 7 — UX/UI
 Notas recolhidas nos testes do Lidson (2026-09-26), para rever no polimento:
 - deixar claro que uma meta não move dinheiro: só "Dar" põe dinheiro na categoria, e só o que existe no Por distribuir (D51);

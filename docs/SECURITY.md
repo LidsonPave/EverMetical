@@ -76,3 +76,7 @@ Se existir cloud sync:
 - modelo de ameaça;
 - política de privacidade;
 devem ser definidos antes da implementação.
+
+## 10. SMS financeiros (D59)
+
+O texto de um SMS colado vive só na memória do ecrã de revisão: nunca é guardado (IndexedDB, localStorage, cópia de segurança), nunca vai para o URL, logs, consola ou serviços externos. Guardam-se apenas os dados financeiros confirmados pela pessoa e o hash (SHA-256) da referência da transacção, para detectar duplicados. Números de telefone nas preferências aprendidas ficam como hash + versão mascarada. Detalhe em `SMS_PARSER_SPEC.md` §15.

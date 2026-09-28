@@ -28,3 +28,5 @@ Não adicionar informação apenas porque ela existe no sistema. Mostrar só as 
 
 **YNAB** é a referência para o modelo financeiro e os princípios de orçamento, não para a interface. O EverMetical deve ser mais simples e adaptado ao utilizador moçambicano.
 
+
+**A Evi sugere; tu decides.** A Evi (D58) sugere, explica, pergunta, orienta e mostra consequências. A pessoa confirma, altera, rejeita ou escolhe — sobretudo em assuntos de dinheiro. Nada é gravado sem confirmação e nenhum valor é inventado.

@@ -267,3 +267,23 @@ Mais → **Relatórios**, mês a mês (‹ Setembro de 2026 ›, desde o primeir
 - **Orçamento do mês:** distribuído, metas cumpridas ("3 de 5") e categorias com gasto a mais.
 - **Xitique** (DN10-b) e **Dívidas** (opção A, aprovada por defeito em 2026-09-26) em secções próprias, **fora** do Entrou e do Saiu: quotas pagas e recebido; pagaste, pediste emprestado, emprestaste e devolveram-te. Saldos iniciais, correcções de saldo e movimentos com data futura também não contam.
 - Barras feitas com o próprio design system (sem biblioteca de gráficos): leves, offline, com o valor sempre em texto (D43) e nos dois temas.
+
+## Evi e Colar SMS (proposta de 2026-09-28)
+
+### D58 — Evi, a assistente do EverMetical
+**Proposta — aguarda aprovação de DE1–DE12.** Especificação: `EVI_PRODUCT_SPEC.md`.
+- Na V1 é **determinística e contextual** (regras + estado real + fluxos + preferências locais), não IA generativa; offline, sem backend nem API externa.
+- Três funções: **guiar**, **explicar** (um conceito de cada vez), **ajudar a decidir** por perguntas; e dá voz ao resultado do Colar SMS.
+- Regras invioláveis: nunca inventa valores; nunca decide nem grava sem confirmação; usa só os serviços de domínio e os cálculos da D22 (nenhuma lógica financeira paralela); uma mensagem por ecrã; não distrai; tudo o que faz também se faz sem ela.
+- Aparece nos sítios de ajuda que já existem (cartão do Por distribuir, Primeiros passos, respostas depois de gravar, estados vazios), sem acrescentar uma camada de avisos (compatível com D49).
+- Voz: tu, português de Moçambique natural, ≤ 2 frases, números reais; emojis amigáveis com regras (≤ 1 por mensagem, nunca em avisos negativos, erros ou segurança; `aria-hidden`).
+
+### D59 — Colar SMS e Financial SMS Parser
+**Proposta — aguarda aprovação de DE6–DE8, DE10 e DS1–DS6.** Especificação: `SMS_PARSER_SPEC.md`; testes: `EVI_SMS_TEST_CASES.md`.
+- Copiar → colar (depois: partilhar) → interpretar → proposta → revisão → **confirmação** → serviço de domínio. Nunca grava automaticamente; nunca promete ler a caixa de SMS.
+- Parser = domínio puro, separado da Evi e da interface, em pipeline de etapas testáveis; operadores como dados (`ProviderDefinition`); templates só a partir de **amostras reais anonimizadas**; parser genérico nunca chega a confiança alta.
+- Confiança por campo (origem + certeza) e global (alta/média/baixa/nenhuma) com regras explícitas; na dúvida entre transferência, receita e despesa, pergunta.
+- Levantamento e depósito próprio = transferência; entrada de outra pessoa = receita (origem perguntada); empréstimo = Dívidas (D23); taxa = despesa separada opcional.
+- Duplicados por hash da referência e por coincidência de valor/conta/dia; transferências vistas dos dois lados não contam duas vezes.
+- Correcções aprendidas = tabela simples de preferências locais (categoria, origem, conta própria), visíveis e apagáveis nas Configurações.
+- Privacidade: o SMS nunca é guardado, registado em logs, posto no URL ou enviado; só os dados financeiros confirmados + hash da referência.
