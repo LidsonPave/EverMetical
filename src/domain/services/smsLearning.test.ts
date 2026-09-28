@@ -281,4 +281,37 @@ describe('aprendizagem local do Colar SMS (D61)', () => {
     expect(count(idOf('Saúde'))).toBe(2)
     expect(count(idOf('Necessidades médicas'))).toBe(2)
   })
+
+  it('receita: aprende a origem e a resposta à pergunta de tipo, e sugere sem responder', async () => {
+    const { context, mpesa } = await setup()
+    const received = (ref: string) =>
+      `M-Pesa: Recebeste 2.000,00MT de NOME em 27/09/2026. Ref ${ref}.`
+    for (const ref of ['R1AAA', 'R2AAA']) {
+      const prepared = await prepareSms(received(ref), context)
+      await confirmSmsImport(
+        {
+          kind: 'income',
+          amount: 200000,
+          accountId: mpesa.id,
+          origin: { originName: 'Biscates' },
+          date: '2026-09-27',
+          provider: 'mpesa',
+          refHash: prepared.refHash,
+          learning: { extraction: prepared.proposal.extraction, answeredKind: true },
+        },
+        context,
+      )
+    }
+    const biscates = (await context.database.categories.toArray()).find(
+      (category) => category.name === 'Biscates',
+    )
+    expect(
+      (await context.database.transactions.toArray()).filter((item) => item.type === 'income'),
+    ).toHaveLength(2)
+
+    const { proposal } = await prepareSms(received('R3AAA'), context)
+    expect(proposal.suggestedKind).toBe('income')
+    expect(proposal.kind.value).toBeNull()
+    expect(proposal.originId).toMatchObject({ value: biscates?.id, source: 'learned' })
+  })
 })

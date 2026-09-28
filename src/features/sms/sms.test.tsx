@@ -130,6 +130,8 @@ describe('Colar SMS (D59)', () => {
     fireEvent.change(within(form).getByLabelText('Outra origem'), { target: { value: 'Biscates' } })
     fireEvent.click(within(form).getByRole('button', { name: 'Confirmar movimento' }))
 
+    // Espera pelos Movimentos: antes disso, a frase da Evi do SMS ainda está no ecrã.
+    expect(await screen.findByRole('heading', { name: 'Movimentos' })).toBeInTheDocument()
     expect(await screen.findByRole('status')).toHaveTextContent(/O dinheiro entrou/)
     const incomes = (await context.database.transactions.toArray()).filter(
       (item) => item.type === 'income',
