@@ -161,16 +161,17 @@ describe('distribuição guiada nos Orçamentos (DE1)', () => {
     render(<RouterProvider router={router} />)
   }
 
-  async function assignedByName(context: ServiceContext) {
+  async function assignedByName(context: ServiceContext): Promise<Record<string, number>> {
     const categories = await context.database.categories.toArray()
     const assignments = await context.database.monthlyAssignments.toArray()
-    return Object.fromEntries(
-      assignments.map((item) => [
-        categories.find((category) => category.id === item.categoryId)?.name,
-        item.amount,
-      ]),
-    )
+    const result: Record<string, number> = {}
+    for (const item of assignments) {
+      const name = categories.find((category) => category.id === item.categoryId)?.name ?? '?'
+      result[name] = item.amount
+    }
+    return result
   }
+
 
   it('pergunta uma de cada vez, não deixa passar do que existe e só grava no fim', async () => {
     const context = await setup()
