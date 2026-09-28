@@ -30,6 +30,8 @@ export const DATABASE_NAME = 'evermetical'
  *            e distribuições mensais. Só acrescenta tabelas; não há dados a converter.
  * Versão 3 — Dívidas (D23). Só acrescenta a tabela `debts`.
  * Versão 4 — Xitique (D24). Só acrescenta a tabela `xitiqueGroups`.
+ * Versão 6 — Colar SMS (D59): índice `imported.refHash` em movimentos e transferências, para
+ *            detectar o mesmo SMS colado duas vezes. Só acrescenta índices.
  * Versão 5 — Tema escuro (D25). Sem tabelas novas: o tema "light" guardado por defeito antes da
  *            D25 passa a "system" (Automático), o novo valor por defeito.
  */
@@ -63,6 +65,11 @@ export function createDatabase(name: string = DATABASE_NAME): EverMeticalDatabas
           if (settings.theme === 'light') settings.theme = 'system'
         }),
     )
+  database.version(6).stores({
+    transactions:
+      'id, date, accountId, categoryId, [categoryId+date], [accountId+date], imported.refHash',
+    transfers: 'id, date, sourceAccountId, destinationAccountId, imported.refHash',
+  })
   return database
 }
 

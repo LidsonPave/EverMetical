@@ -305,3 +305,7 @@ Texto livre/chat; IA generativa; leitura automática da caixa de SMS; notificaç
 - **Entradas:** Início → **Guiar-me** / **Faço sozinho** (cada um com o que faz escrito por baixo); Orçamentos → **Guiar-me a distribuir** no cartão do Por distribuir (mês actual, com dinheiro); primeiro acesso → cartão da Evi "Já temos 5 000 MT…" com **Quero ajuda** / **Prefiro fazer sozinho**.
 - **ⓘ** "O que é o disponível?" no painel da categoria e "O que é uma meta?" na meta.
 
+
+### Fase 3 — Colar SMS genérico (2026-09-28)
+
+Ver `SMS_PARSER_SPEC.md` §17. A Evi apresenta o resultado ("Parece que compraste energia no valor de 500 MT. 📩"), faz a pergunta que falta (uma de cada vez) e, depois de confirmar, responde com a consequência nos Movimentos.

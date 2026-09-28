@@ -12,6 +12,7 @@ const ACCOUNT_TYPES: readonly { type: AccountType; label: string; name: string }
   { type: 'cash', label: 'Dinheiro vivo', name: 'Carteira' },
   { type: 'mpesa', label: 'M-Pesa', name: 'M-Pesa' },
   { type: 'emola', label: 'e-Mola', name: 'e-Mola' },
+  { type: 'mkesh', label: 'mKesh', name: 'mKesh' },
   { type: 'bank', label: 'Banco', name: 'Banco' },
   { type: 'other', label: 'Outra', name: '' },
 ]

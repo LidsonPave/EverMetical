@@ -19,6 +19,7 @@ const ACCOUNT_ICONS: Record<AccountType, LucideIcon> = {
   cash: Wallet,
   mpesa: Smartphone,
   emola: Smartphone,
+  mkesh: Smartphone,
   bank: Landmark,
   other: Wallet,
 }

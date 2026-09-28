@@ -42,7 +42,7 @@ describe('schema da base de dados', () => {
     const database = createDatabase(name)
     await database.open()
 
-    expect(database.verno).toBe(5)
+    expect(database.verno).toBe(6)
     expect(await database.settings.get('app')).toEqual(createDefaultSettings())
     database.close()
   })

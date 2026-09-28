@@ -3,7 +3,7 @@ import type { LocalDate } from '../dates'
 import { ValidationError } from '../errors'
 import type { Centavos } from '../money'
 import type { Category, CategoryType } from '../models/category'
-import type { Transaction } from '../models/transaction'
+import type { ImportedFrom, Transaction } from '../models/transaction'
 import { defaultContext, guardStorage, timestampOf, type ServiceContext } from './context'
 import { requireDate, requirePositiveAmount } from './validation'
 
@@ -15,6 +15,8 @@ export interface RecordTransactionInput {
   /** Pode ser futura: só conta quando a data chegar (DN3). */
   date: LocalDate
   note?: string
+  /** Só quando vem de um SMS confirmado (D59). */
+  imported?: ImportedFrom
 }
 
 /**
@@ -189,6 +191,11 @@ async function record(
           categoryId: category.id,
           date,
           ...(note ? { note } : {}),
+          ...(existing?.imported
+            ? { imported: existing.imported }
+            : input.imported
+              ? { imported: input.imported }
+              : {}),
           createdAt: existing?.createdAt ?? stamp,
           updatedAt: stamp,
         }

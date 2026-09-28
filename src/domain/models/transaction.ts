@@ -16,6 +16,16 @@ export interface TransactionSource {
   round?: number
 }
 
+/**
+ * Movimento criado a partir de um SMS colado (D59). Nunca guarda o texto do SMS: só o operador e
+ * o hash SHA-256 da referência da transacção, para não registar o mesmo SMS duas vezes.
+ */
+export interface ImportedFrom {
+  via: 'sms'
+  provider: string
+  refHash?: string
+}
+
 export interface Transaction {
   id: string
   type: TransactionType
@@ -28,6 +38,7 @@ export interface Transaction {
   note?: string
   /** Movimentos criados por Dívidas ou Xitique só se editam nesses módulos. */
   source?: TransactionSource
+  imported?: ImportedFrom
   createdAt: string
   updatedAt: string
 }
@@ -40,5 +51,6 @@ export interface Transfer {
   amount: Centavos
   date: LocalDate
   note?: string
+  imported?: ImportedFrom
   createdAt: string
 }

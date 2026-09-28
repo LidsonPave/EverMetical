@@ -106,12 +106,23 @@ function fields(row: Row, where: string) {
   }
 }
 
+/** Movimento vindo de um SMS (D59): só operador e hash da referência. */
+function checkImported(row: Row, label: string): void {
+  if (row.imported === undefined) return
+  const imported = row.imported
+  if (!isRecord(imported)) throw damaged(`${label}, campo imported`)
+  const f = fields(imported, `${label}, origem SMS`)
+  f.oneOf('via', ['sms'])
+  f.text('provider')
+  f.text('refHash', true)
+}
+
 const STATUS = ['active', 'archived'] as const
 
 const CHECKS: Record<TableName, (f: ReturnType<typeof fields>, row: Row) => void> = {
   accounts(f) {
     f.text('name')
-    f.oneOf('type', ['cash', 'mpesa', 'emola', 'bank', 'other'])
+    f.oneOf('type', ['cash', 'mpesa', 'emola', 'mkesh', 'bank', 'other'])
     f.oneOf('status', STATUS)
     f.integer('sortOrder')
   },
@@ -156,13 +167,15 @@ const CHECKS: Record<TableName, (f: ReturnType<typeof fields>, row: Row) => void
       s.text('refId')
       s.integer('round', true)
     }
+    checkImported(row, 'movimentos')
   },
-  transfers(f) {
+  transfers(f, row) {
     f.text('sourceAccountId')
     f.text('destinationAccountId')
     f.integer('amount')
     f.date('date')
     f.text('note', true)
+    checkImported(row, 'transferências')
   },
   monthlyAssignments(f) {
     f.text('categoryId')

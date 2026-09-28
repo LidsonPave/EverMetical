@@ -28,6 +28,8 @@ export default defineConfig([
       'react-hooks/rules-of-hooks': 'error',
       'react-hooks/exhaustive-deps': 'warn',
       'react-refresh/only-export-components': ['warn', { allowConstantExport: true }],
+      // Dados financeiros e SMS nunca vão para a consola (SECURITY.md §10, D59).
+      'no-console': 'error',
     },
   },
   prettierConfig,

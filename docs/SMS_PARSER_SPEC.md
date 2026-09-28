@@ -248,3 +248,15 @@ Como anonimizar antes de partilhar: trocar nomes por `NOME`, números de telefon
 | DS4 | Oferecer "Corrigir saldo" quando o saldo do SMS difere? | **Sim, depois de confirmar o movimento** e com confirmação própria. |
 | DS5 | Partilhar SMS para a app (Web Share Target) | **Depois do colar**, com POST. |
 | DS6 | Um SMS de cada vez na V1? | **Sim.** |
+
+## 17. Implementação
+
+### Fase 3 — Colar SMS genérico (2026-09-28)
+
+- **Domínio** (`src/domain/sms/`): `types.ts`, `normalize.ts`, `amounts.ts` (valores com moeda e papéis main/fee/balance; regra dos separadores), `dates.ts`, `parties.ts` (telefone, referência, contraparte), `keywords.ts` (operação e serviço por palavras), `providers.ts` (M-Pesa, e-Mola, mKesh, banco — **sem templates**), `extract.ts` (etapas 1–8), `proposal.ts` (etapas 9–12: contas, categoria por intenção, data, parecidos, confiança) e `present.ts` (voz da Evi e perguntas).
+- **Serviço** (`smsImportService`): `prepareSms` (proposta + hash SHA-256 da referência + duplicado; não grava) e `confirmSmsImport` (numa transacção: recusa duplicado, grava pelos serviços de sempre — `recordExpense`/`recordIncome`/`recordTransfer` — e a taxa como despesa separada).
+- **Modelo:** `AccountType` ganha `mkesh` (DE6); `Transaction.imported` e `Transfer.imported` = `{ via: 'sms', provider, refHash? }`; base de dados v6 com índice `imported.refHash`; a cópia de segurança valida o campo.
+- **Interface:** rota `/colar-sms` (ecrã inteiro). Entradas: **📩 Colar SMS** no ecrã Adicionar e nos Movimentos. Colar (botão ou à mão) → **Ler SMS** → frase da Evi → pergunta de escolha quando é preciso (recebido/enviado/depósito; "empréstimo" leva a Dívidas) → **Confirma os dados** com todos os campos editáveis e marcados ("do SMS", "sugerido", "confirma") → **Confirmar movimento** ou **Rejeitar**. Duplicado por referência bloqueia; parecido sem referência avisa. Depois de confirmar, a resposta da Evi aparece nos Movimentos (DE3).
+- **Confiança:** sem templates reais, nada passa de **média** (DS1); ambíguo ou operação desconhecida → **baixa**; sem valor ou não financeiro → **nenhuma** (registo manual).
+- **Diferenças em relação ao desenho:** a revisão não cria contas nem categorias (pede para escolher uma existente e diz qual falta) — criar a partir da revisão fica para depois; a taxa pede sempre a categoria (a aprendizagem da Fase 5 vai sugerir).
+- **Privacidade:** o texto só existe no estado do ecrã; não vai para a base, URL, consola (`no-console` no ESLint) nem cópia de segurança — há um teste que procura o texto e a referência em todas as tabelas.

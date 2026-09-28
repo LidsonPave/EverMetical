@@ -132,6 +132,10 @@ A entrada deve explicar os conceitos de forma simples. Evitar jargão não expli
 
 Mais → **Xitique**: explicação curta no topo ("todos põem a mesma quantia e, em cada volta, uma pessoa recebe tudo"). Cartão por grupo: nome, "1 000 MT por mês · 10 pessoas · pagaste 3 de 10", "Recebes 10 000 MT na 5.ª volta — 26 de Janeiro" (ou "Ainda não sabes a tua vez"), quotas atrasadas ou a próxima quota. **Novo grupo**: nome, quota, frequência (Semanal / Quinzenal / Mensal), pessoas (= voltas), data da 1.ª volta, a tua vez (pode ficar "Ainda não sei"), com pré-visualização de quanto recebes e quando; criar não mexe em dinheiro. Tocar no cartão: lista de voltas com **Paguei** (escolher a conta), **Recebi os X da minha vez** (valor corrigível; entra no Por distribuir e não é receita), escolher a vez se ainda não sabia, **Apagar (criei por engano)** sem movimentos e **Terminado ✓ · Arquivar** no fim. O Início avisa quotas atrasadas ou a vencer em até 3 dias e quando a tua vez está a 3 dias ou chegou ("Já recebeste?" → Registar).
 
+## Colar SMS (D59)
+
+📩 **Colar SMS** (Adicionar e Movimentos) → campo para colar + **Colar** + **Ler SMS** → frase da Evi → (pergunta, se for preciso) → **Confirma os dados** (tipo, valor, conta, destino, categoria/origem, data, descrição, taxa; cada campo marcado "do SMS", "sugerido" ou "confirma") → **Confirmar movimento** / **Rejeitar**. Nada é gravado antes de confirmar; o SMS não é guardado.
+
 ## Relatórios (D57)
 
 Mais → **Relatórios**: ‹ mês › no topo; cartões **Resumo de Setembro** (Entrou, Saiu, Sobrou, comparação com Agosto), **Onde gastaste** (tocar → Movimentos filtrados), **De onde veio o dinheiro**, **Últimos 6 meses**, **Orçamento de Setembro**, e, quando há, **Xitique** e **Dívidas** (fora dos totais). Sem movimentos no mês: "Ainda não há movimentos em Setembro…".

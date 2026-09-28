@@ -6,6 +6,7 @@ import { HomeScreen } from '../features/dashboard/HomeScreen'
 import { DebtsScreen } from '../features/debts/DebtsScreen'
 import { GuidedDistributionScreen } from '../features/evi/GuidedDistributionScreen'
 import { MoreScreen } from '../features/more/MoreScreen'
+import { PasteSmsScreen } from '../features/sms/PasteSmsScreen'
 import { ReportsScreen } from '../features/reports/ReportsScreen'
 import { SettingsScreen } from '../features/settings/SettingsScreen'
 import {
@@ -37,6 +38,8 @@ export const routes: RouteObject[] = [
   { path: '/editar/:id', element: <EditTransactionScreen /> },
   // Distribuição guiada com a Evi (D58).
   { path: '/distribuir', element: <GuidedDistributionScreen /> },
+  // Colar SMS (D59): o texto só vive neste ecrã.
+  { path: '/colar-sms', element: <PasteSmsScreen /> },
 ]
 
 /** Rotas com hash (D44): funcionam em qualquer alojamento estático. */

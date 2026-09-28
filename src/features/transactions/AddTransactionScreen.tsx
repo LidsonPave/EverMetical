@@ -322,7 +322,19 @@ function AddTransactionForm({ ledger, initialKind, context, editing }: AddTransa
         >
           <X aria-hidden="true" size={24} />
         </button>
-        <h1 className="text-xl font-bold">{editing ? 'Corrigir movimento' : 'Novo movimento'}</h1>
+        <h1 className="grow text-xl font-bold">
+          {editing ? 'Corrigir movimento' : 'Novo movimento'}
+        </h1>
+        {editing ? null : (
+          <Link
+            to="/colar-sms"
+            replace
+            className="flex min-h-11 items-center gap-1.5 rounded-xl px-2 text-sm font-semibold text-primary focus-visible:outline-2 focus-visible:outline-primary"
+          >
+            <span aria-hidden="true">📩</span>
+            Colar SMS
+          </Link>
+        )}
       </div>
 
       {editing ? null : (

@@ -1,0 +1,679 @@
+import { Clipboard, X } from 'lucide-react'
+import { useState, type ReactNode } from 'react'
+import { Link, useLocation, useNavigate } from 'react-router'
+import { ErrorState } from '../../components/feedback/ErrorState'
+import { Button } from '../../components/ui/Button'
+import { Chip } from '../../components/ui/Chip'
+import { isLocalDate } from '../../domain/dates'
+import type { EviEvent, EviMessage } from '../../domain/evi/types'
+import { formatMoney, formatMoneyInput, parseMoneyInput } from '../../domain/money'
+import { defaultContext, type ServiceContext } from '../../domain/services/context'
+import type { Ledger } from '../../domain/services/ledgerService'
+import {
+  confirmSmsImport,
+  prepareSms,
+  type PreparedSms,
+} from '../../domain/services/smsImportService'
+import { choiceQuestion, fieldHint, smsMessage } from '../../domain/sms/present'
+import type { Ambiguity, Field, MovementKind } from '../../domain/sms/types'
+import { EviCard } from '../evi/EviCard'
+import { EviText } from '../evi/EviText'
+import { pauseAutoLock } from '../security/autoLockPause'
+import type { TransactionNotice } from '../transactions/AddTransactionScreen'
+import { useLedger } from '../transactions/useLedger'
+
+const INPUT_CLASS =
+  'h-12 rounded-xl border border-border bg-surface px-3 focus:border-primary focus:outline-none'
+
+const KIND_LABEL: Record<MovementKind, string> = {
+  expense: 'Despesa',
+  income: 'Receita',
+  transfer: 'Transferência',
+}
+
+/** De onde veio cada valor: a pessoa vê o que foi lido e o que foi sugerido (SMS §6.1). */
+function Badge({ field }: { field: Field<unknown> }) {
+  if (field.value === null || field.source === 'user') return null
+  const label =
+    field.certainty === 'guess'
+      ? 'confirma'
+      : field.source === 'sms' || field.source === 'template'
+        ? 'do SMS'
+        : 'sugerido'
+  return (
+    <span className="rounded-full bg-primary/10 px-2 py-0.5 text-caption font-semibold text-primary">
+      {label}
+    </span>
+  )
+}
+
+function Label({
+  htmlFor,
+  children,
+  field,
+}: {
+  htmlFor?: string
+  children: ReactNode
+  field?: Field<unknown>
+}) {
+  const content = (
+    <>
+      {children} {field ? <Badge field={field} /> : null}
+    </>
+  )
+  return htmlFor ? (
+    <label htmlFor={htmlFor} className="flex items-center gap-2 text-sm font-semibold">
+      {content}
+    </label>
+  ) : (
+    <span className="flex items-center gap-2 text-sm font-semibold">{content}</span>
+  )
+}
+
+function Hint({
+  ambiguities,
+  kinds,
+}: {
+  ambiguities: readonly Ambiguity[]
+  kinds: Ambiguity['kind'][]
+}) {
+  const ambiguity = ambiguities.find((item) => kinds.includes(item.kind))
+  const text = ambiguity ? fieldHint(ambiguity) : null
+  return text ? (
+    <p className="text-sm">
+      <span className="font-semibold text-primary">Evi: </span>
+      {text}
+    </p>
+  ) : null
+}
+
+interface ReviewProps {
+  prepared: PreparedSms
+  ledger: Ledger
+  context: ServiceContext
+  onReject: () => void
+}
+
+/** Revisão da proposta (SMS §11): tudo visível e editável; só grava ao confirmar. */
+function SmsReview({ prepared, ledger, context, onReject }: ReviewProps) {
+  const navigate = useNavigate()
+  const { proposal, refHash } = prepared
+  const accounts = ledger.accounts.filter((account) => account.status === 'active')
+  const expenseCategories = ledger.categories.filter(
+    (category) => category.type === 'expense' && category.status === 'active' && !category.isSystem,
+  )
+  const origins = ledger.categories.filter(
+    (category) => category.type === 'income' && category.status === 'active',
+  )
+
+  const [kind, setKind] = useState<MovementKind | null>(proposal.kind.value)
+  const [loan, setLoan] = useState(false)
+  const [amountText, setAmountText] = useState(
+    proposal.amount.value === null ? '' : formatMoneyInput(proposal.amount.value),
+  )
+  const [accountId, setAccountId] = useState<string | null>(proposal.accountId.value)
+  const [toAccountId, setToAccountId] = useState<string | null>(proposal.toAccountId.value)
+  const [categoryId, setCategoryId] = useState<string | null>(proposal.categoryId.value)
+  const [originId, setOriginId] = useState<string | null>(null)
+  const [originName, setOriginName] = useState('')
+  const [date, setDate] = useState(proposal.date.value ?? ledger.snapshot.today)
+  const [note, setNote] = useState(proposal.description.value ?? '')
+  const [feeOn, setFeeOn] = useState(proposal.fee.value !== null)
+  const [feeCategoryId, setFeeCategoryId] = useState<string | null>(null)
+  const [edited, setEdited] = useState<ReadonlySet<string>>(new Set())
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  const touch = (name: string) => setEdited((previous) => new Set(previous).add(name))
+  const shown = <T,>(name: string, value: Field<T>): Field<T> =>
+    edited.has(name) ? { ...value, source: 'user' } : value
+
+  const amount = amountText.trim() === '' ? null : parseMoneyInput(amountText)
+  const feeAmount = proposal.fee.value
+  const choice = proposal.ambiguities
+    .map((ambiguity) => choiceQuestion(ambiguity, proposal))
+    .find((question) => question !== null)
+
+  if (loan) {
+    return (
+      <EviCard
+        message={{
+          id: 'sms.loan',
+          kind: 'feedback',
+          tone: 'neutral',
+          text: [
+            'Os empréstimos registam-se em Dívidas: assim não contam como receita nem como gasto do dia-a-dia.',
+          ],
+          actions: [{ label: 'Abrir Dívidas', intent: { type: 'navigate', to: '/mais/dividas' } }],
+          repeat: 'always',
+        }}
+      />
+    )
+  }
+
+  if (kind === null && choice) {
+    return (
+      <section
+        aria-label="Pergunta da Evi"
+        className="flex flex-col gap-3 rounded-2xl bg-primary/10 p-4"
+      >
+        <p>
+          <span className="font-semibold text-primary">Evi: </span>
+          <EviText text={choice.text} />
+        </p>
+        <div className="flex flex-col gap-2">
+          {choice.options.map((option) => (
+            <Button
+              key={option.id}
+              variant="text"
+              className="border border-primary bg-surface"
+              onClick={() => {
+                if (option.id === 'loan') {
+                  setLoan(true)
+                  return
+                }
+                setKind(option.id)
+                // O dinheiro ENTROU na conta do SMS: numa transferência, essa conta é o destino.
+                if (option.id === 'transfer' && proposal.extraction.direction === 'in') {
+                  setToAccountId(proposal.accountId.value)
+                  const cash = accounts.filter((account) => account.type === 'cash')
+                  setAccountId(
+                    proposal.extraction.operation === 'deposit' && cash.length === 1
+                      ? (cash[0]?.id ?? null)
+                      : null,
+                  )
+                }
+              }}
+            >
+              {option.label}
+            </Button>
+          ))}
+        </div>
+        <Button variant="text" onClick={onReject}>
+          Rejeitar
+        </Button>
+      </section>
+    )
+  }
+
+  const missing: string[] = []
+  if (kind === null) missing.push('o tipo')
+  if (amount === null || amount === 0) missing.push('o valor')
+  if (accountId === null) missing.push('a conta')
+  if (kind === 'transfer' && (toAccountId === null || toAccountId === accountId)) {
+    missing.push('a conta de destino')
+  }
+  if (kind === 'expense' && categoryId === null) missing.push('a categoria')
+  if (kind === 'income' && originId === null && originName.trim() === '') missing.push('a origem')
+  if (!isLocalDate(date)) missing.push('a data')
+  if (feeOn && feeAmount !== null && feeCategoryId === null) missing.push('a categoria da taxa')
+
+  const confirm = async () => {
+    if (missing.length > 0 || kind === null || amount === null || accountId === null) return
+    setSaving(true)
+    setError(null)
+    try {
+      await confirmSmsImport(
+        {
+          kind,
+          amount,
+          accountId,
+          ...(kind === 'transfer' && toAccountId ? { toAccountId } : {}),
+          ...(kind === 'expense' && categoryId ? { categoryId } : {}),
+          ...(kind === 'income'
+            ? { origin: originId ? { categoryId: originId } : { originName: originName.trim() } }
+            : {}),
+          date,
+          note,
+          ...(feeOn && feeAmount !== null && feeCategoryId
+            ? { fee: { amount: feeAmount, categoryId: feeCategoryId } }
+            : {}),
+          provider: proposal.extraction.provider,
+          refHash,
+        },
+        context,
+      )
+      const event: EviEvent =
+        kind === 'expense'
+          ? { type: 'recorded', kind, categoryId: categoryId ?? '', amount, date }
+          : kind === 'income'
+            ? { type: 'recorded', kind, amount, date }
+            : {
+                type: 'recorded',
+                kind,
+                amount,
+                date,
+                fromAccountId: accountId,
+                toAccountId: toAccountId ?? '',
+              }
+      const notice: TransactionNotice = { evi: event }
+      void navigate('/movimentos', { replace: true, state: notice })
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : 'Não foi possível guardar.')
+      setSaving(false)
+    }
+  }
+
+  const accountChips = (
+    selected: string | null,
+    onSelect: (id: string) => void,
+    exclude?: string | null,
+  ) => (
+    <div className="flex flex-wrap gap-2">
+      {accounts
+        .filter((account) => account.id !== exclude)
+        .map((account) => (
+          <Chip
+            key={account.id}
+            selected={selected === account.id}
+            onClick={() => onSelect(account.id)}
+          >
+            {account.name}
+          </Chip>
+        ))}
+    </div>
+  )
+
+  return (
+    <form
+      noValidate
+      aria-label="Rever movimento"
+      onSubmit={(event) => {
+        event.preventDefault()
+        void confirm()
+      }}
+      className="flex flex-col gap-4 rounded-2xl border border-border bg-surface p-4"
+    >
+      <h2 className="font-bold">Confirma os dados</h2>
+
+      <fieldset className="flex flex-col gap-2">
+        <legend className="mb-1">
+          <Label field={shown('kind', proposal.kind)}>Tipo</Label>
+        </legend>
+        <div className="flex flex-wrap gap-2">
+          {(Object.keys(KIND_LABEL) as MovementKind[]).map((option) => (
+            <Chip
+              key={option}
+              selected={kind === option}
+              onClick={() => {
+                setKind(option)
+                touch('kind')
+              }}
+            >
+              {KIND_LABEL[option]}
+            </Chip>
+          ))}
+        </div>
+      </fieldset>
+
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor="sms-valor" field={shown('amount', proposal.amount)}>
+          Valor
+        </Label>
+        <div className="flex items-center gap-2 rounded-xl border border-border px-3 focus-within:border-primary">
+          <input
+            id="sms-valor"
+            type="text"
+            inputMode="decimal"
+            autoComplete="off"
+            value={amountText}
+            onChange={(event) => {
+              setAmountText(event.target.value)
+              touch('amount')
+            }}
+            className="h-12 min-w-0 grow bg-transparent text-lg font-bold focus:outline-none"
+          />
+          <span className="font-semibold text-muted">MT</span>
+        </div>
+        <Hint ambiguities={proposal.ambiguities} kinds={['amount']} />
+      </div>
+
+      <fieldset className="flex flex-col gap-2">
+        <legend className="mb-1">
+          <Label field={shown('account', proposal.accountId)}>
+            {kind === 'income' ? 'Em que conta entrou?' : 'De que conta saiu?'}
+          </Label>
+        </legend>
+        {accountChips(accountId, (id) => {
+          setAccountId(id)
+          touch('account')
+        })}
+        <Hint ambiguities={proposal.ambiguities} kinds={['account']} />
+      </fieldset>
+
+      {kind === 'transfer' ? (
+        <fieldset className="flex flex-col gap-2">
+          <legend className="mb-1">
+            <Label field={shown('toAccount', proposal.toAccountId)}>Para que conta foi?</Label>
+          </legend>
+          {accountChips(
+            toAccountId,
+            (id) => {
+              setToAccountId(id)
+              touch('toAccount')
+            },
+            accountId,
+          )}
+          <p className="text-sm text-muted">Uma transferência não é receita nem despesa.</p>
+        </fieldset>
+      ) : null}
+
+      {kind === 'expense' ? (
+        <fieldset className="flex flex-col gap-2">
+          <legend className="mb-1">
+            <Label field={shown('category', proposal.categoryId)}>Em que gastaste?</Label>
+          </legend>
+          <div className="flex flex-wrap gap-2">
+            {expenseCategories.map((category) => (
+              <Chip
+                key={category.id}
+                selected={categoryId === category.id}
+                onClick={() => {
+                  setCategoryId(category.id)
+                  touch('category')
+                }}
+              >
+                {category.name}
+              </Chip>
+            ))}
+          </div>
+          <Hint ambiguities={proposal.ambiguities} kinds={['category']} />
+        </fieldset>
+      ) : null}
+
+      {kind === 'income' ? (
+        <fieldset className="flex flex-col gap-2">
+          <legend className="mb-1 text-sm font-semibold">De onde veio?</legend>
+          <div className="flex flex-wrap gap-2">
+            {origins.map((origin) => (
+              <Chip
+                key={origin.id}
+                selected={originId === origin.id}
+                onClick={() => {
+                  setOriginId(origin.id)
+                  setOriginName('')
+                }}
+              >
+                {origin.name}
+              </Chip>
+            ))}
+          </div>
+          <input
+            aria-label="Outra origem"
+            type="text"
+            placeholder="Outra origem (ex.: Biscates)"
+            value={originName}
+            onChange={(event) => {
+              setOriginName(event.target.value)
+              setOriginId(null)
+            }}
+            className={INPUT_CLASS}
+          />
+        </fieldset>
+      ) : null}
+
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor="sms-data" field={shown('date', proposal.date)}>
+          Data
+        </Label>
+        <input
+          id="sms-data"
+          type="date"
+          value={date}
+          onChange={(event) => {
+            setDate(event.target.value)
+            touch('date')
+          }}
+          className={INPUT_CLASS}
+        />
+        <Hint ambiguities={proposal.ambiguities} kinds={['date']} />
+      </div>
+
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor="sms-nota" field={shown('note', proposal.description)}>
+          Descrição
+        </Label>
+        <input
+          id="sms-nota"
+          type="text"
+          value={note}
+          onChange={(event) => {
+            setNote(event.target.value)
+            touch('note')
+          }}
+          className={INPUT_CLASS}
+        />
+      </div>
+
+      {feeAmount !== null ? (
+        <div className="flex flex-col gap-2 rounded-xl bg-background p-3">
+          <label className="flex min-h-11 items-center gap-3">
+            <input
+              type="checkbox"
+              checked={feeOn}
+              onChange={(event) => setFeeOn(event.target.checked)}
+              className="size-5 accent-primary"
+            />
+            <span className="font-semibold">
+              Registar também a taxa de {formatMoney(feeAmount)}
+            </span>
+          </label>
+          {feeOn ? (
+            <div className="flex flex-wrap gap-2" role="group" aria-label="Categoria da taxa">
+              {expenseCategories.map((category) => (
+                <Chip
+                  key={category.id}
+                  selected={feeCategoryId === category.id}
+                  onClick={() => setFeeCategoryId(category.id)}
+                >
+                  {category.name}
+                </Chip>
+              ))}
+            </div>
+          ) : null}
+        </div>
+      ) : null}
+
+      {proposal.similar ? (
+        <p className="rounded-xl bg-warning/10 p-3 text-sm">
+          <span className="font-semibold">Evi: </span>
+          já tens um movimento parecido nesse dia. Confirma que não é o mesmo antes de registar.
+        </p>
+      ) : null}
+
+      {error ? (
+        <p role="alert" className="text-sm font-medium text-danger">
+          {error}
+        </p>
+      ) : null}
+      {missing.length > 0 ? (
+        <p className="text-center text-sm text-muted">Falta: {missing.join(', ')}.</p>
+      ) : null}
+      <Button type="submit" disabled={missing.length > 0 || saving}>
+        {saving ? 'A registar…' : 'Confirmar movimento'}
+      </Button>
+      <Button variant="text" onClick={onReject}>
+        Rejeitar
+      </Button>
+    </form>
+  )
+}
+
+/**
+ * Colar SMS (D59): colar → ler → proposta com a voz da Evi → revisão → confirmar. O texto do SMS
+ * só existe na memória deste ecrã; nunca é guardado.
+ */
+export function PasteSmsScreen({ context = defaultContext }: { context?: ServiceContext }) {
+  const { state, reload } = useLedger(context)
+  const navigate = useNavigate()
+  const location = useLocation()
+  const [text, setText] = useState('')
+  const [prepared, setPrepared] = useState<PreparedSms | null>(null)
+  const [reading, setReading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  const close = () => {
+    setText('')
+    setPrepared(null)
+    if (location.key === 'default') void navigate('/movimentos')
+    else void navigate(-1)
+  }
+
+  if (state.status === 'loading') return null
+  if (state.status === 'error') {
+    return (
+      <ErrorState
+        title="Não foi possível abrir"
+        message="Os teus dados continuam guardados neste dispositivo. Tenta novamente."
+        onRetry={reload}
+      />
+    )
+  }
+  const { ledger } = state
+  const today = ledger.snapshot.today
+  const accountName = (id: string | null) =>
+    ledger.accounts.find((account) => account.id === id)?.name ?? ''
+
+  const read = async () => {
+    setReading(true)
+    setError(null)
+    try {
+      setPrepared(await prepareSms(text, context))
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : 'Não foi possível ler o SMS.')
+    } finally {
+      setReading(false)
+    }
+  }
+
+  const pasteFromClipboard = async () => {
+    try {
+      pauseAutoLock()
+      setText(await navigator.clipboard.readText())
+      setPrepared(null)
+    } catch {
+      setError('Não consegui ler a área de transferência. Mantém o dedo no campo e escolhe Colar.')
+    }
+  }
+
+  const message: EviMessage | null = prepared
+    ? smsMessage(prepared.proposal, accountName, prepared.duplicateOf, today)
+    : null
+  const blocked =
+    prepared !== null && (prepared.duplicateOf !== null || prepared.proposal.confidence === 'none')
+
+  return (
+    <div className="mx-auto flex min-h-dvh w-full max-w-xl flex-col gap-4 px-4 pt-4 pb-10">
+      <header className="flex items-center gap-2">
+        <button
+          type="button"
+          aria-label="Fechar"
+          onClick={close}
+          className="flex size-11 items-center justify-center rounded-xl focus-visible:outline-2 focus-visible:outline-primary"
+        >
+          <X aria-hidden="true" size={24} />
+        </button>
+        <h1 className="text-xl font-bold">Colar SMS</h1>
+      </header>
+
+      {prepared === null ? (
+        <>
+          <EviCard
+            message={{
+              id: 'sms.intro',
+              kind: 'empty',
+              tone: 'neutral',
+              text: [
+                'Copia o SMS do M-Pesa, e-Mola, mKesh ou do banco e cola aqui. Eu leio e mostro-te o que encontrei: nada fica registado sem confirmares.',
+              ],
+              emoji: '📩',
+              actions: [],
+              repeat: 'always',
+            }}
+          />
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="sms-texto" className="text-sm font-semibold">
+              SMS
+            </label>
+            <textarea
+              id="sms-texto"
+              rows={6}
+              maxLength={2000}
+              autoComplete="off"
+              spellCheck={false}
+              placeholder="Cola aqui o SMS"
+              value={text}
+              onChange={(event) => setText(event.target.value)}
+              className="rounded-xl border border-border bg-surface p-3 focus:border-primary focus:outline-none"
+            />
+            <p className="text-sm text-muted">
+              O SMS fica só no teu telemóvel e não é guardado: guardam-se só os dados que
+              confirmares.
+            </p>
+          </div>
+          {error ? (
+            <p role="alert" className="text-sm font-medium text-danger">
+              {error}
+            </p>
+          ) : null}
+          {typeof navigator.clipboard?.readText === 'function' ? (
+            <Button
+              variant="text"
+              className="border border-primary"
+              onClick={() => void pasteFromClipboard()}
+            >
+              <span className="inline-flex items-center gap-2">
+                <Clipboard aria-hidden="true" size={18} />
+                Colar
+              </span>
+            </Button>
+          ) : null}
+          <Button disabled={text.trim() === '' || reading} onClick={() => void read()}>
+            {reading ? 'A ler…' : 'Ler SMS'}
+          </Button>
+        </>
+      ) : (
+        <>
+          {message ? <EviCard message={message} /> : null}
+          {prepared.proposal.extraction.multiple ? (
+            <p className="text-sm">
+              <span className="font-semibold text-primary">Evi: </span>
+              parece que colaste mais do que um SMS. Confirma que estes dados são do movimento
+              certo, ou cola um de cada vez.
+            </p>
+          ) : null}
+          {blocked ? (
+            <div className="flex flex-col gap-2">
+              {prepared.duplicateOf === null ? (
+                <Link
+                  to="/adicionar"
+                  replace
+                  className="flex min-h-12 items-center justify-center rounded-2xl bg-primary px-4 font-semibold text-on-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                >
+                  Registar manualmente
+                </Link>
+              ) : null}
+              <Button
+                variant="text"
+                onClick={() => {
+                  setText('')
+                  setPrepared(null)
+                }}
+              >
+                Colar outro SMS
+              </Button>
+            </div>
+          ) : (
+            <SmsReview
+              key={prepared.refHash ?? text}
+              prepared={prepared}
+              ledger={ledger}
+              context={context}
+              onReject={close}
+            />
+          )}
+        </>
+      )}
+    </div>
+  )
+}

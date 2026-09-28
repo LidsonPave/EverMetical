@@ -127,7 +127,18 @@ export function TransactionsScreen({ context = defaultContext }: { context?: Ser
 
   return (
     <>
-      <ScreenHeader title="Movimentos" />
+      <ScreenHeader
+        title="Movimentos"
+        aside={
+          <Link
+            to="/colar-sms"
+            className="flex min-h-11 items-center gap-1.5 rounded-xl px-2 text-sm font-semibold text-primary focus-visible:outline-2 focus-visible:outline-primary"
+          >
+            <span aria-hidden="true">📩</span>
+            Colar SMS
+          </Link>
+        }
+      />
       {ledger && eviEvent ? (
         <div className="mb-4">
           <EviCard key={location.key} message={recordedFeedback(eviEvent, ledger)} />
