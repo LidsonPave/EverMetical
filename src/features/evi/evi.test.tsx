@@ -172,7 +172,6 @@ describe('distribuição guiada nos Orçamentos (DE1)', () => {
     return result
   }
 
-
   it('pergunta uma de cada vez, não deixa passar do que existe e só grava no fim', async () => {
     const context = await setup()
     renderGuided(context)
