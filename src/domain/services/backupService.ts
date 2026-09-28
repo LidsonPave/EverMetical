@@ -61,8 +61,7 @@ export async function exportBackup(
 }
 
 export type OpenedBackup =
-  | { status: 'needsPassword' }
-  | { status: 'ready'; backup: BackupFile; summary: BackupSummary }
+  { status: 'needsPassword' } | { status: 'ready'; backup: BackupFile; summary: BackupSummary }
 
 /** Lê o texto de um ficheiro de cópia. Se for protegida e não houver palavra-passe, pede-a. */
 export async function openBackup(

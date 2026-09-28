@@ -9,7 +9,10 @@ export interface NormalizedSms {
 export const SMS_MAX_LENGTH = 2000
 
 export function fold(text: string): string {
-  return text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+  return text
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
 }
 
 export function normalizeSms(input: string): NormalizedSms {
