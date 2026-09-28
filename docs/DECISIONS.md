@@ -285,8 +285,27 @@ Mais → **Relatórios**, mês a mês (‹ Setembro de 2026 ›, desde o primeir
 - Confiança por campo (origem + certeza) e global (alta/média/baixa/nenhuma) com regras explícitas; na dúvida entre transferência, receita e despesa, pergunta.
 - Levantamento e depósito próprio = transferência; entrada de outra pessoa = receita (origem perguntada); empréstimo = Dívidas (D23); taxa = despesa separada opcional.
 - Duplicados por hash da referência e por coincidência de valor/conta/dia; transferências vistas dos dois lados não contam duas vezes.
-- Correcções aprendidas = tabela simples de preferências locais (categoria, origem, conta própria), visíveis e apagáveis nas Configurações.
+- Correcções aprendidas = tabela simples de preferências locais, visíveis e apagáveis nas Configurações (regra e âmbito na D61).
 - Privacidade: o SMS nunca é guardado, registado em logs, posto no URL ou enviado; só os dados financeiros confirmados + hash da referência.
 
 ### D60 — A situação do Início não se fecha
 Na Fase 1 da Evi (D58), a mensagem do Início é a **situação actual** (D49), não uma dica: não tem "fechar" nem desaparece com "Dicas da Evi" desligadas. As dicas (`once`/`untilChange`) é que se fecham. Enquanto não existir a distribuição guiada, o único botão é o que já existia ("Distribuir dinheiro"), com uma linha a dizer o que acontece ao tocar.
+
+### D61 — Sugestões personalizadas (aprendizagem local do Colar SMS)
+**Implementada (2026-09-28), Fase 5.** Detalhe em `SMS_PARSER_SPEC.md` §12 e §17.
+- **Não é machine learning.** É uma tabela local de preferências: *padrão reconhecido → escolha da pessoa → sugestão*.
+- **O que se aprende (só chaves curtas):** comerciante/contraparte → categoria; serviço (energia, água, crédito, dados, saúde…) → categoria; contraparte → origem da receita; contraparte → resposta à pergunta de tipo (entre contas / recebi / gasto). Nunca o SMS, valores, datas, referências nem telefones (o nome da contraparte já pára no primeiro número).
+- **Regra de promoção: 2 confirmações seguidas com a mesma escolha para a mesma chave.** A 1.ª escolha é só uma observação (`streak = 1`) e não muda nada. À 2.ª escolha igual (`streak ≥ 2`) passa a ser sugerida. Se a pessoa escolher outra coisa, a preferência antiga **deixa logo de ser sugerida** e a nova recomeça em 1.
+- **Porquê 2 e "seguidas":**
+  - uma única escolha pode ser um toque errado ou um caso especial;
+  - duas escolhas iguais em dois SMS diferentes já são uma intenção repetida;
+  - pedir mais (3, 5…) obrigaria a pessoa a corrigir a mesma coisa muitas vezes, que é exactamente o que irrita;
+  - "seguidas" (e não uma contagem total) faz com que a app acompanhe as mudanças de hábito à primeira correcção, em vez de insistir numa sugestão que a pessoa acabou de recusar;
+  - o custo de um erro é baixo porque a preferência é sempre só uma sugestão visível e editável antes de confirmar.
+- **Prioridade:** preferência do comerciante > preferência do serviço > categoria pela intenção do serviço (D59). Uma preferência que aponta para uma categoria arquivada ou apagada é ignorada.
+- **Nunca decide:** só pré-selecciona um campo da revisão (marcado "Com base nas tuas escolhas anteriores.", sem mais mensagens); a pergunta de tipo continua a ser feita (a opção aprendida só vem primeiro e em destaque); nada é gravado sem **Confirmar movimento**; preferências nunca alteram movimentos já gravados.
+- **Aprende só ao confirmar** e só com as sugestões ligadas. Preparar/ler um SMS não escreve nada.
+- **Configurações → Evi → Sugestões personalizadas:** interruptor (desligar não apaga, só deixa de aprender e de usar), lista das preferências estabelecidas e **Apagar preferências aprendidas** com confirmação. "Apagar todos os dados" também as apaga.
+- **Cópia de segurança (DE10):** vão na cópia (`data.smsRules`, opcional). Ao abrir: cada regra é validada; as inválidas, as que apontam para categorias que não estão na cópia e as repetidas são ignoradas **sem fazer falhar a cópia**; uma cópia antiga sem o campo abre sem preferências. O interruptor vai nas configurações; um valor estragado volta ao por defeito (ligado).
+- **Privacidade:** tudo local (IndexedDB, tabela `smsRules`); nada vai para servidor, API ou logs.
+

@@ -61,6 +61,33 @@ async function expenses(context: ServiceContext) {
   return (await context.database.transactions.toArray()).filter((item) => item.type === 'expense')
 }
 
+/** Duas escolhas iguais confirmadas (D61) pelo mesmo caminho da app: preparar → confirmar. */
+async function learnTwice(context: ServiceContext, categoryName: string) {
+  const [category] = (await context.database.categories.toArray()).filter(
+    (item) => item.name === categoryName,
+  )
+  const [mpesa] = (await context.database.accounts.toArray()).filter(
+    (item) => item.type === 'mpesa',
+  )
+  for (const ref of ['REF901AAA', 'REF902AAA']) {
+    const prepared = await prepareSms(CREDELEC.replace('REF128ABC', ref), context)
+    await confirmSmsImport(
+      {
+        kind: 'expense',
+        amount: 50000,
+        accountId: mpesa?.id ?? '',
+        categoryId: category?.id ?? '',
+        date: '2026-09-27',
+        provider: 'mpesa',
+        refHash: prepared.refHash,
+        learning: { extraction: prepared.proposal.extraction, answeredKind: false },
+      },
+      context,
+    )
+  }
+  return category?.id ?? ''
+}
+
 describe('Colar SMS (D59)', () => {
   it('interpreta, mostra a proposta e só grava ao confirmar', async () => {
     const context = await setup()
@@ -157,5 +184,36 @@ describe('Colar SMS (D59)', () => {
       'href',
       '/adicionar',
     )
+  })
+
+  it('13: a sugestão aprendida vem escolhida, diz porquê e continua editável', async () => {
+    const context = await setup()
+    await learnTwice(context, 'Alimentação')
+    const before = (await expenses(context)).length
+    renderPaste(context)
+    await paste(CREDELEC)
+
+    const form = await screen.findByRole('form', { name: 'Rever movimento' })
+    expect(
+      within(form).getByRole('button', { name: 'Alimentação', pressed: true }),
+    ).toBeInTheDocument()
+    expect(within(form).getByText('Com base nas tuas escolhas anteriores.')).toBeInTheDocument()
+    // Nada gravado só por haver uma preferência.
+    expect(await expenses(context)).toHaveLength(before)
+
+    fireEvent.click(within(form).getByRole('button', { name: 'Energia/Água' }))
+    expect(
+      within(form).getByRole('button', { name: 'Energia/Água', pressed: true }),
+    ).toBeInTheDocument()
+    expect(within(form).queryByText('Com base nas tuas escolhas anteriores.')).toBeNull()
+
+    fireEvent.click(within(form).getByRole('button', { name: 'Confirmar movimento' }))
+    expect(await screen.findByRole('heading', { name: 'Movimentos' })).toBeInTheDocument()
+    const energia = (await context.database.categories.toArray()).find(
+      (category) => category.name === 'Energia/Água',
+    )
+    const chosen = (await expenses(context)).filter((item) => item.categoryId === energia?.id)
+    expect(chosen).toHaveLength(1)
+    expect(await expenses(context)).toHaveLength(before + 1)
   })
 })

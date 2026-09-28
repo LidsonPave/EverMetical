@@ -110,6 +110,18 @@ As voltas são calculadas (data da 1.ª volta + frequência). Não há tabela `X
 - avatar? (foto do perfil: JPEG 256×256 em data URL, só neste telemóvel)
 - onboardingAnswers?
 - preferences
+- smsLearning? (D61: sugestões personalizadas; sem valor = ligado)
+
+### SmsRule (D61)
+- id
+- kind: category | origin | movement
+- keyType: counterparty | service
+- key (nome normalizado do comerciante/contraparte, ou o serviço)
+- label (o que aparece nas Configurações)
+- value (categoryId, ou expense | income | transfer)
+- streak (confirmações seguidas com o mesmo valor; usada a partir de 2)
+- updatedAt
+Nunca guarda o SMS, valores, datas, referências nem telefones.
 
 ## Saldos
 
@@ -141,7 +153,7 @@ Cada versão:
 - pode ser testada;
 - nunca apaga dados silenciosamente.
 
-Versões: 1 configurações · 2 orçamento (D22) · 3 dívidas (D23) · 4 Xitique (D24) · 5 tema escuro (D25: `theme` "light" guardado por defeito passa a "system") · 6 Colar SMS (D59: índice `imported.refHash` em movimentos e transferências).
+Versões: 1 configurações · 2 orçamento (D22) · 3 dívidas (D23) · 4 Xitique (D24) · 5 tema escuro (D25: `theme` "light" guardado por defeito passa a "system") · 6 Colar SMS (D59: índice `imported.refHash` em movimentos e transferências) · 7 sugestões personalizadas (D61: tabela `smsRules`, índice único `[kind+keyType+key]`).
 
 ## Atomicidade
 

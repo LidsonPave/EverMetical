@@ -309,3 +309,8 @@ Texto livre/chat; IA generativa; leitura automática da caixa de SMS; notificaç
 ### Fase 3 — Colar SMS genérico (2026-09-28)
 
 Ver `SMS_PARSER_SPEC.md` §17. A Evi apresenta o resultado ("Parece que compraste energia no valor de 500 MT. 📩"), faz a pergunta que falta (uma de cada vez) e, depois de confirmar, responde com a consequência nos Movimentos.
+
+### Fase 5 — Aprendizagem local (2026-09-28)
+
+Ver D61 e `SMS_PARSER_SPEC.md` §12/§17. A Evi aprende em silêncio: não anuncia "aprendi". Quando uma sugestão vem de escolhas anteriores, a revisão mostra só "Com base nas tuas escolhas anteriores." e a pessoa continua a poder mudar tudo antes de confirmar. Controlo em Configurações → Evi → **Sugestões personalizadas**.
+

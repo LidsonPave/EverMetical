@@ -5,6 +5,7 @@ import type { Debt } from '../../domain/models/debt'
 import type { MonthlyAssignment } from '../../domain/models/monthlyAssignment'
 import type { AppSettings } from '../../domain/models/settings'
 import type { Transaction, Transfer } from '../../domain/models/transaction'
+import type { SmsRule } from '../../domain/models/smsRule'
 import type { XitiqueGroup } from '../../domain/models/xitique'
 
 export type EverMeticalDatabase = Dexie & {
@@ -17,6 +18,7 @@ export type EverMeticalDatabase = Dexie & {
   monthlyAssignments: Table<MonthlyAssignment, string>
   debts: Table<Debt, string>
   xitiqueGroups: Table<XitiqueGroup, string>
+  smsRules: Table<SmsRule, string>
 }
 
 export const DATABASE_NAME = 'evermetical'
@@ -30,6 +32,8 @@ export const DATABASE_NAME = 'evermetical'
  *            e distribuições mensais. Só acrescenta tabelas; não há dados a converter.
  * Versão 3 — Dívidas (D23). Só acrescenta a tabela `debts`.
  * Versão 4 — Xitique (D24). Só acrescenta a tabela `xitiqueGroups`.
+ * Versão 7 — Aprendizagem local do Colar SMS (D61): tabela `smsRules`, uma por
+ *            [kind+keyType+key]. Só acrescenta uma tabela.
  * Versão 6 — Colar SMS (D59): índice `imported.refHash` em movimentos e transferências, para
  *            detectar o mesmo SMS colado duas vezes. Só acrescenta índices.
  * Versão 5 — Tema escuro (D25). Sem tabelas novas: o tema "light" guardado por defeito antes da
@@ -69,6 +73,9 @@ export function createDatabase(name: string = DATABASE_NAME): EverMeticalDatabas
     transactions:
       'id, date, accountId, categoryId, [categoryId+date], [accountId+date], imported.refHash',
     transfers: 'id, date, sourceAccountId, destinationAccountId, imported.refHash',
+  })
+  database.version(7).stores({
+    smsRules: 'id, &[kind+keyType+key]',
   })
   return database
 }

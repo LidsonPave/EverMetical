@@ -111,6 +111,10 @@ export interface SmsProposal {
   toAccountId: Field<string>
   categoryId: Field<string>
   categoryIntent: CategoryIntent | null
+  /** Receita: origem sugerida só por preferência aprendida (D61); senão pergunta-se (DE8). */
+  originId: Field<string>
+  /** Resposta habitual da pessoa à pergunta de tipo (D61). Só destaca uma opção; não responde. */
+  suggestedKind: MovementKind | null
   description: Field<string>
   confidence: Confidence
   ambiguities: Ambiguity[]

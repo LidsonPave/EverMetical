@@ -1,13 +1,16 @@
 import type { LocalDate } from '../dates'
 import { ValidationError } from '../errors'
 import type { Centavos } from '../money'
-import type { ImportedFrom } from '../models/transaction'
+import type { ImportedFrom, Transaction } from '../models/transaction'
 import { webCrypto } from '../security/encoding'
 import { extractSms } from '../sms/extract'
+import { observationsFor } from '../sms/learning'
 import { buildProposal } from '../sms/proposal'
-import type { MovementKind, SmsProposal } from '../sms/types'
+import type { MovementKind, SmsExtraction, SmsProposal } from '../sms/types'
+import { APP_SETTINGS_ID } from '../models/settings'
 import { defaultContext, guardStorage, type ServiceContext } from './context'
 import { loadLedger } from './ledgerService'
+import { isSmsLearningOn, recordObservations } from './smsLearningService'
 import { recordExpense, recordIncome } from './transactionService'
 import { recordTransfer } from './transferService'
 
@@ -45,6 +48,10 @@ export async function prepareSms(
   context: ServiceContext = defaultContext,
 ): Promise<PreparedSms> {
   const ledger = await loadLedger(context)
+  const settings = await guardStorage(() => context.database.settings.get(APP_SETTINGS_ID))
+  const rules = isSmsLearningOn(settings)
+    ? await guardStorage(() => context.database.smsRules.toArray())
+    : []
   const extraction = extractSms(text)
   const proposal = buildProposal(extraction, {
     today: ledger.snapshot.today,
@@ -52,6 +59,7 @@ export async function prepareSms(
     categories: ledger.categories.filter((category) => category.status === 'active'),
     transactions: ledger.snapshot.transactions,
     transfers: ledger.snapshot.transfers,
+    rules,
   })
   const refHash = extraction.reference
     ? await referenceHash(extraction.provider, extraction.reference)
@@ -76,6 +84,11 @@ export interface ConfirmSmsInput {
   fee?: { amount: Centavos; categoryId: string }
   provider: string
   refHash: string | null
+  /**
+   * Para as sugestões personalizadas (D61): o que foi lido (só na memória) e se a pessoa respondeu
+   * à pergunta de tipo. Daqui só se guardam chaves curtas (nome/serviço), nunca o SMS.
+   */
+  learning?: { extraction: SmsExtraction; answeredKind: boolean }
 }
 
 /**
@@ -102,8 +115,16 @@ export async function confirmSmsImport(
   await guardStorage(() =>
     database.transaction(
       'rw',
-      [database.accounts, database.categories, database.transactions, database.transfers],
+      [
+        database.accounts,
+        database.categories,
+        database.transactions,
+        database.transfers,
+        database.smsRules,
+        database.settings,
+      ],
       async () => {
+        let income: Transaction | null = null
         if (input.refHash && (await findByHash(context, input.refHash))) {
           throw new ValidationError('Já registaste este movimento.')
         }
@@ -124,10 +145,23 @@ export async function confirmSmsImport(
         } else {
           const origin = input.origin
           if (!origin) throw new ValidationError('Escolhe de onde veio o dinheiro.')
-          await recordIncome(
+          income = await recordIncome(
             'categoryId' in origin
               ? { ...base, accountId: input.accountId, categoryId: origin.categoryId }
               : { ...base, accountId: input.accountId, originName: origin.originName },
+            context,
+          )
+        }
+        // Aprende em silêncio (D61) — só a escolha já confirmada, só com as sugestões ligadas.
+        const settings = await database.settings.get(APP_SETTINGS_ID)
+        if (input.learning && isSmsLearningOn(settings)) {
+          await recordObservations(
+            observationsFor(input.learning.extraction, {
+              kind: input.kind,
+              ...(input.categoryId ? { categoryId: input.categoryId } : {}),
+              ...(income?.categoryId ? { originId: income.categoryId } : {}),
+              answeredKind: input.learning.answeredKind,
+            }),
             context,
           )
         }

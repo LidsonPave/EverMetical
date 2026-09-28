@@ -114,7 +114,9 @@ function SmsReview({ prepared, ledger, context, onReject }: ReviewProps) {
   const [accountId, setAccountId] = useState<string | null>(proposal.accountId.value)
   const [toAccountId, setToAccountId] = useState<string | null>(proposal.toAccountId.value)
   const [categoryId, setCategoryId] = useState<string | null>(proposal.categoryId.value)
-  const [originId, setOriginId] = useState<string | null>(null)
+  const [originId, setOriginId] = useState<string | null>(proposal.originId.value)
+  // A pessoa respondeu à pergunta de tipo (serve para as sugestões personalizadas, D61).
+  const [answeredKind, setAnsweredKind] = useState(false)
   const [originName, setOriginName] = useState('')
   const [date, setDate] = useState(proposal.date.value ?? ledger.snapshot.today)
   const [note, setNote] = useState(proposal.description.value ?? '')
@@ -151,6 +153,14 @@ function SmsReview({ prepared, ledger, context, onReject }: ReviewProps) {
     )
   }
 
+  // A resposta habitual aparece primeiro e em destaque, mas a pessoa tem sempre de escolher.
+  const suggested = choice?.options.find((option) => option.id === proposal.suggestedKind)
+  const options = choice
+    ? [...choice.options].sort(
+        (a, b) => Number(b.id === suggested?.id) - Number(a.id === suggested?.id),
+      )
+    : []
+
   if (kind === null && choice) {
     return (
       <section
@@ -161,18 +171,24 @@ function SmsReview({ prepared, ledger, context, onReject }: ReviewProps) {
           <span className="font-semibold text-primary">Evi: </span>
           <EviText text={choice.text} />
         </p>
+        {suggested ? (
+          <p className="text-sm text-muted">
+            Com base nas tuas escolhas anteriores: {suggested.label}.
+          </p>
+        ) : null}
         <div className="flex flex-col gap-2">
-          {choice.options.map((option) => (
+          {options.map((option) => (
             <Button
               key={option.id}
-              variant="text"
-              className="border border-primary bg-surface"
+              variant={option.id === suggested?.id ? 'primary' : 'text'}
+              className={option.id === suggested?.id ? '' : 'border border-primary bg-surface'}
               onClick={() => {
                 if (option.id === 'loan') {
                   setLoan(true)
                   return
                 }
                 setKind(option.id)
+                setAnsweredKind(true)
                 // O dinheiro ENTROU na conta do SMS: numa transferência, essa conta é o destino.
                 if (option.id === 'transfer' && proposal.extraction.direction === 'in') {
                   setToAccountId(proposal.accountId.value)
@@ -230,6 +246,7 @@ function SmsReview({ prepared, ledger, context, onReject }: ReviewProps) {
             : {}),
           provider: proposal.extraction.provider,
           refHash,
+          learning: { extraction: proposal.extraction, answeredKind },
         },
         context,
       )
@@ -378,6 +395,9 @@ function SmsReview({ prepared, ledger, context, onReject }: ReviewProps) {
             ))}
           </div>
           <Hint ambiguities={proposal.ambiguities} kinds={['category']} />
+          {proposal.categoryId.source === 'learned' && !edited.has('category') ? (
+            <p className="text-sm text-muted">Com base nas tuas escolhas anteriores.</p>
+          ) : null}
         </fieldset>
       ) : null}
 
@@ -392,6 +412,7 @@ function SmsReview({ prepared, ledger, context, onReject }: ReviewProps) {
                 onClick={() => {
                   setOriginId(origin.id)
                   setOriginName('')
+                  touch('origin')
                 }}
               >
                 {origin.name}
@@ -406,9 +427,13 @@ function SmsReview({ prepared, ledger, context, onReject }: ReviewProps) {
             onChange={(event) => {
               setOriginName(event.target.value)
               setOriginId(null)
+              touch('origin')
             }}
             className={INPUT_CLASS}
           />
+          {proposal.originId.source === 'learned' && !edited.has('origin') ? (
+            <p className="text-sm text-muted">Com base nas tuas escolhas anteriores.</p>
+          ) : null}
         </fieldset>
       ) : null}
 

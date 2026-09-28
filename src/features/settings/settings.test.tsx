@@ -13,7 +13,10 @@ import { SettingsScreen } from './SettingsScreen'
 let counter = 0
 const PHOTO = 'data:image/jpeg;base64,/9j/AAAA'
 
-async function setup(photo?: string): Promise<ServiceContext> {
+async function setup(
+  photo?: string,
+  seed?: (context: ServiceContext) => Promise<unknown>,
+): Promise<ServiceContext> {
   counter += 1
   const context: ServiceContext = {
     database: createDatabase(`evermetical-ui-configuracoes-${counter}`),
@@ -21,6 +24,7 @@ async function setup(photo?: string): Promise<ServiceContext> {
     createId: () => 'id',
   }
   if (photo) await updateAvatar(photo, context)
+  if (seed) await seed(context)
   render(
     <StorageGate database={context.database}>
       <MemoryRouter>
@@ -222,5 +226,85 @@ describe('Evi nas Configurações (DE9)', () => {
     fireEvent.click(within(section).getByRole('button', { name: 'Mostrar outra vez as dicas' }))
     expect(await within(section).findByText(/as dicas que fechaste voltam/)).toBeInTheDocument()
     expect((await context.database.settings.get('app'))?.evi?.seen).toEqual({})
+  })
+})
+
+describe('Sugestões personalizadas (D61)', () => {
+  const stamp = '2026-09-26T10:00:00.000Z'
+  async function seed({ database }: ServiceContext) {
+    await database.categories.add({
+      id: 'cat-medico',
+      groupId: 'g',
+      name: 'Necessidades médicas',
+      type: 'expense',
+      icon: '',
+      status: 'active',
+      isSystem: false,
+      sortOrder: 0,
+      createdAt: stamp,
+      updatedAt: stamp,
+    })
+    await database.smsRules.bulkAdd([
+      {
+        id: 'r1',
+        kind: 'category',
+        keyType: 'counterparty',
+        key: 'farmacia x',
+        label: 'FARMACIA X',
+        value: 'cat-medico',
+        streak: 2,
+        updatedAt: stamp,
+      },
+      {
+        id: 'r2',
+        kind: 'category',
+        keyType: 'counterparty',
+        key: 'loja y',
+        label: 'LOJA Y',
+        value: 'cat-medico',
+        streak: 1,
+        updatedAt: stamp,
+      },
+    ])
+  }
+
+  it('mostra o que foi aprendido, desliga sem apagar e apaga só depois de confirmar', async () => {
+    const context = await setup(undefined, seed)
+    const section = screen.getByRole('region', { name: 'Evi, a tua assistente' })
+    const toggle = within(section).getByRole('switch', { name: 'Sugestões personalizadas' })
+    expect(toggle).toHaveAttribute('aria-checked', 'true')
+    expect(within(section).getByText(/pode guardar algumas das tuas escolhas/)).toBeInTheDocument()
+
+    // Só as preferências estabelecidas aparecem; uma observação solta não.
+    const list = await within(section).findByRole('list', { name: 'Preferências aprendidas' })
+    expect(within(list).getByText('FARMACIA X')).toBeInTheDocument()
+    expect(within(list).getByText('Necessidades médicas')).toBeInTheDocument()
+    expect(within(list).queryByText('LOJA Y')).toBeNull()
+
+    // Desligar não apaga.
+    fireEvent.click(toggle)
+    expect(
+      await within(section).findByRole('switch', {
+        name: 'Sugestões personalizadas',
+        checked: false,
+      }),
+    ).toBeInTheDocument()
+    expect((await context.database.settings.get('app'))?.smsLearning).toBe(false)
+    expect(await context.database.smsRules.count()).toBe(2)
+
+    // Apagar pede confirmação; Cancelar não apaga.
+    fireEvent.click(within(section).getByRole('button', { name: 'Apagar preferências aprendidas' }))
+    const dialog = within(section).getByRole('alertdialog', { name: 'Apagar preferências' })
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Cancelar' }))
+    expect(await context.database.smsRules.count()).toBe(2)
+
+    fireEvent.click(within(section).getByRole('button', { name: 'Apagar preferências aprendidas' }))
+    fireEvent.click(
+      within(within(section).getByRole('alertdialog')).getByRole('button', { name: 'Sim, apagar' }),
+    )
+    expect(
+      await within(section).findByText('Ainda não há preferências aprendidas.'),
+    ).toBeInTheDocument()
+    expect(await context.database.smsRules.count()).toBe(0)
   })
 })

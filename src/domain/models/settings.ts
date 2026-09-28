@@ -28,6 +28,8 @@ export interface AppSettings {
   lastBackupAt?: string
   /** O que a Evi já mostrou/foi fechado e se as dicas estão ligadas (D58, EVI §8). */
   evi?: EviState
+  /** Sugestões personalizadas do Colar SMS (D61). Sem valor = ligadas. */
+  smsLearning?: boolean
   onboardingCompleted: boolean
   /** Nome opcional do utilizador (D47 §6). */
   displayName?: string

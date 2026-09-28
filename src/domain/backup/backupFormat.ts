@@ -6,7 +6,9 @@ import type { Debt } from '../models/debt'
 import type { MonthlyAssignment } from '../models/monthlyAssignment'
 import type { AppSettings } from '../models/settings'
 import type { Transaction, Transfer } from '../models/transaction'
+import type { SmsRule } from '../models/smsRule'
 import type { XitiqueGroup } from '../models/xitique'
+import { isValidRule } from '../sms/learning'
 
 /**
  * Cópia de segurança (D56, docs/SECURITY.md §4–5): um ficheiro JSON com todas as tabelas.
@@ -26,6 +28,11 @@ export interface BackupData {
   monthlyAssignments: MonthlyAssignment[]
   debts: Debt[]
   xitiqueGroups: XitiqueGroup[]
+  /**
+   * Preferências aprendidas do Colar SMS (D61, DE10). Opcional: cópias antigas não as têm.
+   * Regras inválidas são ignoradas sem estragar o resto da cópia.
+   */
+  smsRules?: SmsRule[]
   /** Perfil e preferências; o PIN e a impressão digital nunca vão na cópia. */
   settings: AppSettings
 }
@@ -278,7 +285,29 @@ function checkSettings(value: unknown): AppSettings {
   if (value.evi !== undefined && !isEviState(value.evi)) {
     throw damaged('configurações, campo evi')
   }
-  return portableSettings({ ...(value as unknown as AppSettings), pinEnabled: false })
+  const settings = { ...(value as unknown as AppSettings), pinEnabled: false }
+  // Um interruptor estragado não estraga a cópia: volta ao valor por defeito.
+  if (typeof value.smsLearning !== 'boolean') delete settings.smsLearning
+  return portableSettings(settings)
+}
+
+/**
+ * Preferências aprendidas: fica só o que é válido e aponta para categorias que existem na cópia;
+ * uma por chave (a mais recente). Nunca faz falhar a cópia inteira (D61).
+ */
+export function sanitizeSmsRules(value: unknown, categories: readonly Category[]): SmsRule[] {
+  if (!Array.isArray(value)) return []
+  const categoryIds = new Set(categories.map((category) => category.id))
+  const byKey = new Map<string, SmsRule>()
+  for (const item of value as unknown[]) {
+    if (!isValidRule(item)) continue
+    if (item.kind !== 'movement' && !categoryIds.has(item.value)) continue
+    const key = `${item.kind}|${item.keyType}|${item.key}`
+    const previous = byKey.get(key)
+    if (!previous || previous.updatedAt <= item.updatedAt) byKey.set(key, item)
+  }
+  const ids = new Set<string>()
+  return [...byKey.values()].filter((rule) => !ids.has(rule.id) && ids.add(rule.id))
 }
 
 /** Estado da Evi (D58): só mapas de texto e o interruptor das dicas. */
@@ -313,7 +342,12 @@ export function parseBackup(value: unknown, currentSchemaVersion: number): Backu
   const raw = value.data
   if (!isRecord(raw)) throw damaged('dados')
   for (const name of BACKUP_TABLES) checkTable(name, raw[name])
-  const data = { ...(raw as unknown as BackupData), settings: checkSettings(raw.settings) }
+  const base = raw as unknown as BackupData
+  const data: BackupData = {
+    ...base,
+    settings: checkSettings(raw.settings),
+    smsRules: sanitizeSmsRules(raw.smsRules, base.categories),
+  }
   checkRelations(data)
   return {
     app: BACKUP_APP,

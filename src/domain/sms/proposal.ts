@@ -1,7 +1,9 @@
 import { addDays, daysBetween, isFutureDate, type LocalDate } from '../dates'
 import type { Account } from '../models/account'
 import type { Category } from '../models/category'
+import type { SmsRule } from '../models/smsRule'
 import type { Transaction, Transfer } from '../models/transaction'
+import { findEstablished, nameKey } from './learning'
 import { fold } from './normalize'
 import { providerById } from './providers'
 import type {
@@ -23,6 +25,8 @@ export interface ProposalContext {
   categories: readonly Category[]
   transactions: readonly Transaction[]
   transfers: readonly Transfer[]
+  /** Preferências aprendidas (D61). Vazio quando as sugestões personalizadas estão desligadas. */
+  rules?: readonly SmsRule[]
 }
 
 const OLD_DAYS = 60
@@ -181,12 +185,39 @@ export function buildProposal(extraction: SmsExtraction, context: ProposalContex
 
   // Categoria (despesas) — a origem das receitas é sempre perguntada (DE8).
   const intent = extraction.service ? INTENT_BY_SERVICE[extraction.service] : null
+  const rules = context.rules ?? []
+  const counterpartyKey = extraction.counterpartyName ? nameKey(extraction.counterpartyName) : null
+  const active = (id: string | undefined, type: Category['type']) =>
+    id !== undefined &&
+    context.categories.some(
+      (category) => category.id === id && category.type === type && category.status === 'active',
+    )
   let categoryId: Field<string> = empty()
   if (EXPENSE.has(operation)) {
+    // Preferência aprendida primeiro (comerciante, depois serviço); é só uma sugestão (D61).
+    const learned =
+      findEstablished(rules, 'category', 'counterparty', counterpartyKey) ??
+      findEstablished(rules, 'category', 'service', extraction.service)
     const category = resolveCategory(intent, context.categories)
-    if (category) categoryId = field(category.id, 'service', 'likely')
+    if (learned && active(learned.value, 'expense')) {
+      categoryId = field(learned.value, 'learned', 'likely')
+    } else if (category) categoryId = field(category.id, 'service', 'likely')
     else ambiguities.push({ kind: 'category', missingIntent: intent })
   }
+  const learnedOrigin = findEstablished(rules, 'origin', 'counterparty', counterpartyKey)
+  const originId =
+    learnedOrigin && active(learnedOrigin.value, 'income')
+      ? field(learnedOrigin.value, 'learned', 'likely')
+      : empty<string>()
+  const learnedKind = ambiguities.some((item) =>
+    ['receivedFrom', 'sentTo', 'depositBy'].includes(item.kind),
+  )
+    ? findEstablished(rules, 'movement', 'counterparty', counterpartyKey)
+    : undefined
+  const suggestedKind =
+    learnedKind && ['expense', 'income', 'transfer'].includes(learnedKind.value)
+      ? (learnedKind.value as MovementKind)
+      : null
 
   // Data.
   let date: Field<LocalDate>
@@ -233,6 +264,8 @@ export function buildProposal(extraction: SmsExtraction, context: ProposalContex
     toAccountId,
     categoryId,
     categoryIntent: intent,
+    originId,
+    suggestedKind,
     description,
     confidence,
     ambiguities,

@@ -169,25 +169,26 @@ Ecrã "Colar SMS" (ecrã inteiro, como Adicionar):
 
 ## 12. Correcções aprendidas (local, simples)
 
-Não é machine learning: é uma tabela de preferências explícitas.
+Não é machine learning: é uma tabela de preferências explícitas (D61, implementada na Fase 5).
 
 ```ts
 interface SmsRule {
   id: string
-  kind: 'category' | 'origin' | 'ownAccount' | 'operation'
-  key: string          // contraparte/comerciante/serviço normalizado, ou hash de telefone
-  label: string        // o que se mostra nas Configurações: "Farmácia X", "84•••••12"
-  value: string        // categoryId / accountId / tipo de operação
-  confirmations: number
+  kind: 'category' | 'origin' | 'movement'
+  keyType: 'counterparty' | 'service'
+  key: string      // "farmacia x" (nome sem acentos, minúsculas) ou "electricity", "health"…
+  label: string    // o que se mostra nas Configurações: "FARMACIA X", "Energia"
+  value: string    // categoryId, ou 'expense' | 'income' | 'transfer' (kind = movement)
+  streak: number   // confirmações seguidas com o mesmo valor
   updatedAt: string
 }
+// Dexie v7: smsRules: 'id, &[kind+keyType+key]'  (uma regra por chave)
 ```
 
-- Criada/actualizada **só ao confirmar** um movimento, com o que a pessoa escolheu (mudou a categoria → a regra passa a ser a nova; confirmou a sugestão → `confirmations + 1`).
-- Usada como sugestão `likely` ("Como da última vez"), nunca como decisão.
-- Telefones: guarda-se o hash e uma versão mascarada para mostrar; nomes de comerciantes em texto (não são sensíveis como o SMS).
-- Configurações → **Sugestões aprendidas**: lista, apagar uma, apagar todas. Apagar todos os dados apaga-as. Vão na cópia de segurança (DE10).
-- Se a categoria/conta de uma regra for arquivada/apagada, a regra é ignorada (e limpa na próxima escrita).
+- **Regra:** criada/actualizada **só ao confirmar** um movimento, com o que a pessoa escolheu. Mesmo valor → `streak + 1`; outro valor → passa a ser o novo com `streak = 1`. Só é usada com `streak ≥ 2` (`PROMOTE_AT`). Justificação na D61.
+- **Chaves:** comerciante/contraparte → categoria; serviço → categoria; contraparte → origem; contraparte → tipo (só quando a pessoa respondeu à pergunta de tipo). Não se aprende a conta própria nem nada por telefone na V1: o nome da contraparte nunca inclui números.
+- **Uso:** sugestão `likely` com origem `learned` ("Com base nas tuas escolhas anteriores."), nunca decisão. Comerciante antes do serviço, e ambos antes da intenção do serviço. Categoria arquivada/apagada → a regra é ignorada. O tipo aprendido não responde à pergunta: só põe essa opção primeiro e em destaque.
+- **Configurações → Evi → Sugestões personalizadas:** ligar/desligar, lista do que está estabelecido, apagar todas (com confirmação). Apagar todos os dados apaga-as. Vão na cópia de segurança (DE10), validadas uma a uma.
 
 ## 13. Extensibilidade: definição de operador
 
@@ -233,7 +234,7 @@ Como anonimizar antes de partilhar: trocar nomes por `NOME`, números de telefon
 |---|---|---|
 | Tipo de conta `mkesh` | `AccountType`, validação da cópia (D56), ícone | DE6 |
 | `Transaction.imported?: { via: 'sms'; provider: string; refHash?: string }` | modelo + Dexie v6 (índice `imported.refHash`) | duplicados |
-| Tabela `smsRules` | Dexie v6 | §12 |
+| Tabela `smsRules` | Dexie v7 (feito na Fase 5) | §12 |
 | `AppSettings.evi` | modelo | EVI §8 |
 | Cópia de segurança aceita `smsRules` e `imported` | `backupFormat` (formato 1, campos opcionais) | D56 |
 | `no-console` | ESLint | §15 |
@@ -260,3 +261,13 @@ Como anonimizar antes de partilhar: trocar nomes por `NOME`, números de telefon
 - **Confiança:** sem templates reais, nada passa de **média** (DS1); ambíguo ou operação desconhecida → **baixa**; sem valor ou não financeiro → **nenhuma** (registo manual).
 - **Diferenças em relação ao desenho:** a revisão não cria contas nem categorias (pede para escolher uma existente e diz qual falta) — criar a partir da revisão fica para depois; a taxa pede sempre a categoria (a aprendizagem da Fase 5 vai sugerir).
 - **Privacidade:** o texto só existe no estado do ecrã; não vai para a base, URL, consola (`no-console` no ESLint) nem cópia de segurança — há um teste que procura o texto e a referência em todas as tabelas.
+
+### Fase 5 — Aprendizagem local (2026-09-28)
+
+- **Domínio** (`src/domain/sms/learning.ts`): `nameKey`, `nextRule` (a regra da D61), `isEstablished`/`findEstablished`, `observationsFor` (o que se pode aprender de uma confirmação — só chaves curtas) e `isValidRule` (para a cópia). `proposal.ts` recebe `rules` e usa-as como sugestão (`categoryId`, `originId`, `suggestedKind`).
+- **Modelo:** `SmsRule` (`src/domain/models/smsRule.ts`); base de dados **v7** com a tabela `smsRules` e índice único `[kind+keyType+key]`; `AppSettings.smsLearning?: boolean` (sem valor = ligado).
+- **Serviço** (`smsLearningService`): `isSmsLearningOn`, `recordObservations` (dentro da transacção de `confirmSmsImport`), `setSmsLearning`, `deleteSmsRules`, `loadSmsPreferences`. `prepareSms` só lê as regras com as sugestões ligadas; `confirmSmsImport` só aprende depois de gravar e com as sugestões ligadas.
+- **Cópia de segurança:** `exportBackup` inclui `smsRules`; `parseBackup` usa `sanitizeSmsRules` (válidas, com categoria existente, uma por chave, ids únicos); `restoreBackup` repõe-nas.
+- **Interface:** na revisão, a categoria aprendida vem escolhida com "Com base nas tuas escolhas anteriores." (desaparece quando a pessoa muda); a pergunta de tipo mostra a opção aprendida primeiro, em destaque, com a mesma linha. Configurações → Evi → **Sugestões personalizadas**.
+- **Testes:** `learning.test.ts` (puro), `smsLearning.test.ts` (serviço, cópia, privacidade, sem rede, sem alterar movimentos), `sms.test.tsx` (sugestão aprendida editável) e `settings.test.tsx` (interruptor, lista, apagar).
+
