@@ -338,3 +338,16 @@ Na Fase 1 da Evi (D58), a mensagem do Início é a **situação actual** (D49), 
 - **Operadores sem nenhuma amostra** (mKesh, bancos) ficam no parser genérico. Se o texto nomeia outro operador, a estrutura do M-Pesa/e-Mola não se aplica.
 - **Ordem:** template exacto → família → genérico. Quando chegar uma amostra real de um tipo, passa a template exacto (com testes), sem apagar a família.
 
+### D64 — Saldo do SMS e partilhar SMS para a app (DS4, DS5)
+**Implementada (2026-09-28).**
+- **Saldo diferente (DS4):**
+  - Depois de gravar o movimento, se o SMS traz saldo e esse saldo não bate com o da app, a Evi pergunta: "Registado. O SMS diz que ficaste com X em M-Pesa, mas na app tens Y. Queres corrigir o saldo?"
+  - **Corrigir para X** usa o "Corrigir saldo" de sempre (ajuste RO-11: não é receita nem despesa). **Deixar assim** não mexe em nada.
+  - Só se compara quando o SMS é o movimento mais recente dessa conta (sem movimentos com data posterior) e a data não é futura; caso contrário, a diferença pode ser só o que veio depois.
+  - O saldo nunca é corrigido sem a segunda confirmação.
+- **Partilhar (DS5):**
+  - No manifesto, `share_target` com **POST** para `/partilhar`. O `share-target.js` (carregado pelo service worker) recebe o texto, guarda-o só na memória do service worker e redirecciona para `/#/colar-sms?partilha=1` (o URL tem só a marca, nunca o SMS).
+  - O ecrã pede o texto por mensagem (uma vez; esquecido logo e ao fim de 5 minutos), tira a marca do URL e lê o SMS. Ler não grava nada.
+  - Sem texto: "Não recebi o SMS partilhado. Copia-o e cola aqui."
+  - Só funciona com a app instalada (Android/Chrome). Com PIN, o bloqueio fica por cima e o conteúdo por baixo fica inerte.
+

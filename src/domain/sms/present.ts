@@ -1,6 +1,7 @@
 import type { EviMessage, EviText } from '../evi/types'
 import { formatDayLabel, type LocalDate } from '../dates'
 import { INTENT_LABEL } from './proposal'
+import type { Centavos } from '../money'
 import type { Ambiguity, SmsProposal } from './types'
 
 /**
@@ -189,4 +190,19 @@ export function fieldHint(ambiguity: Ambiguity): string | null {
     default:
       return null
   }
+}
+
+/** DS4: o saldo do SMS não bate com a app, depois de gravar o movimento. */
+export function balanceQuestion(check: {
+  accountName: string
+  appBalance: Centavos
+  smsBalance: Centavos
+}): EviText {
+  return [
+    'Registado. O SMS diz que ficaste com ',
+    { money: check.smsBalance },
+    ` em ${check.accountName}, mas na app tens `,
+    { money: check.appBalance },
+    '. Queres corrigir o saldo?',
+  ]
 }

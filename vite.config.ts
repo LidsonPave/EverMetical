@@ -20,6 +20,13 @@ export default defineConfig({
         start_url: '/',
         scope: '/',
         display: 'standalone',
+        // Partilhar um SMS para a app (DS5): POST, para o texto nunca aparecer no URL.
+        share_target: {
+          action: '/partilhar',
+          method: 'POST',
+          enctype: 'multipart/form-data',
+          params: { title: 'title', text: 'text' },
+        },
         // D46: barra do sistema igual ao fundo da app; ecrã de arranque em verde-petróleo (D43).
         theme_color: '#F8FAFC',
         background_color: '#002329',
@@ -47,6 +54,8 @@ export default defineConfig({
         globIgnores: ['**/inter-cyrillic*', '**/inter-greek*', '**/inter-vietnamese*'],
         navigateFallback: 'index.html',
         cleanupOutdatedCaches: true,
+        // Recebe o SMS partilhado (POST /partilhar) e entrega-o ao ecrã Colar SMS (DS5).
+        importScripts: ['share-target.js'],
         // Sem compressão do sw.js: a compressão bloqueava no Termux (D46).
         mode: 'development',
       },

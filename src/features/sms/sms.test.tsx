@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { createMemoryRouter, RouterProvider } from 'react-router'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { createDatabase } from '../../data/db/database'
 import { createAccount } from '../../domain/services/accountService'
 import type { ServiceContext } from '../../domain/services/context'
@@ -8,6 +8,9 @@ import { completeOnboarding } from '../../domain/services/onboardingService'
 import { confirmSmsImport, prepareSms } from '../../domain/services/smsImportService'
 import { TransactionsScreen } from '../transactions/TransactionsScreen'
 import { PasteSmsScreen } from './PasteSmsScreen'
+import { takeSharedSms } from './sharedSms'
+
+vi.mock('./sharedSms', () => ({ takeSharedSms: vi.fn() }))
 
 /** Textos [sintético]: parser genérico, não o formato real de nenhum operador. */
 const CREDELEC = 'M-Pesa: Compra de Credelec 500,00MT em 27/09/2026. Ref REF128ABC.'
@@ -40,14 +43,14 @@ async function setup(): Promise<ServiceContext> {
   return context
 }
 
-function renderPaste(context: ServiceContext) {
+function renderPaste(context: ServiceContext, path = '/colar-sms') {
   const router = createMemoryRouter(
     [
       { path: '/movimentos', element: <TransactionsScreen context={context} /> },
       { path: '/colar-sms', element: <PasteSmsScreen context={context} /> },
       { path: '/adicionar', element: <h1>Novo movimento</h1> },
     ],
-    { initialEntries: ['/movimentos', '/colar-sms'], initialIndex: 1 },
+    { initialEntries: ['/movimentos', path], initialIndex: 1 },
   )
   render(<RouterProvider router={router} />)
 }
@@ -217,5 +220,81 @@ describe('Colar SMS (D59)', () => {
     const chosen = (await expenses(context)).filter((item) => item.categoryId === energia?.id)
     expect(chosen).toHaveLength(1)
     expect(await expenses(context)).toHaveLength(before + 1)
+  })
+})
+
+/** [sintético] Mesmo formato genérico, com saldo e data de hoje (o SMS é o movimento mais recente). */
+const WITH_BALANCE = (balance: string) =>
+  `M-Pesa: Compra de Credelec 500,00MT em 28/09/2026. Ref REF300ABC. Saldo ${balance}MT.`
+
+describe('Colar SMS: saldo do SMS (DS4)', () => {
+  async function confirmWithBalance(balance: string) {
+    const context = await setup()
+    renderPaste(context)
+    await paste(WITH_BALANCE(balance))
+    const form = await screen.findByRole('form', { name: 'Rever movimento' })
+    fireEvent.click(within(form).getByRole('button', { name: 'Confirmar movimento' }))
+    return context
+  }
+
+  async function adjustments(context: ServiceContext) {
+    return (await context.database.transactions.toArray()).filter(
+      (item) => item.type === 'adjustment',
+    )
+  }
+
+  it('saldo diferente: a Evi pergunta; "Corrigir" faz um ajuste com a diferença', async () => {
+    // M-Pesa abriu com 3 000 MT; depois da compra a app tem 2 500 MT; o SMS diz 2 000 MT.
+    const context = await confirmWithBalance('2.000,00')
+    const question = await screen.findByRole('region', { name: 'Saldo do SMS' })
+    expect(question).toHaveTextContent(
+      /O SMS diz que ficaste com 2\s000\sMT em M-Pesa, mas na app tens 2\s500\sMT/,
+    )
+    // O movimento já foi gravado; o ajuste ainda não.
+    expect(await expenses(context)).toHaveLength(1)
+    expect(await adjustments(context)).toHaveLength(0)
+
+    fireEvent.click(within(question).getByRole('button', { name: /Corrigir para 2\s000\sMT/ }))
+    expect(await screen.findByRole('heading', { name: 'Movimentos' })).toBeInTheDocument()
+    const [adjustment] = await adjustments(context)
+    expect(adjustment?.amount).toBe(-50000)
+  })
+
+  it('"Deixar assim" não mexe no saldo', async () => {
+    const context = await confirmWithBalance('2.000,00')
+    const question = await screen.findByRole('region', { name: 'Saldo do SMS' })
+    fireEvent.click(within(question).getByRole('button', { name: 'Deixar assim' }))
+    expect(await screen.findByRole('heading', { name: 'Movimentos' })).toBeInTheDocument()
+    expect(await adjustments(context)).toHaveLength(0)
+  })
+
+  it('saldo igual: segue directo para os Movimentos, sem perguntar', async () => {
+    const context = await confirmWithBalance('2.500,00')
+    expect(await screen.findByRole('heading', { name: 'Movimentos' })).toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Saldo do SMS' })).toBeNull()
+    expect(await adjustments(context)).toHaveLength(0)
+  })
+})
+
+describe('Colar SMS: partilhado a partir das mensagens (DS5)', () => {
+  it('lê o SMS partilhado e mostra a proposta; nada fica gravado sem confirmar', async () => {
+    vi.mocked(takeSharedSms).mockResolvedValueOnce(CREDELEC)
+    const context = await setup()
+    renderPaste(context, '/colar-sms?partilha=1')
+
+    expect(await screen.findByRole('form', { name: 'Rever movimento' })).toBeInTheDocument()
+    expect(screen.getAllByRole('status')[0]).toHaveTextContent(/Parece que compraste energia/)
+    expect(takeSharedSms).toHaveBeenCalledTimes(1)
+    expect(await expenses(context)).toHaveLength(0)
+  })
+
+  it('sem SMS partilhado: diz para copiar e colar', async () => {
+    vi.mocked(takeSharedSms).mockResolvedValueOnce(null)
+    const context = await setup()
+    renderPaste(context, '/colar-sms?partilha=1')
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Não recebi o SMS partilhado. Copia-o e cola aqui.',
+    )
+    expect(screen.getByLabelText('SMS')).toHaveValue('')
   })
 })

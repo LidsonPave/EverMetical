@@ -7,7 +7,8 @@ import { exportBackup, openBackup } from './backupService'
 import type { ServiceContext } from './context'
 import { loadLedger } from './ledgerService'
 import { completeOnboarding } from './onboardingService'
-import { confirmSmsImport, prepareSms } from './smsImportService'
+import { checkSmsBalance, confirmSmsImport, prepareSms } from './smsImportService'
+import { recordExpense } from './transactionService'
 
 /** Textos [sintético]: parser genérico. */
 const CREDELEC = 'M-Pesa: Compra de Credelec 500,00MT em 27/09/2026. Ref REF128ABC.'
@@ -175,5 +176,45 @@ describe('Colar SMS: preparar e confirmar (D59)', () => {
     if (opened.status !== 'ready') throw new Error('devia abrir')
     const expense = opened.backup.data.transactions.find((item) => item.type === 'expense')
     expect(expense?.imported?.refHash).toBe(prepared.refHash)
+  })
+})
+
+describe('saldo do SMS depois de confirmar (DS4)', () => {
+  it('diferente: devolve os dois saldos; igual: nada', async () => {
+    const { context, mpesa } = await setup()
+    // A app tem 3 000 MT na M-Pesa (saldo inicial de hoje).
+    expect(
+      await checkSmsBalance(
+        { accountId: mpesa.id, smsBalance: 280000, date: '2026-09-28' },
+        context,
+      ),
+    ).toEqual({
+      accountId: mpesa.id,
+      accountName: 'M-Pesa',
+      appBalance: 300000,
+      smsBalance: 280000,
+    })
+    expect(
+      await checkSmsBalance(
+        { accountId: mpesa.id, smsBalance: 300000, date: '2026-09-28' },
+        context,
+      ),
+    ).toBeNull()
+  })
+
+  it('não compara quando há movimentos depois do SMS, nem com datas futuras; não grava nada', async () => {
+    const { context, mpesa, idOf } = await setup()
+    await recordExpense(
+      { accountId: mpesa.id, categoryId: idOf('Comunicação'), amount: 1000, date: '2026-09-28' },
+      context,
+    )
+    const before = await context.database.transactions.count()
+    expect(
+      await checkSmsBalance({ accountId: mpesa.id, smsBalance: 1, date: '2026-09-27' }, context),
+    ).toBeNull()
+    expect(
+      await checkSmsBalance({ accountId: mpesa.id, smsBalance: 1, date: '2026-09-30' }, context),
+    ).toBeNull()
+    expect(await context.database.transactions.count()).toBe(before)
   })
 })

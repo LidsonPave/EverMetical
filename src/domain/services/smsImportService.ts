@@ -1,3 +1,4 @@
+import { calculateAccountBalances } from '../budget/calculateBudget'
 import type { LocalDate } from '../dates'
 import { ValidationError } from '../errors'
 import type { Centavos } from '../money'
@@ -181,4 +182,48 @@ export async function confirmSmsImport(
       },
     ),
   )
+}
+
+export interface SmsBalanceCheck {
+  accountId: string
+  accountName: string
+  appBalance: Centavos
+  smsBalance: Centavos
+}
+
+/**
+ * Depois de confirmar (DS4): o saldo que o SMS diz bate com o da app? Só compara quando este SMS é
+ * o movimento mais recente dessa conta (senão a diferença pode ser só o que veio depois). Não grava
+ * nada: corrigir é outra confirmação, pelo "Corrigir saldo" de sempre (RO-11).
+ */
+export async function checkSmsBalance(
+  input: { accountId: string; smsBalance: Centavos; date: LocalDate },
+  context: ServiceContext = defaultContext,
+): Promise<SmsBalanceCheck | null> {
+  const ledger = await loadLedger(context)
+  const account = ledger.accounts.find(
+    (item) => item.id === input.accountId && item.status === 'active',
+  )
+  if (!account) return null
+  const { today, transactions, transfers } = ledger.snapshot
+  if (input.date > today) return null
+  const after = (date: LocalDate) => date > input.date && date <= today
+  const later =
+    transactions.some((item) => item.accountId === account.id && after(item.date)) ||
+    transfers.some(
+      (item) =>
+        (item.sourceAccountId === account.id || item.destinationAccountId === account.id) &&
+        after(item.date),
+    )
+  if (later) return null
+  const appBalance =
+    calculateAccountBalances({ today, transactions, transfers, assignments: [] }).get(account.id) ??
+    0
+  if (appBalance === input.smsBalance) return null
+  return {
+    accountId: account.id,
+    accountName: account.name,
+    appBalance,
+    smsBalance: input.smsBalance,
+  }
 }

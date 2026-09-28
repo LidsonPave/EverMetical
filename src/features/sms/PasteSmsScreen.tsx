@@ -1,5 +1,5 @@
 import { Clipboard, X } from 'lucide-react'
-import { useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { ErrorState } from '../../components/feedback/ErrorState'
 import { Button } from '../../components/ui/Button'
@@ -9,18 +9,22 @@ import type { EviEvent, EviMessage } from '../../domain/evi/types'
 import { formatMoney, formatMoneyInput, parseMoneyInput } from '../../domain/money'
 import { defaultContext, type ServiceContext } from '../../domain/services/context'
 import type { Ledger } from '../../domain/services/ledgerService'
+import { adjustAccountBalance } from '../../domain/services/accountService'
 import {
+  checkSmsBalance,
   confirmSmsImport,
   prepareSms,
   type PreparedSms,
+  type SmsBalanceCheck,
 } from '../../domain/services/smsImportService'
-import { choiceQuestion, fieldHint, smsMessage } from '../../domain/sms/present'
+import { balanceQuestion, choiceQuestion, fieldHint, smsMessage } from '../../domain/sms/present'
 import type { Ambiguity, Field, MovementKind } from '../../domain/sms/types'
 import { EviCard } from '../evi/EviCard'
 import { EviText } from '../evi/EviText'
 import { pauseAutoLock } from '../security/autoLockPause'
 import type { TransactionNotice } from '../transactions/AddTransactionScreen'
 import { useLedger } from '../transactions/useLedger'
+import { takeSharedSms } from './sharedSms'
 
 const INPUT_CLASS =
   'h-12 rounded-xl border border-border bg-surface px-3 focus:border-primary focus:outline-none'
@@ -125,6 +129,11 @@ function SmsReview({ prepared, ledger, context, onReject }: ReviewProps) {
   const [edited, setEdited] = useState<ReadonlySet<string>>(new Set())
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  // Depois de gravar: o saldo do SMS não bate com a app (DS4).
+  const [balance, setBalance] = useState<{
+    check: SmsBalanceCheck
+    notice: TransactionNotice
+  } | null>(null)
 
   const touch = (name: string) => setEdited((previous) => new Set(previous).add(name))
   const shown = <T,>(name: string, value: Field<T>): Field<T> =>
@@ -135,6 +144,49 @@ function SmsReview({ prepared, ledger, context, onReject }: ReviewProps) {
   const choice = proposal.ambiguities
     .map((ambiguity) => choiceQuestion(ambiguity, proposal))
     .find((question) => question !== null)
+
+  if (balance) {
+    const done = () => void navigate('/movimentos', { replace: true, state: balance.notice })
+    const fix = async () => {
+      setSaving(true)
+      setError(null)
+      try {
+        await adjustAccountBalance(
+          { accountId: balance.check.accountId, actualBalance: balance.check.smsBalance },
+          context,
+        )
+        done()
+      } catch (caught) {
+        setError(caught instanceof Error ? caught.message : 'Não foi possível corrigir o saldo.')
+        setSaving(false)
+      }
+    }
+    return (
+      <section
+        aria-label="Saldo do SMS"
+        className="flex flex-col gap-3 rounded-2xl bg-primary/10 p-4"
+      >
+        <p>
+          <span className="font-semibold text-primary">Evi: </span>
+          <EviText text={balanceQuestion(balance.check)} />
+        </p>
+        <p className="text-sm text-muted">
+          A diferença fica registada como ajuste do saldo: não conta como receita nem como despesa.
+        </p>
+        {error ? (
+          <p role="alert" className="text-sm font-medium text-danger">
+            {error}
+          </p>
+        ) : null}
+        <Button disabled={saving} onClick={() => void fix()}>
+          {saving ? 'A corrigir…' : `Corrigir para ${formatMoney(balance.check.smsBalance)}`}
+        </Button>
+        <Button variant="text" disabled={saving} onClick={done}>
+          Deixar assim
+        </Button>
+      </section>
+    )
+  }
 
   if (loan) {
     return (
@@ -264,6 +316,22 @@ function SmsReview({ prepared, ledger, context, onReject }: ReviewProps) {
                 toAccountId: toAccountId ?? '',
               }
       const notice: TransactionNotice = { evi: event }
+      // O SMS fala do saldo da conta do operador: só se ela entrou neste movimento.
+      const smsAccount = proposal.accountId.value
+      const smsBalance = proposal.balance.value
+      const check =
+        smsAccount !== null &&
+        smsBalance !== null &&
+        (smsAccount === accountId || (kind === 'transfer' && smsAccount === toAccountId))
+          ? await checkSmsBalance({ accountId: smsAccount, smsBalance, date }, context).catch(
+              () => null,
+            )
+          : null
+      if (check) {
+        setBalance({ check, notice })
+        setSaving(false)
+        return
+      }
       void navigate('/movimentos', { replace: true, state: notice })
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : 'Não foi possível guardar.')
@@ -537,10 +605,37 @@ export function PasteSmsScreen({ context = defaultContext }: { context?: Service
   const [reading, setReading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
+  // Partilhado a partir das mensagens (DS5): o texto vem do service worker, nunca do URL.
+  const shareRequested = new URLSearchParams(location.search).get('partilha') === '1'
+  const [sharing, setSharing] = useState(shareRequested)
+  const shareTaken = useRef(false)
+  useEffect(() => {
+    if (!shareRequested || shareTaken.current) return
+    shareTaken.current = true
+    void navigate('/colar-sms', { replace: true })
+    void (async () => {
+      const shared = await takeSharedSms()
+      if (shared === null) {
+        setError('Não recebi o SMS partilhado. Copia-o e cola aqui.')
+        setSharing(false)
+        return
+      }
+      setText(shared)
+      try {
+        setPrepared(await prepareSms(shared, context))
+      } catch (caught) {
+        setError(caught instanceof Error ? caught.message : 'Não foi possível ler o SMS.')
+      } finally {
+        setSharing(false)
+      }
+    })()
+  }, [shareRequested, navigate, context])
+
   const close = () => {
     setText('')
     setPrepared(null)
-    if (location.key === 'default') void navigate('/movimentos')
+    // Aberto por partilha: não há ecrã da app para onde voltar.
+    if (location.key === 'default' || shareTaken.current) void navigate('/movimentos')
     else void navigate(-1)
   }
 
@@ -601,7 +696,11 @@ export function PasteSmsScreen({ context = defaultContext }: { context?: Service
         <h1 className="text-xl font-bold">Colar SMS</h1>
       </header>
 
-      {prepared === null ? (
+      {prepared === null && sharing ? (
+        <p role="status" className="text-muted">
+          A receber o SMS partilhado…
+        </p>
+      ) : prepared === null ? (
         <>
           <EviCard
             message={{

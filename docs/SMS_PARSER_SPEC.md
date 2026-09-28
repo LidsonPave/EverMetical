@@ -289,3 +289,7 @@ Ainda sem template exacto:
 
 Implementação: `templates.ts` (padrões), `families.ts` (estruturas, D63), `providers.ts` (`detectTemplate`: o template reconhece o operador), `extract.ts` (`fromTemplate`: campos a partir dos grupos), `dates.ts` (`dateFromDmy`, `to24h`), `parties.ts` (`normalizePhone`). Testes: `templates.test.ts`.
 
+### DS4 e DS5 — Saldo do SMS e partilhar (2026-09-28)
+
+Ver D64. `checkSmsBalance` (smsImportService) + passo "Saldo do SMS" na revisão; `public/share-target.js` + `share_target` no manifesto + `sharedSms.ts` (pede o texto ao service worker). Testes em `smsImport.test.ts` e `sms.test.tsx`.
+
