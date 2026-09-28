@@ -141,6 +141,25 @@ Formato: **Entrada** → **Esperado do parser** → **Evi / interface** → **Re
 | G13 | Mesmo erro de validação duas vezes | a Evi explica o campo |
 | G14 | Apagar todos os dados | estado da Evi limpo; boas-vindas voltam a aparecer |
 
-## 4. Templates reais (a preencher com amostras)
+## 4. Templates reais
 
 Para cada template (`mpesa.sent.v1`, …): a amostra anonimizada, o resultado esperado de cada campo e um caso "quase igual" que **não** deve casar. Nenhum template entra sem estes três testes.
+
+### R1 — `mpesa.received.v1` (amostra real, anonimizada)
+`Confirmado ABC1DEF23G4. Recebeste 130.00MT de 258840000000 - NOME aos 28/9/26 as 11:09 AM. O teu novo saldo M-Pesa e de 131.00MT. Em caso de duvida, liga 100. M-Pesa e facil!`
+- **Esperado:**
+  - valor 130 MT; saldo 131 MT (não é um segundo valor);
+  - nome NOME; telefone 840000000 (só na memória); referência ABC1DEF23G4;
+  - data 2026-09-28, 11:09 (PM → 23:09; 12 AM → 00:05);
+  - conta M-Pesa; pergunta "entre contas tuas ou de outra pessoa?" com o nome; confiança média.
+- **Quase igual que não casa:** "Transferiste … para …" → parser genérico.
+
+### R2 — `emola.credelec.v1` (amostra real, anonimizada)
+`ID da transacao: BP260926.0947.X00000. Efetuou o pagamento Credelec com um valor de 10 MT para o contador 00000000000 as 09:47:48 26/09/2026. Saldo: 0.50 MT. Obrigado!`
+- **Esperado:**
+  - operador e-Mola (pelo formato); despesa de energia 10 MT; saldo 0,50 MT;
+  - referência inteira BP260926.0947.X00000 (duas compras no mesmo dia não são duplicados);
+  - data 2026-09-26, 09:47; contador nunca guardado;
+  - com conta e-Mola e categoria de energia: confiança **alta**; sem conta e-Mola: pergunta a conta, confiança média.
+- **Quase igual que não casa:** "FIPAG" em vez de "Credelec", ou SMS cortado → parser genérico, nunca alta.
+

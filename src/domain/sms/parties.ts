@@ -1,10 +1,18 @@
 /** Etapa 6 — contraparte, telefone e referência (SMS §4). Ficam só na memória. */
 
-const PHONE = /(?:\+?258[\s-]?)?\b(8[2-7]\d{7})\b/
+// "84 123 4567" com ou sem 258 à frente, colado ("258841234567") ou separado ("+258 84…").
+const PHONE = /(?:\+?\b258[\s-]?|\b)(8[2-7]\d{7})\b/
 
 /** Número moçambicano (9 dígitos, começa por 82–87). */
 export function extractPhone(text: string): string | null {
   return PHONE.exec(text)?.[1] ?? null
+}
+
+/** Os 9 dígitos do número, sem o 258; `null` se não for um número moçambicano. */
+export function normalizePhone(value: string): string | null {
+  const digits = value.replace(/\D/g, '')
+  const local = digits.length === 12 && digits.startsWith('258') ? digits.slice(3) : digits
+  return /^8[2-7]\d{7}$/.test(local) ? local : null
 }
 
 /** "84•••••12": para mostrar sem expor o número inteiro. */
@@ -12,13 +20,15 @@ export function maskPhone(phone: string): string {
   return `${phone.slice(0, 2)}•••••${phone.slice(-2)}`
 }
 
+// A referência pode ter pontos no meio (e-Mola: "BP260926.0947.X00000"); o ponto final da frase
+// não conta.
 const REFERENCE_KEY =
-  /\b(?:ref(?:erencia)?|id(?: da transacao)?|transacao|codigo|txn|tid)\.?\s*(?:n[.ºo]*\s*)?[:#-]?\s*([a-z0-9]{6,20})\b/i
+  /\b(?:ref(?:erencia)?|id(?: da transacao)?|transacao|codigo|txn|tid)\.?\s*(?:n[.ºo]*\s*)?[:#-]?\s*([a-z0-9]+(?:\.[a-z0-9]+)*)\b/i
 
 /** Código da transacção: depois de "Ref", "ID", "Transação"… ou um código de letras e números. */
 export function extractReference(text: string, folded: string): string | null {
   const keyed = REFERENCE_KEY.exec(folded)
-  if (keyed?.[1] && /\d/.test(keyed[1])) {
+  if (keyed?.[1] && /\d/.test(keyed[1]) && keyed[1].length >= 6 && keyed[1].length <= 30) {
     const start = keyed.index + keyed[0].length - keyed[1].length
     return text.slice(start, start + keyed[1].length).toUpperCase()
   }

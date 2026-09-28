@@ -53,8 +53,9 @@ export function parseSmsAmount(token: string): { value: Centavos; ambiguous: boo
 }
 
 const FEE_WORDS = /(taxa|comissao|custo|tarifa|encargo)s?\W{0,3}(?:de\W{0,3})?$/
+// "Saldo: 0.50 MT", "novo saldo M-Pesa e de 131.00MT" (o nome do operador pode vir no meio).
 const BALANCE_WORDS =
-  /(saldo|disponivel)(?: actual| atual| novo| e)?\W{0,3}(?:de\W{0,3}|e\W{0,3})?$/
+  /(saldo|disponivel)(?: actual| atual| novo)?(?: (?:m-?pesa|e-?mola|m-?kesh))?(?: e)?\W{0,3}(?:de\W{0,3}|e\W{0,3})?$/
 
 /** Todos os valores com moeda e o papel de cada um, pelas palavras que vêm antes. */
 export function extractAmounts(text: string, folded: string): AmountCandidate[] {

@@ -309,3 +309,17 @@ Na Fase 1 da Evi (D58), a mensagem do Início é a **situação actual** (D49), 
 - **Cópia de segurança (DE10):** vão na cópia (`data.smsRules`, opcional). Ao abrir: cada regra é validada; as inválidas, as que apontam para categorias que não estão na cópia e as repetidas são ignoradas **sem fazer falhar a cópia**; uma cópia antiga sem o campo abre sem preferências. O interruptor vai nas configurações; um valor estragado volta ao por defeito (ligado).
 - **Privacidade:** tudo local (IndexedDB, tabela `smsRules`); nada vai para servidor, API ou logs.
 
+### D62 — Primeiros templates reais de operadores (Fase 4, início)
+**Implementada (2026-09-28)** com as duas primeiras amostras reais enviadas pelo utilizador. A Fase 4 continua aberta: cada novo formato só entra com uma amostra real.
+- **Templates:** `mpesa.received.v1` (M-Pesa, dinheiro recebido) e `emola.credelec.v1` (e-Mola, compra de Credelec). Ficam em `src/domain/sms/templates.ts`, com a estrutura exacta da amostra.
+- **Tolerância mínima e explícita:** maiúsculas/minúsculas, acentos que alguns telemóveis mostram ("é", "às", "transação") e espaços. Qualquer outra diferença → não casa → parser genérico.
+- **Com template,** todos os campos vêm dos grupos do padrão (valor, saldo, taxa, referência, nome, telefone, data d/m/a, hora com AM/PM → 24 h). Os campos ficam `certain` e a confiança pode ser **alta** quando nada fica em dúvida (DS1). Se um valor do template não fizer sentido, vale o genérico.
+- **O operador reconhece-se pelo formato** quando o SMS não traz o nome (o e-Mola do Credelec não diz "e-Mola").
+- **Dinheiro recebido continua a perguntar** "entre contas tuas ou de outra pessoa?" (P3): o SMS não diz se o remetente és tu noutra conta. A pergunta agora diz o nome ("Recebeste 130 MT de NOME…"), e a resposta aprendida (D61) vem em destaque.
+- **O número do contador** (Credelec) é reconhecido pelo padrão, mas nunca é usado nem guardado.
+- **Melhorias ao parser genérico tiradas das amostras:**
+  - telefone colado ao 258 ("258841234567");
+  - referência com pontos (e-Mola "BP260926.0947.X00000": antes ficava só "BP260926", que é a data, e duas compras no mesmo dia seriam tomadas por duplicados);
+  - saldo com o nome do operador no meio ("novo saldo M-Pesa e de 131.00MT": antes contava como um segundo valor e baixava a confiança).
+- **Privacidade das amostras:** no repositório só entram amostras com os dados pessoais trocados (nome, telefone, referência, contador), mantendo a estrutura.
+

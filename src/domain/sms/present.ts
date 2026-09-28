@@ -81,7 +81,9 @@ export function smsMessage(
       text = ['Parece ser um pagamento de ', ...value, `${who}.`]
       break
     case 'received':
-      text = ['Encontrei uma entrada de ', ...value, '.']
+      text = extraction.counterpartyName
+        ? ['Recebeste ', ...value, ` de ${extraction.counterpartyName}.`]
+        : ['Encontrei uma entrada de ', ...value, '.']
       break
     case 'sent':
       text = [
@@ -126,8 +128,9 @@ export function choiceQuestion(ambiguity: Ambiguity, proposal: SmsProposal): Cho
     case 'receivedFrom':
       return {
         text: [
-          'Encontrei uma entrada de ',
-          ...value,
+          ...(proposal.extraction.counterpartyName
+            ? ['Recebeste ', ...value, ` de ${proposal.extraction.counterpartyName}`]
+            : ['Encontrei uma entrada de ', ...value]),
           '. Foi entre duas contas tuas ou recebeste dinheiro de outra pessoa?',
         ],
         options: [

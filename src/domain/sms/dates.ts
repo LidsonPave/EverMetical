@@ -54,3 +54,24 @@ export function extractDateTime(folded: string): { date: LocalDate | null; time:
   const time = clock ? `${pad(Number(clock[1]))}:${clock[2] ?? '00'}` : null
   return { date, time }
 }
+
+/** "28/9/26" ou "26/09/2026" (dia/mês/ano, como nos SMS de Moçambique). */
+export function dateFromDmy(value: string): LocalDate | null {
+  const parts = /^(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})$/.exec(value.trim())
+  return parts ? build(Number(parts[3]), Number(parts[2]), Number(parts[1])) : null
+}
+
+/** "11:09" + "PM" → "23:09"; "12:05 AM" → "00:05". Sem AM/PM, fica como está. */
+export function to24h(clock: string, ampm?: string): string | null {
+  const parts = /^(\d{1,2}):(\d{2})$/.exec(clock.trim())
+  if (!parts) return null
+  let hour = Number(parts[1])
+  const minute = Number(parts[2])
+  const suffix = ampm?.toUpperCase()
+  if (suffix === 'AM' || suffix === 'PM') {
+    if (hour < 1 || hour > 12) return null
+    hour = (hour % 12) + (suffix === 'PM' ? 12 : 0)
+  }
+  if (hour > 23 || minute > 59) return null
+  return `${pad(hour)}:${pad(minute)}`
+}

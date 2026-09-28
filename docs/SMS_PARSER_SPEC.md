@@ -271,3 +271,19 @@ Como anonimizar antes de partilhar: trocar nomes por `NOME`, números de telefon
 - **Interface:** na revisão, a categoria aprendida vem escolhida com "Com base nas tuas escolhas anteriores." (desaparece quando a pessoa muda); a pergunta de tipo mostra a opção aprendida primeiro, em destaque, com a mesma linha. Configurações → Evi → **Sugestões personalizadas**.
 - **Testes:** `learning.test.ts` (puro), `smsLearning.test.ts` (serviço, cópia, privacidade, sem rede, sem alterar movimentos), `sms.test.tsx` (sugestão aprendida editável) e `settings.test.tsx` (interruptor, lista, apagar).
 
+### Fase 4 — Templates reais (em curso, 2026-09-28)
+
+Ver D62. Formatos com template (amostra real):
+
+| Template | Operador | Operação | Campos |
+|---|---|---|---|
+| `mpesa.received.v1` | M-Pesa | dinheiro recebido | valor, saldo, referência, nome, telefone, data (d/m/aa), hora (AM/PM) |
+| `emola.credelec.v1` | e-Mola | Credelec | valor, saldo, referência (com pontos), data, hora; contador ignorado |
+
+Ainda sem amostra (continuam no parser genérico):
+- M-Pesa: enviado, pagamento, Credelec, água, crédito, dados, levantamento, depósito, transferência para banco;
+- e-Mola: tudo o que não é Credelec;
+- mKesh e bancos: todos.
+
+Implementação: `templates.ts` (padrões), `providers.ts` (`detectTemplate`: o template reconhece o operador), `extract.ts` (`fromTemplate`: campos a partir dos grupos), `dates.ts` (`dateFromDmy`, `to24h`), `parties.ts` (`normalizePhone`). Testes: `templates.test.ts`.
+
