@@ -24,7 +24,7 @@ export interface ExportedBackup {
  * palavra-passe. Não sai do telemóvel: a pessoa guarda ou partilha o ficheiro.
  */
 export async function exportBackup(
-  options: { password?: string } = {},
+  options: { password?: string; recordBackup?: boolean } = {},
   context: ServiceContext = defaultContext,
 ): Promise<ExportedBackup> {
   const { database } = context
@@ -56,7 +56,9 @@ export async function exportBackup(
   const text = options.password
     ? JSON.stringify(await encryptBackup(plain, options.password))
     : plain
-  await updateSettings((current) => ({ ...current, lastBackupAt: exportedAt }), context)
+  if (options.recordBackup !== false) {
+    await updateSettings((current) => ({ ...current, lastBackupAt: exportedAt }), context)
+  }
   return { fileName: `evermetical-copia-${todayOf(context)}.json`, text }
 }
 

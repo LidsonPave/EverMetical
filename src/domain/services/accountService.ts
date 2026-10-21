@@ -107,3 +107,31 @@ export async function adjustAccountBalance(
     ),
   )
 }
+
+/**
+ * Altera apenas o nome apresentado. IDs e movimentos continuam intactos;
+ * não cria entradas nem altera o saldo das contas.
+ */
+export async function renameAccount(
+  accountId: string,
+  nextName: string,
+  context: ServiceContext = defaultContext,
+): Promise<Account> {
+  const name = requireName(nextName, 'O nome da conta')
+  if (name.length > 70) throw new ValidationError('O nome da conta é demasiado comprido.')
+  return guardStorage(() =>
+    context.database.transaction('rw', context.database.accounts, async () => {
+      const account = await context.database.accounts.get(accountId)
+      if (!account || account.status !== 'active') {
+        throw new ValidationError('Esta conta não está disponível.')
+      }
+      const existing = await context.database.accounts.where('status').equals('active').toArray()
+      if (existing.some((item) => item.id !== accountId && item.name.trim().toLocaleLowerCase('pt') === name.toLocaleLowerCase('pt'))) {
+        throw new ValidationError('Já existe outra conta com esse nome.')
+      }
+      const updated = { ...account, name, updatedAt: timestampOf(context) }
+      await context.database.accounts.put(updated)
+      return updated
+    }),
+  )
+}

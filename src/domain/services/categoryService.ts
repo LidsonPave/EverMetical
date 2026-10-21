@@ -132,6 +132,23 @@ export async function renameCategory(
   )
 }
 
+/** Ícone visual: não interfere com nenhuma regra de orçamento ou lançamento. */
+export async function setCategoryIcon(
+  id: string,
+  icon: string,
+  context: ServiceContext = defaultContext,
+): Promise<Category> {
+  const { database } = context
+  return guardStorage(() =>
+    database.transaction('rw', database.categories, async () => {
+      const category = await requireActiveCategory(database, id)
+      const updated = { ...category, icon, updatedAt: timestampOf(context) }
+      await database.categories.put(updated)
+      return updated
+    }),
+  )
+}
+
 /**
  * Arquiva uma categoria de gasto: deixa de aparecer nos Orçamentos e no registo, e o histórico
  * mantém-se. Só é possível sem dinheiro disponível nem distribuições em meses futuros, para que
@@ -209,6 +226,7 @@ export async function setCategoryTarget(
       delete updated.targetType
       delete updated.targetAmount
       delete updated.targetMonth
+      delete updated.goalRealizedAt
       if (target) {
         updated.targetType = target.type
         updated.targetAmount = target.amount
@@ -223,6 +241,7 @@ export async function setCategoryTarget(
 export interface CreateGroupWithCategoryInput {
   groupName: string
   categoryName: string
+  icon?: string
 }
 
 /**
@@ -265,7 +284,7 @@ export async function createGroupWithCategory(
         groupId: group.id,
         name: categoryName,
         type: 'expense',
-        icon: '',
+        icon: input.icon ?? '',
         status: 'active',
         isSystem: false,
         sortOrder: await database.categories.count(),
@@ -276,5 +295,50 @@ export async function createGroupWithCategory(
       await database.categories.add(category)
       return { group, category }
     }),
+  )
+}
+
+/**
+ * Confirma a realização de um objectivo de poupança, preservando o histórico.
+ * Apenas metas de poupança efectivamente atingidas podem ser realizadas.
+ * Não cria qualquer movimento financeiro nem retira dinheiro do envelope.
+ */
+export async function setGoalRealized(
+  id: string,
+  realized: boolean,
+  context: ServiceContext = defaultContext,
+): Promise<Category> {
+  const { database } = context
+  return guardStorage(() =>
+    database.transaction(
+      'rw',
+      [database.categories, database.transactions, database.monthlyAssignments],
+      async () => {
+        const category = await requireActiveCategory(database, id)
+        if (category.type !== 'expense' || category.targetType !== 'by_date' || !category.targetAmount) {
+          throw new ValidationError('Só podes concluir objectivos de poupança.')
+        }
+        if (realized && !category.goalRealizedAt) {
+          const budget = calculateBudgetMonth(
+            {
+              today: todayOf(context),
+              transactions: await database.transactions.toArray(),
+              transfers: [],
+              assignments: await database.monthlyAssignments.toArray(),
+            },
+            monthOf(todayOf(context)),
+          )
+          const saved = budget.categories.find((summary) => summary.categoryId === id)?.available ?? 0
+          if (saved < category.targetAmount) {
+            throw new ValidationError('Primeiro junta o valor definido na meta.')
+          }
+        }
+        const updated: Category = { ...category, updatedAt: timestampOf(context) }
+        if (realized) updated.goalRealizedAt ??= timestampOf(context)
+        else delete updated.goalRealizedAt
+        await database.categories.put(updated)
+        return updated
+      },
+    ),
   )
 }

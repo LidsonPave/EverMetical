@@ -11,6 +11,10 @@ import type { Ledger } from '../../domain/services/ledgerService'
 export interface HomeSummary {
   readyToAssign: Centavos
   hasExpense: boolean
+  activeAccountCount: number
+  activeEnvelopeCount: number
+  incomeThisMonth: Centavos
+  spentThisMonth: Centavos
 }
 
 export type HomeAlert =
@@ -144,9 +148,20 @@ export function buildHomeData(ledger: Ledger): HomeData {
 
   return {
     readyToAssign: budget.readyToAssign,
+    activeAccountCount: activeAccounts.length,
+    activeEnvelopeCount: categories.filter((category) => !category.isSystem).length,
     hasExpense: snapshot.transactions.some((transaction) => transaction.type === 'expense'),
+    // Apenas receitas/despesas normais: saldos iniciais, dívidas, xitique e transferências excluídos.
+    incomeThisMonth: snapshot.transactions
+      .filter((t) => t.type === 'income' && monthOf(t.date) === month && t.date <= snapshot.today && !t.source)
+      .reduce((sum, t) => sum + t.amount, 0),
+    spentThisMonth: -snapshot.transactions
+      .filter((t) => t.type === 'expense' && monthOf(t.date) === month && t.date <= snapshot.today && !t.source)
+      .reduce((sum, t) => sum + t.amount, 0),
     total: activeAccounts.reduce((sum, account) => sum + (balances.get(account.id) ?? 0), 0),
     alerts,
-    recent: history.days.flatMap((day) => day.entries).slice(0, HOME_LIMIT),
+    recent: history.days.flatMap((day) => day.entries)
+      .filter((entry) => entry.kind !== 'opening_balance' && entry.kind !== 'adjustment')
+      .slice(0, HOME_LIMIT),
   }
 }

@@ -46,31 +46,10 @@ describe('Evi no Início (DE2)', () => {
       </MemoryRouter>,
     )
 
-    const card = await screen.findByRole('region', { name: 'Por distribuir' })
-    expect(
-      within(card).getByRole('heading', { name: /^Ainda tens 2\s300\sMT por distribuir\.$/ }),
-    ).toBeInTheDocument()
-    expect(
-      within(card).getByText('Próximo passo: dar uma missão a este dinheiro.'),
-    ).toBeInTheDocument()
-    expect(within(card).getByText(/Assim sabes quanto podes gastar/)).toBeInTheDocument()
-    expect(within(card).getByRole('link', { name: 'Guiar-me' })).toHaveAttribute(
-      'href',
-      '/distribuir',
-    )
-    expect(within(card).getByRole('link', { name: 'Faço sozinho' })).toHaveAttribute(
-      'href',
-      '/orcamentos',
-    )
-    expect(
-      within(card).getByText('Pergunto categoria a categoria; tu decides cada valor.'),
-    ).toBeInTheDocument()
-    expect(within(card).getByText('Primeiros passos: 2 de 4')).toBeInTheDocument()
-
-    fireEvent.click(within(card).getByRole('button', { name: 'O que é Por distribuir?' }))
-    expect(within(card).getByRole('note')).toHaveTextContent(
-      'É o dinheiro que tens, mas que ainda não recebeu uma missão.',
-    )
+    const card = await screen.findByRole('region', { name: 'O próximo passo' })
+    expect(within(card).getByRole('heading', { name: 'Reserva dinheiro num envelope' })).toBeInTheDocument()
+    expect(within(card).getByText('Escolhe um envelope e indica quanto vais reservar.')).toBeInTheDocument()
+    expect(within(card).getByRole('link', { name: /Distribuir dinheiro/ })).toHaveAttribute('href', '/distribuir')
   })
 })
 
@@ -172,9 +151,23 @@ describe('distribuição guiada nos Orçamentos (DE1)', () => {
     return result
   }
 
+  it('permite distribuir rapidamente e impede reservar dinheiro a mais', async () => {
+    const context = await setup()
+    renderGuided(context)
+    const input = await screen.findByRole('textbox', { name: 'Valor a reservar' })
+    fireEvent.change(input, { target: { value: '2400' } })
+    expect(screen.getByText(/Só tens 2\s300\sMT por distribuir/)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Reservar dinheiro' })).toBeDisabled()
+    fireEvent.change(input, { target: { value: '500' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Reservar dinheiro' }))
+    expect(await screen.findByRole('status')).toHaveTextContent(/Distribuíste 500\sMT/)
+    expect(await assignedByName(context)).toEqual({ Alimentação: 320000 })
+  })
+
   it('pergunta uma de cada vez, não deixa passar do que existe e só grava no fim', async () => {
     const context = await setup()
     renderGuided(context)
+    fireEvent.click(await screen.findByRole('button', { name: 'Quero ajuda para distribuir' }))
 
     expect(await screen.findByText(/Vamos por partes\. Tens/)).toBeInTheDocument()
     expect(screen.getByText(/Precisas de juntar mais\?/)).toBeInTheDocument()
@@ -205,6 +198,7 @@ describe('distribuição guiada nos Orçamentos (DE1)', () => {
   it('sair antes de confirmar não deixa nada gravado', async () => {
     const context = await setup()
     renderGuided(context)
+    fireEvent.click(await screen.findByRole('button', { name: 'Quero ajuda para distribuir' }))
     fireEvent.change(await screen.findByLabelText('Valor para Alimentação'), {
       target: { value: '500' },
     })

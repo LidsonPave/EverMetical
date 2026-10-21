@@ -31,8 +31,8 @@ const SERVICES: readonly { service: SmsService; patterns: readonly RegExp[] }[] 
     service: 'education',
     patterns: [/\bescola\b/, /\bpropina\b/, /\bcolegio\b/, /\buniversidade\b/],
   },
-  { service: 'transport', patterns: [/\bchapa\b/, /\btxopela\b/, /\btaxi\b/, /\bcombustivel\b/] },
-  { service: 'food', patterns: [/\bsupermercado\b/, /\bmercearia\b/, /\brancho\b/] },
+  { service: 'transport', patterns: [/\bchapa\b/, /\btxopela\b/, /\btaxi\b/, /\bcombustivel\b/, /\bpassagem\b/] },
+  { service: 'food', patterns: [/\bsupermercado\b/, /\bmercearia\b/, /\brancho\b/, /\bpadaria\b/, /\bmercado\b/] },
 ]
 
 export function detectService(folded: string): SmsService | null {
@@ -70,7 +70,7 @@ const RULES: readonly {
     operation: 'received',
     direction: 'in',
     patterns: [
-      /\breceb(?:este|eu|ido|ida|emos)\b/,
+      /\breceb(?:este|eu|ido|ida|emos)\b/, /\bvalor creditado\b/, /\bfoi creditado\b/,
       /\btransferencia recebida\b/,
       /\bcredito(?:u)? na (?:tua|sua) conta\b/,
     ],
@@ -85,7 +85,7 @@ const RULES: readonly {
       /\benviado\b/,
       /\btransferiste\b/,
       /\benvio de\b/,
-      /\btransferencia (?:de|para|enviada)\b/,
+      /\btransferencia (?:de|para|enviada|efectuada|efetuada)\b/,
     ],
   },
   {
@@ -98,7 +98,7 @@ const RULES: readonly {
       /\bcompra\b/,
       /\bcompraste\b/,
       /\bcomprou\b/,
-      /\bdebito\b/,
+      /\bdebito\b/, /\bdebitad[oa]\b/, /\bpagou\b/, /\bpaguei\b/,
     ],
   },
 ]

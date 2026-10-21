@@ -140,7 +140,7 @@ const CHECKS: Record<TableName, (f: ReturnType<typeof fields>, row: Row) => void
     f.bool('isSystem')
     f.oneOf('status', STATUS)
   },
-  categories(f) {
+  categories(f, row) {
     f.nullableText('groupId')
     f.text('name')
     f.oneOf('type', ['expense', 'income'])
@@ -151,6 +151,13 @@ const CHECKS: Record<TableName, (f: ReturnType<typeof fields>, row: Row) => void
     f.oneOf('targetType', ['monthly', 'by_date'], true)
     f.integer('targetAmount', true)
     f.month('targetMonth', true)
+    f.text('goalRealizedAt', true)
+    if (row.goalRealizedAt !== undefined && (
+      row.targetType !== 'by_date' ||
+      typeof row.goalRealizedAt !== 'string' ||
+      !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/.test(row.goalRealizedAt) ||
+      Number.isNaN(Date.parse(row.goalRealizedAt))
+    )) throw damaged('categoria, data do objectivo realizado')
   },
   transactions(f, row) {
     f.oneOf('type', [

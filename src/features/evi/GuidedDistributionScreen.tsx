@@ -1,16 +1,17 @@
-import { ChevronLeft } from 'lucide-react'
+import { ChevronLeft, ChevronDown } from 'lucide-react'
 import { useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import { ErrorState } from '../../components/feedback/ErrorState'
 import { calculateBudgetMonth } from '../../domain/budget/calculateBudget'
 import { monthOf } from '../../domain/dates'
 import { guidedItemsForBudget } from '../../domain/evi/guidedDistribution'
-import type { Centavos } from '../../domain/money'
+import { formatMoney, type Centavos } from '../../domain/money'
 import { applyDistribution } from '../../domain/services/budgetService'
 import { defaultContext, type ServiceContext } from '../../domain/services/context'
 import { useLedger } from '../transactions/useLedger'
 import { EviCard } from './EviCard'
 import { GuidedDistribution } from './GuidedDistribution'
+import { QuickDistribution } from './QuickDistribution'
 
 /**
  * "Guiar-me" (D58, EVI §7.1): distribuir o Por distribuir deste mês com a Evi, categoria a
@@ -25,6 +26,7 @@ export function GuidedDistributionScreen({
   const navigate = useNavigate()
   const location = useLocation()
   const [done, setDone] = useState<{ amount: Centavos; left: Centavos; count: number } | null>(null)
+  const [guided, setGuided] = useState(false)
 
   const close = () => {
     if (location.key === 'default') void navigate('/orcamentos')
@@ -46,6 +48,7 @@ export function GuidedDistributionScreen({
   const month = monthOf(ledger.snapshot.today)
   const readyToAssign = calculateBudgetMonth(ledger.snapshot, month).readyToAssign
   const items = guidedItemsForBudget(ledger, month)
+  const categories = ledger.categories.filter((category) => category.type === 'expense' && category.status === 'active' && !category.isSystem)
 
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-xl flex-col gap-4 px-4 pt-4 pb-10">
@@ -58,7 +61,7 @@ export function GuidedDistributionScreen({
         >
           <ChevronLeft aria-hidden="true" size={24} />
         </button>
-        <h1 className="text-xl font-bold">Dar uma missão ao dinheiro</h1>
+        <h1 className="text-xl font-bold">Distribuir dinheiro</h1>
       </header>
 
       {done ? (
@@ -103,7 +106,22 @@ export function GuidedDistributionScreen({
           }}
         />
       ) : (
-        <GuidedDistribution
+        <>
+          {!guided ? (
+            <>
+              <QuickDistribution categories={categories} month={month} readyToAssign={readyToAssign}
+                context={context} onDone={(amount) => { setDone({ amount, left: readyToAssign - amount, count: 1 }); reload() }} />
+              <button type="button" onClick={() => setGuided(true)}
+                className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-border px-4 text-sm font-semibold text-primary">
+                Quero ajuda para distribuir <ChevronDown size={18} aria-hidden="true" />
+              </button>
+            </>
+          ) : (
+            <>
+              <button type="button" onClick={() => setGuided(false)}
+                className="self-start text-sm font-semibold text-primary">← Voltar à distribuição rápida</button>
+              <p className="text-sm text-muted">A Evi ajuda-te a distribuir {formatMoney(readyToAssign)} por vários envelopes.</p>
+              <GuidedDistribution
           total={readyToAssign}
           items={items}
           onCancel={close}
@@ -119,7 +137,10 @@ export function GuidedDistributionScreen({
             setDone({ amount, left: readyToAssign - amount, count: plan.length })
             reload()
           }}
-        />
+              />
+            </>
+          )}
+        </>
       )}
     </div>
   )

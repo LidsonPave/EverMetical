@@ -121,3 +121,19 @@ describe('parser genérico — casos C1–C16 [sintético]', () => {
     expect(extractSms('Pagaste 200MT a NOME.').reference).toBeNull()
   })
 })
+
+
+describe('leitura genérica reforçada (mensagens sintéticas)', () => {
+  it('identifica pagamento de padaria e não confunde o saldo com o valor', () => {
+    const sms = extractSms('M-Pesa: Pagou 80,00 MT na padaria. Saldo 1.500,00 MT. Ref REF998ABB.')
+    expect(sms.operation).toBe('merchant_payment')
+    expect(sms.service).toBe('food')
+    expect(sms.amounts.map(a => [a.value, a.role])).toEqual([[8000, 'main'], [150000, 'balance']])
+  })
+  it('identifica entrada creditada mas deixa ao utilizador decidir se é receita ou transferência', () => {
+    const sms = extractSms('Banco: Valor creditado 1.250,00 MZN em 21/10/2026. Ref ABC123456.')
+    expect(sms.operation).toBe('received')
+    expect(sms.direction).toBe('in')
+    expect(sms.amounts[0]?.value).toBe(125000)
+  })
+})

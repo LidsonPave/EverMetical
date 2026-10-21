@@ -1,4 +1,4 @@
-import { ArrowLeftRight, ChartPie, Ellipsis, House, Wallet, type LucideIcon } from 'lucide-react'
+import { CirclePlus, Ellipsis, House, List, Target, type LucideIcon } from 'lucide-react'
 
 export interface NavigationItem {
   path: string
@@ -6,11 +6,11 @@ export interface NavigationItem {
   icon: LucideIcon
 }
 
-/** Navegação principal (docs/UX_FLOWS.md). Dívidas, Xitique, Relatórios e Configurações ficam em "Mais". */
+/** Cinco destinos simples. Contas, Dívidas e restantes módulos estão em Mais. */
 export const navigationItems: readonly NavigationItem[] = [
   { path: '/', label: 'Início', icon: House },
-  { path: '/movimentos', label: 'Movimentos', icon: ArrowLeftRight },
-  { path: '/orcamentos', label: 'Orçamentos', icon: ChartPie },
-  { path: '/contas', label: 'Contas', icon: Wallet },
+  { path: '/movimentos', label: 'Histórico', icon: List },
+  { path: '/adicionar', label: 'Registar', icon: CirclePlus },
+  { path: '/orcamentos', label: 'Planos', icon: Target },
   { path: '/mais', label: 'Mais', icon: Ellipsis },
 ]

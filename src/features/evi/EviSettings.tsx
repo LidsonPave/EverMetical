@@ -83,14 +83,13 @@ export function EviSettings({ context = defaultContext }: { context?: ServiceCon
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center gap-3">
-        <span className="flex grow flex-col">
+      <div className="flex items-start gap-3">
+        <span className="flex min-w-0 grow flex-col gap-1">
           <span id="evi-dicas" className="font-semibold">
             Dicas da Evi
           </span>
           <span className="text-sm text-muted">
-            Ajudas curtas quando começas a usar uma parte da app. A situação do Início e as
-            respostas depois de gravar continuam sempre.
+            Recebe avisos úteis sobre o teu orçamento, sem repetições.
           </span>
         </span>
         <Switch
@@ -100,7 +99,7 @@ export function EviSettings({ context = defaultContext }: { context?: ServiceCon
           onToggle={() => run(() => setEviTips(!tips, context))}
         />
       </div>
-      <div className="flex flex-col gap-1 border-t border-border pt-4">
+      <div className="flex flex-col gap-1 border-t border-border pt-3">
         <button
           type="button"
           disabled={busy}
@@ -121,16 +120,15 @@ export function EviSettings({ context = defaultContext }: { context?: ServiceCon
         ) : null}
       </div>
 
-      <div className="flex flex-col gap-3 border-t border-border pt-4">
-        <div className="flex items-center gap-3">
-          <span className="flex grow flex-col">
+      <div className="flex flex-col gap-3 border-t border-border pt-3">
+        <div className="flex items-start gap-3">
+          <span className="flex min-w-0 grow flex-col gap-1">
             <span id="evi-sugestoes" className="font-semibold">
               Sugestões personalizadas
             </span>
             <span className="text-sm text-muted">
-              O EverMetical pode guardar algumas das tuas escolhas no Colar SMS (por exemplo, a
-              categoria de um comerciante) para melhorar sugestões futuras. Fica só neste telemóvel,
-              e tu confirmas sempre.
+              A Evi pode guardar algumas das tuas escolhas no Importar SMS para sugerir
+              categorias. Ficam neste telemóvel e tu confirmas sempre.
             </span>
           </span>
           <Switch

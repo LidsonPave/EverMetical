@@ -14,6 +14,7 @@ import { useEvi } from '../evi/useEvi'
 import { useLedger } from '../transactions/useLedger'
 import { AddAccountForm } from './AddAccountForm'
 import { AdjustBalanceForm } from './AdjustBalanceForm'
+import { RenameAccountForm } from './RenameAccountForm'
 
 const ACCOUNT_ICONS: Record<AccountType, LucideIcon> = {
   cash: Wallet,
@@ -30,6 +31,7 @@ export function AccountsScreen({ context = defaultContext }: { context?: Service
   const evi = useEvi(context)
   const [adding, setAdding] = useState(false)
   const [openId, setOpenId] = useState<string | null>(null)
+  const [renaming, setRenaming] = useState(false)
 
   if (state.status === 'error') {
     return (
@@ -86,7 +88,7 @@ export function AccountsScreen({ context = defaultContext }: { context?: Service
                 <button
                   type="button"
                   aria-expanded={openId === account.id}
-                  onClick={() => setOpenId(openId === account.id ? null : account.id)}
+                  onClick={() => { setOpenId(openId === account.id ? null : account.id); setRenaming(false) }}
                   className="flex w-full items-center gap-3 rounded-xl py-3.5 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                 >
                   <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10">
@@ -98,16 +100,33 @@ export function AccountsScreen({ context = defaultContext }: { context?: Service
                   </span>
                 </button>
                 {openId === account.id ? (
-                  <AdjustBalanceForm
-                    account={account}
-                    balance={balance}
-                    context={context}
-                    onCancel={() => setOpenId(null)}
-                    onSaved={() => {
-                      setOpenId(null)
-                      reload()
-                    }}
-                  />
+                  <div>
+                    {renaming ? (
+                      <RenameAccountForm
+                        account={account}
+                        context={context}
+                        onCancel={() => setRenaming(false)}
+                        onSaved={() => { setOpenId(null); setRenaming(false); reload() }}
+                      />
+                    ) : (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => setRenaming(true)}
+                          className="mb-2 min-h-11 rounded-xl border border-border bg-background/40 px-4 font-semibold text-primary"
+                        >
+                          Alterar nome
+                        </button>
+                        <AdjustBalanceForm
+                          account={account}
+                          balance={balance}
+                          context={context}
+                          onCancel={() => setOpenId(null)}
+                          onSaved={() => { setOpenId(null); reload() }}
+                        />
+                      </>
+                    )}
+                  </div>
                 ) : null}
               </li>
             )

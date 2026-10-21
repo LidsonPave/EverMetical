@@ -81,15 +81,18 @@ describe('registar despesa (UX_FLOWS)', () => {
       'Depois desta despesa ficam 1 450 MT em Alimentação.',
     )
     click(/^Carteira/)
+    click('Data e nota')
     type('Nota (opcional)', 'Mercado')
     click('Registar despesa')
 
-    expect(await screen.findByRole('heading', { name: 'Movimentos' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Histórico' })).toBeInTheDocument()
     expect(await screen.findByRole('status')).toHaveTextContent(
-      /^EviEsta é a tua primeira despesa\. Alimentação ficou com 1\s450\sMT disponíveis\./,
+      /Esta é a tua primeira despesa\. Alimentação ficou com 1\s450\sMT disponíveis\./,
     )
     expect(await screen.findByText('Alimentação')).toBeInTheDocument()
     expect(screen.getByText('−350 MT')).toBeInTheDocument()
+    expect(screen.getByText('−350 MT')).toHaveClass('text-rose-400')
+    expect(screen.getByText('−350 MT').closest('li')?.querySelector('[data-direction]')).toHaveAttribute('data-direction', 'out')
     expect(screen.getByText('Carteira · Mercado')).toBeInTheDocument()
 
     expect(await countExpenses(context)).toBe(1)
@@ -129,6 +132,7 @@ describe('registar despesa (UX_FLOWS)', () => {
     type('Valor', '100')
     click('Transporte')
     click(/^Carteira/)
+    click('Data e nota')
     type('Data', '2026-10-05')
     expect(screen.getByText(/Data futura/)).toBeInTheDocument()
     click('Registar despesa')

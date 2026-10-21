@@ -3,6 +3,7 @@ import {
   ArrowLeftRight,
   ArrowUpRight,
   CalendarClock,
+  MessageSquareText,
   type LucideIcon,
 } from 'lucide-react'
 import { useState } from 'react'
@@ -34,19 +35,25 @@ function entryIcon(entry: HistoryEntry): LucideIcon {
 /** Valor com sinal escrito (D43): "+" nas entradas, "−" nas saídas; transferências sem sinal. */
 function entryAmount(entry: HistoryEntry): { text: string; className: string } {
   if (entry.kind === 'transfer') return { text: formatMoney(entry.amount), className: 'text-muted' }
-  if (entry.amount < 0) return { text: formatMoney(entry.amount), className: 'text-text' }
+  if (entry.amount < 0) return { text: formatMoney(entry.amount), className: 'text-rose-400' }
   return { text: `+${formatMoney(entry.amount)}`, className: 'text-primary' }
 }
 
 function EntryRow({ entry, when }: { entry: HistoryEntry; when?: string }) {
   const Icon = entryIcon(entry)
   const amount = entryAmount(entry)
+  const direction = entry.kind === 'transfer' ? 'transfer' : entry.amount < 0 ? 'out' : 'in'
+  const badgeClass = direction === 'out'
+    ? 'border-rose-500/50 bg-rose-500/10 text-rose-400'
+    : direction === 'in'
+      ? 'border-primary/50 bg-primary/10 text-primary'
+      : 'border-border bg-background text-muted'
   const content = (
     <>
-      <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-background">
-        <Icon aria-hidden="true" size={20} className="text-muted" />
+      <span data-direction={direction} className={`ever-history-icon flex size-11 shrink-0 items-center justify-center rounded-full border ${badgeClass}`}>
+        <Icon aria-hidden="true" size={21} />
       </span>
-      <span className="flex min-w-0 grow flex-col">
+      <span className="ever-history-entry-copy flex min-w-0 grow flex-col">
         <span className="truncate font-semibold">{entry.title}</span>
         <span className="truncate text-sm text-muted">
           {when ? `${when} · ` : ''}
@@ -54,21 +61,21 @@ function EntryRow({ entry, when }: { entry: HistoryEntry; when?: string }) {
           {entry.note ? ` · ${entry.note}` : ''}
         </span>
       </span>
-      <span className={`shrink-0 font-semibold ${amount.className}`}>{amount.text}</span>
+      <span className={`ever-history-amount shrink-0 font-semibold ${amount.className}`}>{amount.text}</span>
     </>
   )
   return (
-    <li>
+    <li className="ever-history-entry">
       {entry.editable ? (
         // Tocar num movimento abre-o para corrigir ou apagar (RF09, RF10).
         <Link
           to={`/editar/${entry.id}`}
-          className="flex items-center gap-3 rounded-xl py-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          className="flex items-center gap-3 rounded-xl py-3.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
           {content}
         </Link>
       ) : (
-        <div className="flex items-center gap-3 py-3">{content}</div>
+        <div className="flex items-center gap-3 py-3.5">{content}</div>
       )}
     </li>
   )
@@ -76,8 +83,8 @@ function EntryRow({ entry, when }: { entry: HistoryEntry; when?: string }) {
 
 function DaySection({ label, entries }: { label: string; entries: HistoryEntry[] }) {
   return (
-    <section className="rounded-2xl border border-border bg-surface px-4 py-1">
-      <h2 className="pt-3 text-sm font-semibold text-muted">{label}</h2>
+    <section className="ever-history-day rounded-3xl border border-border bg-surface px-4 py-2 shadow-sm">
+      <h2 className="pt-3 text-base font-semibold text-muted">{label}</h2>
       <ul className="divide-y divide-border">
         {entries.map((entry) => (
           <EntryRow key={entry.id} entry={entry} />
@@ -126,19 +133,8 @@ export function TransactionsScreen({ context = defaultContext }: { context?: Ser
     : 0
 
   return (
-    <>
-      <ScreenHeader
-        title="Movimentos"
-        aside={
-          <Link
-            to="/colar-sms"
-            className="flex min-h-11 items-center gap-1.5 rounded-xl px-2 text-sm font-semibold text-primary focus-visible:outline-2 focus-visible:outline-primary"
-          >
-            <span aria-hidden="true">📩</span>
-            Colar SMS
-          </Link>
-        }
-      />
+    <div className="ever-history-screen">
+      <ScreenHeader title="Histórico" />
       {ledger && eviEvent ? (
         <div className="mb-4">
           <EviCard key={location.key} message={recordedFeedback(eviEvent, ledger)} />
@@ -153,6 +149,8 @@ export function TransactionsScreen({ context = defaultContext }: { context?: Ser
           categories={ledger.categories.filter((category) => category.status === 'active')}
         />
       ) : null}
+
+      <div className="ever-history-import"><Link to="/colar-sms" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary"><MessageSquareText size={17} aria-hidden="true" />Importar SMS</Link></div>
 
       {filtering && history ? (
         <p className="mb-3 text-sm text-muted" aria-live="polite">
@@ -193,6 +191,6 @@ export function TransactionsScreen({ context = defaultContext }: { context?: Ser
           ))}
         </div>
       ) : null}
-    </>
+    </div>
   )
 }

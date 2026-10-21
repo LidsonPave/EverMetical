@@ -15,13 +15,13 @@ export function BottomNavigation() {
               end={path === '/'}
               className={({ isActive }) =>
                 `flex h-full flex-col items-center justify-center gap-1 text-caption focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary ${
-                  isActive ? 'font-semibold text-primary' : 'font-medium text-muted'
+                  isActive ? 'font-bold text-primary' : 'font-medium text-muted'
                 }`
               }
             >
               {({ isActive }) => (
                 <>
-                  <Icon aria-hidden="true" size={24} strokeWidth={isActive ? 2.5 : 2} />
+                  <Icon aria-hidden="true" size={23} strokeWidth={isActive ? 2.4 : 1.9} />
                   <span>{label}</span>
                 </>
               )}

@@ -31,6 +31,8 @@ export interface Category {
   targetAmount?: Centavos
   /** Só para metas `by_date`. */
   targetMonth?: Month
+  /** Objectivo de poupança concretizado pelo utilizador; não movimenta dinheiro. */
+  goalRealizedAt?: string
   createdAt: string
   updatedAt: string
 }

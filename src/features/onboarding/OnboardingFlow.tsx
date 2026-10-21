@@ -17,8 +17,9 @@ import { NameStep } from './NameStep'
 import { ONBOARDING_ACCOUNTS } from './onboardingAccounts'
 import { QuestionStep } from './QuestionStep'
 import { WelcomeStep } from './WelcomeStep'
+import { QuickStartStep, type QuickStartInput } from './QuickStartStep'
 
-type Step = 'welcome' | 'name' | 'money' | 'categories' | 'question' | 'distribute'
+type Step = 'welcome' | 'quick' | 'name' | 'money' | 'categories' | 'question' | 'distribute'
 
 interface OnboardingFlowProps {
   onComplete: () => void
@@ -86,6 +87,31 @@ export function OnboardingFlow({ onComplete, context = defaultContext }: Onboard
     }
   }
 
+  const finishQuick = async (input: QuickStartInput) => {
+    setSaving(true)
+    setError(null)
+    try {
+      await completeOnboarding({
+        displayName: input.name,
+        accounts: [{name: input.accountName, type: input.accountType, openingBalance: input.amount}],
+        categories: [
+          {groupName: 'Necessidades', name: 'Alimentação'},
+          {groupName: 'Necessidades', name: 'Transporte'},
+          {groupName: 'Necessidades', name: 'Habitação'},
+          {groupName: 'Necessidades', name: 'Comunicação'},
+          {groupName: 'Necessidades', name: 'Saúde'},
+          {groupName: 'Economias', name: 'Poupança geral'},
+          {groupName: 'Lazer', name: 'Compras pessoais'},
+        ],
+        assignments: [],
+      }, context)
+      onComplete()
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : 'Não foi possível começar.')
+      setSaving(false)
+    }
+  }
+
   const toggleCategory = (category: string) =>
     setSelected((current) =>
       current.includes(category)
@@ -100,7 +126,9 @@ export function OnboardingFlow({ onComplete, context = defaultContext }: Onboard
 
   switch (step) {
     case 'welcome':
-      return <WelcomeStep onStart={() => setStep('name')} />
+      return <WelcomeStep onStart={() => setStep('quick')} onAdvanced={() => setStep('name')} />
+    case 'quick':
+      return <QuickStartStep onBack={() => setStep('welcome')} onFinish={(input) => void finishQuick(input)} saving={saving} error={error} />
     case 'name':
       return (
         <NameStep

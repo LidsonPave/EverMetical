@@ -100,6 +100,7 @@ describe('Colar SMS (D59)', () => {
     expect(await screen.findByRole('status')).toHaveTextContent(
       /Parece que compraste energia no valor de 500\sMT\./,
     )
+    expect(screen.getByRole('status')).toHaveTextContent(/Mensagem reconhecida|Vamos confirmar os dados/)
     const form = screen.getByRole('form', { name: 'Rever movimento' })
     expect(within(form).getByLabelText(/^Valor/)).toHaveValue('500')
     expect(within(form).getByRole('button', { name: 'Despesa', pressed: true })).toBeInTheDocument()
@@ -111,7 +112,7 @@ describe('Colar SMS (D59)', () => {
 
     fireEvent.click(within(form).getByRole('button', { name: 'Confirmar movimento' }))
 
-    expect(await screen.findByRole('heading', { name: 'Movimentos' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Histórico' })).toBeInTheDocument()
     expect(await screen.findByRole('status')).toHaveTextContent(
       /Energia\/Água ficou 500\sMT abaixo de zero/,
     )
@@ -134,7 +135,7 @@ describe('Colar SMS (D59)', () => {
     fireEvent.click(within(form).getByRole('button', { name: 'Confirmar movimento' }))
 
     // Espera pelos Movimentos: antes disso, a frase da Evi do SMS ainda está no ecrã.
-    expect(await screen.findByRole('heading', { name: 'Movimentos' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Histórico' })).toBeInTheDocument()
     expect(await screen.findByRole('status')).toHaveTextContent(/O dinheiro entrou/)
     const incomes = (await context.database.transactions.toArray()).filter(
       (item) => item.type === 'income',
@@ -149,7 +150,7 @@ describe('Colar SMS (D59)', () => {
     await paste(CREDELEC)
     fireEvent.click(await screen.findByRole('button', { name: 'Rejeitar' }))
 
-    expect(await screen.findByRole('heading', { name: 'Movimentos' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Histórico' })).toBeInTheDocument()
     expect(await expenses(context)).toHaveLength(0)
   })
 
@@ -213,7 +214,7 @@ describe('Colar SMS (D59)', () => {
     expect(within(form).queryByText('Com base nas tuas escolhas anteriores.')).toBeNull()
 
     fireEvent.click(within(form).getByRole('button', { name: 'Confirmar movimento' }))
-    expect(await screen.findByRole('heading', { name: 'Movimentos' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Histórico' })).toBeInTheDocument()
     const energia = (await context.database.categories.toArray()).find(
       (category) => category.name === 'Energia/Água',
     )
@@ -255,7 +256,7 @@ describe('Colar SMS: saldo do SMS (DS4)', () => {
     expect(await adjustments(context)).toHaveLength(0)
 
     fireEvent.click(within(question).getByRole('button', { name: /Corrigir para 2\s000\sMT/ }))
-    expect(await screen.findByRole('heading', { name: 'Movimentos' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Histórico' })).toBeInTheDocument()
     const [adjustment] = await adjustments(context)
     expect(adjustment?.amount).toBe(-50000)
   })
@@ -264,13 +265,13 @@ describe('Colar SMS: saldo do SMS (DS4)', () => {
     const context = await confirmWithBalance('2.000,00')
     const question = await screen.findByRole('region', { name: 'Saldo do SMS' })
     fireEvent.click(within(question).getByRole('button', { name: 'Deixar assim' }))
-    expect(await screen.findByRole('heading', { name: 'Movimentos' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Histórico' })).toBeInTheDocument()
     expect(await adjustments(context)).toHaveLength(0)
   })
 
   it('saldo igual: segue directo para os Movimentos, sem perguntar', async () => {
     const context = await confirmWithBalance('2.500,00')
-    expect(await screen.findByRole('heading', { name: 'Movimentos' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Histórico' })).toBeInTheDocument()
     expect(screen.queryByRole('region', { name: 'Saldo do SMS' })).toBeNull()
     expect(await adjustments(context)).toHaveLength(0)
   })

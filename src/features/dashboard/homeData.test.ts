@@ -111,13 +111,15 @@ describe('Início (D49, RF14)', () => {
 
     expect(home.total).toBe(280000)
     expect(home.readyToAssign).toBe(300000)
+    expect(home.spentThisMonth).toBe(230000)
+    expect(home.incomeThisMonth).toBe(0)
     expect(home.hasExpense).toBe(true)
     expect(home.alerts).toEqual([
       { kind: 'overspent', categoryName: 'Alimentação', amount: 20000 },
       { kind: 'negativeAccount', accountName: 'M-Pesa', amount: 20000 },
       { kind: 'goals', count: 1, amount: 150000 },
     ])
-    expect(home.recent.map((entry) => entry.id)).toEqual(['e2', 'e1', 'o1'])
+    expect(home.recent.map((entry) => entry.id)).toEqual(['e2', 'e1'])
   })
 
   it('sem nada fora do sítio, não há avisos', () => {

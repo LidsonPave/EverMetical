@@ -19,7 +19,7 @@ export function EviSituationCard({ message }: { message: EviMessage }) {
   return (
     <section
       aria-label="Por distribuir"
-      className="flex flex-col gap-2 rounded-2xl bg-brand-petrol p-4.5 text-on-petrol"
+      className="flex flex-col gap-2.5 rounded-2xl border border-on-petrol/10 bg-brand-petrol p-4 text-on-petrol shadow-sm"
     >
       <div className="flex items-center gap-2">
         <EviBadge onDark />

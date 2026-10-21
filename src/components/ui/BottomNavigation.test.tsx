@@ -19,7 +19,7 @@ describe('BottomNavigation', () => {
     const labels = navigation()
       .getAllByRole('link')
       .map((link) => link.textContent)
-    expect(labels).toEqual(['Início', 'Movimentos', 'Orçamentos', 'Contas', 'Mais'])
+    expect(labels).toEqual(['Início', 'Histórico', 'Registar', 'Planos', 'Mais'])
   })
 
   it('marca a área actual com aria-current, não só com cor', () => {
@@ -29,7 +29,7 @@ describe('BottomNavigation', () => {
       'aria-current',
       'page',
     )
-    expect(navigation().getByRole('link', { name: 'Movimentos' })).not.toHaveAttribute(
+    expect(navigation().getByRole('link', { name: 'Histórico' })).not.toHaveAttribute(
       'aria-current',
     )
   })
@@ -37,10 +37,10 @@ describe('BottomNavigation', () => {
   it('navega para outra área ao tocar', async () => {
     renderAt('/')
 
-    fireEvent.click(navigation().getByRole('link', { name: 'Movimentos' }))
+    fireEvent.click(navigation().getByRole('link', { name: 'Histórico' }))
 
-    expect(await screen.findByRole('heading', { name: 'Movimentos' })).toBeInTheDocument()
-    expect(navigation().getByRole('link', { name: 'Movimentos' })).toHaveAttribute(
+    expect(await screen.findByRole('heading', { name: 'Histórico' })).toBeInTheDocument()
+    expect(navigation().getByRole('link', { name: 'Histórico' })).toHaveAttribute(
       'aria-current',
       'page',
     )
@@ -49,6 +49,6 @@ describe('BottomNavigation', () => {
   it('leva endereços desconhecidos para o Início', async () => {
     renderAt('/nao-existe')
 
-    expect(await screen.findByRole('heading', { name: 'Início' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: /Olá!/ })).toBeInTheDocument()
   })
 })

@@ -97,6 +97,18 @@ describe('Configurações (D54)', () => {
   })
 })
 
+describe('Organização e apresentação (2.9.1)', () => {
+  it('mantém as áreas essenciais acessíveis e a Evi identificada', async () => {
+    await setup()
+    for (const title of ['Perfil', 'A minha conta', 'Segurança', 'Os teus dados', 'Aparência', 'Evi, a tua assistente', 'Ajuda']) {
+      expect(screen.getByRole('region', { name: title })).toBeInTheDocument()
+    }
+    expect(screen.getByText('Gere a tua conta, a privacidade e as preferências.')).toBeInTheDocument()
+    expect(screen.getByText('Dicas ao teu ritmo, sempre sob controlo.')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Editar nome' })).toBeInTheDocument()
+  })
+})
+
 describe('Segurança nas Configurações (D55)', () => {
   it('criar PIN, escolher quando bloquear e desligar com o PIN actual', async () => {
     const context = await setup()
@@ -135,6 +147,7 @@ describe('Segurança nas Configurações (D55)', () => {
 describe('Os teus dados (D54, D56)', () => {
   it('fazer uma cópia de segurança', async () => {
     const context = await setup()
+    fireEvent.click(screen.getByText('Cópias em ficheiro e limpeza'))
     expect(screen.getByText(/Ainda não fizeste nenhuma cópia/)).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: 'Fazer cópia' }))
@@ -155,6 +168,7 @@ describe('Os teus dados (D54, D56)', () => {
     const { text } = await exportBackup({}, source)
 
     const context = await setup()
+    fireEvent.click(screen.getByText('Cópias em ficheiro e limpeza'))
     const file = new File([text], 'copia.json', { type: 'application/json' })
     fireEvent.change(screen.getByLabelText('Restaurar'), { target: { files: [file] } })
 
@@ -167,6 +181,7 @@ describe('Os teus dados (D54, D56)', () => {
 
   it('apagar todos os dados só depois de escrever APAGAR', async () => {
     const context = await setup()
+    fireEvent.click(screen.getByText('Cópias em ficheiro e limpeza'))
     await createAccount({ name: 'Carteira', type: 'cash', openingBalance: 5000 }, context)
 
     fireEvent.click(screen.getByRole('button', { name: 'Apagar' }))
@@ -204,7 +219,7 @@ describe('Ajuda (D54)', () => {
     await setup()
     fireEvent.click(screen.getByRole('button', { name: /^Sobre a app/ }))
     expect(
-      screen.getByText(/Os teus dados ficam só neste telemóvel: não há contas/),
+      screen.getByText(/Os teus dados financeiros são guardados neste dispositivo/),
     ).toBeInTheDocument()
   })
 })

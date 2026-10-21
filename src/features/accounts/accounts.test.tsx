@@ -134,3 +134,31 @@ describe('Corrigir saldo (RO-11)', () => {
     expect(adjustments.map((transaction) => transaction.amount)).toEqual([-20000])
   })
 })
+
+
+describe('Editar nomes de contas antigas', () => {
+  it('permite remover "de teste" no ecrã sem afectar os movimentos', async () => {
+    let nextId = 0
+    const context: ServiceContext = {
+      database: createDatabase('evermetical-ui-contas-rename-29'),
+      now: () => new Date('2026-10-21T10:00:00'),
+      createId: () => `edit-id-${++nextId}`,
+    }
+    await completeOnboarding(
+      {
+        accounts: [{ name: 'Carteira de teste', type: 'cash', openingBalance: 500000 }],
+        categories: [{ groupName: 'Necessidades', name: 'Alimentação' }],
+        assignments: [],
+      },
+      context,
+    )
+    const before = await context.database.transactions.toArray()
+    render(<MemoryRouter><AccountsScreen context={context} /></MemoryRouter>)
+    fireEvent.click(await screen.findByRole('button', { name: /Carteira de teste/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Alterar nome' }))
+    fireEvent.change(screen.getByLabelText('Nome da conta'), { target: { value: 'Carteira' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar nome' }))
+    expect(await screen.findByText('Carteira')).toBeInTheDocument()
+    expect(await context.database.transactions.toArray()).toEqual(before)
+  })
+})

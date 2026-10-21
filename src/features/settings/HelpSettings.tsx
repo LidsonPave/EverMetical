@@ -128,8 +128,8 @@ export function AboutApp() {
       </p>
       <p>Cada metical com um propósito.</p>
       <p>
-        Os teus dados ficam só neste telemóvel: não há contas nem servidores. Faz cópias de
-        segurança de vez em quando.
+        Os teus dados financeiros são guardados neste dispositivo. Se activares a protecção
+        automática, uma cópia cifrada fica associada à tua conta online.
       </p>
       <p className="text-muted">Feito em Moçambique por Lidson Pave.</p>
     </div>

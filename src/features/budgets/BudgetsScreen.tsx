@@ -1,4 +1,4 @@
-import { Circle, CircleCheck, Info, Target, TriangleAlert, type LucideIcon } from 'lucide-react'
+import { CalendarDays, Circle, CircleCheck, ChevronDown, Clock3, Info, Target, TriangleAlert, Trophy, type LucideIcon } from 'lucide-react'
 import { useState } from 'react'
 import { ErrorState } from '../../components/feedback/ErrorState'
 import { Button } from '../../components/ui/Button'
@@ -16,7 +16,6 @@ import {
   targetProgress,
   type CategoryAction,
   type CategoryState,
-  type TargetProgress,
 } from '../../domain/budget/categoryState'
 import {
   addMonths,
@@ -29,23 +28,25 @@ import { formatMoney, formatMoneyInput, parseMoneyInput, type Centavos } from '.
 import type { Category } from '../../domain/models/category'
 import { changeAssigned, moveMoney } from '../../domain/services/budgetService'
 import { defaultContext, type ServiceContext } from '../../domain/services/context'
-import { budgetsSituation, emptyMessage, screenTip } from '../../domain/evi/guideEngine'
+import { emptyMessage, screenTip } from '../../domain/evi/guideEngine'
 import { EviCard } from '../evi/EviCard'
-import { EviText } from '../evi/EviText'
 import { ExplainToggle } from '../evi/ExplainToggle'
 import { useEvi } from '../evi/useEvi'
 import { useLedger } from '../transactions/useLedger'
-import { CategorySettings, NewCategoryForm, NewGroupForm, TargetEditor } from './CategoryManagement'
+import { CategorySettings, NewGroupForm, TargetEditor } from './CategoryManagement'
+import { NewEnvelopeForm } from './NewEnvelopeForm'
+import { getEnvelopeProgress, type EnvelopeProgressView } from './envelopeProgress'
+import { GoalCircle } from './GoalCircle'
+import { getEnvelopeIcon } from './envelopeIcons'
+import { goalStage, type GoalStage } from './goalStage'
+import { setGoalRealized } from '../../domain/services/categoryService'
 
 type Summary = Omit<CategoryMonthSummary, 'categoryId'>
 
 const EMPTY_SUMMARY: Summary = { carryover: 0, assigned: 0, activity: 0, available: 0 }
 
 /** Estado com ícone, cor e texto — a cor nunca é a única informação (D43). */
-function statusView(
-  state: CategoryState,
-  month: Month,
-): { icon: LucideIcon; className: string; label: string } {
+function statusView(state: CategoryState): { icon: LucideIcon; className: string; label: string } {
   switch (state.status) {
     case 'overspent':
       return {
@@ -57,7 +58,7 @@ function statusView(
       return {
         icon: Target,
         className: 'text-warning',
-        label: `${formatMonthName(month)}: faltam ${formatMoney(state.needed)} para a meta`,
+        label: `Faltam ${formatMoney(state.needed)} para a meta`,
       }
     case 'empty':
       return { icon: Circle, className: 'text-muted', label: 'Sem dinheiro' }
@@ -70,8 +71,8 @@ type Mode = CategoryAction
 
 const ACTION_LABELS: Record<CategoryAction, string> = {
   cover: 'Cobrir',
-  give: 'Dar',
-  take: 'Tirar',
+  give: 'Reservar',
+  take: 'Retirar',
 }
 
 /** De onde vem o dinheiro para cobrir: `'ready'` (Por distribuir) ou o id de outra categoria. */
@@ -131,7 +132,7 @@ function CategoryPanel({
 
   const value = text.trim() === '' ? null : parseMoneyInput(text)
   const invalid = text.trim() !== '' && (value === null || value === 0)
-  // Só se dá o que existe no Por distribuir e só se tira o que a categoria tem (D51).
+  // Só se reserva o que existe no Por distribuir e só se retira o que a categoria tem (D51).
   const limit = mode === 'take' ? summary.available : Math.max(readyToAssign, 0)
   const tooMuch = mode !== 'cover' && value !== null && value > limit
   const goalGift = Math.min(state.needed, Math.max(readyToAssign, 0))
@@ -186,10 +187,8 @@ function CategoryPanel({
       className="flex flex-col gap-3 border-t border-border pt-3 pb-1"
     >
       <p className="text-sm text-muted">
-        {formatMonthName(month)}: distribuído {formatMoney(summary.assigned)} · gasto{' '}
-        {formatMoney(Math.max(-summary.activity, 0))}
+        Reservado neste mês: {formatMoney(summary.assigned)} · Gasto: {formatMoney(Math.max(-summary.activity, 0))}
       </p>
-      <ExplainToggle concept="available" label="O que é o disponível?" />
 
       <div className="flex gap-1 rounded-xl bg-border/60 p-1" role="group" aria-label="Acção">
         {tabs.map((tab) => (
@@ -213,12 +212,9 @@ function CategoryPanel({
             {category.name} ficou {formatMoney(overspent)} abaixo de zero. De onde vem o dinheiro
             para cobrir?
           </legend>
-          <span className="-mt-1 flex items-center gap-1 text-sm text-muted">
-            O que é cobrir? <ExplainToggle concept="cover" />
-          </span>
           {coverOptions.length === 0 ? (
             <p className="text-sm text-muted">
-              Não há dinheiro livre. Regista uma receita ou tira dinheiro de outra categoria.
+              Não há dinheiro disponível. Regista uma receita ou retira de outro envelope.
             </p>
           ) : (
             <div className="flex flex-wrap gap-2">
@@ -245,8 +241,8 @@ function CategoryPanel({
         <div className="flex flex-col gap-1.5">
           <label htmlFor={inputId} className="text-sm font-semibold">
             {mode === 'give'
-              ? `Quanto queres dar a ${category.name}?`
-              : `Quanto queres tirar de ${category.name}?`}
+              ? `Quanto queres reservar para ${category.name}?`
+              : `Quanto queres retirar de ${category.name}?`}
           </label>
           <div className="flex items-center gap-2 rounded-xl border border-border bg-surface px-3 focus-within:border-primary">
             <input
@@ -270,8 +266,8 @@ function CategoryPanel({
               className="min-h-11 w-fit rounded-full border border-primary px-3.5 text-sm font-semibold text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >
               {goalGift === state.needed
-                ? `Dar o que falta para a meta (${formatMoney(goalGift)})`
-                : `Dar o que tens para a meta (${formatMoney(goalGift)})`}
+                ? `Reservar o que falta para a meta (${formatMoney(goalGift)})`
+                : `Reservar o que tens para a meta (${formatMoney(goalGift)})`}
             </button>
           ) : null}
           {invalid ? (
@@ -283,21 +279,17 @@ function CategoryPanel({
               {mode === 'take'
                 ? `Só tens ${formatMoney(summary.available)} em ${category.name}.`
                 : readyToAssign > 0
-                  ? `Só tens ${formatMoney(readyToAssign)} por distribuir. Para dar mais, tira primeiro de outra categoria.`
-                  : 'Não há dinheiro por distribuir. Primeiro tira de outra categoria ou regista uma receita.'}
+                  ? `Só tens ${formatMoney(readyToAssign)} por distribuir. Para reservar mais, retira primeiro de outro envelope.`
+                  : 'Não há dinheiro por distribuir. Primeiro retira de outro envelope ou regista uma receita.'}
             </p>
           ) : mode === 'give' ? (
-            <p className="text-sm text-muted">
-              {readyToAssign > 0
-                ? `Sai do Por distribuir (tens ${formatMoney(readyToAssign)}).`
-                : 'Não há dinheiro por distribuir. Primeiro tira de outra categoria ou regista uma receita.'}
-            </p>
+            <p className="text-caption text-muted">Podes reservar até {formatMoney(Math.max(readyToAssign, 0))}.</p>
           ) : savingGoal ? (
             <p role="status" className="flex gap-2 rounded-xl bg-warning/10 p-3 text-sm">
               <TriangleAlert aria-hidden="true" size={18} className="shrink-0 text-warning" />
               <span>
                 Este dinheiro está a ser guardado para a meta de{' '}
-                {formatMoney(category.targetAmount ?? 0)}. Se tirares
+                {formatMoney(category.targetAmount ?? 0)}. Se retirares
                 {value !== null && value > 0
                   ? `, ficas com ${formatMoney(summary.available - value)}`
                   : ', a meta fica mais longe'}
@@ -305,13 +297,18 @@ function CategoryPanel({
               </span>
             </p>
           ) : (
-            <p className="text-sm text-muted">
-              Volta para o Por distribuir. Podes tirar até {formatMoney(summary.available)}.
-            </p>
+            <p className="text-caption text-muted">Podes retirar até {formatMoney(summary.available)}.</p>
           )}
         </div>
       )}
 
+      <details className="rounded-xl border border-border/70 px-3 py-1.5">
+        <summary className="cursor-pointer py-1 text-caption font-medium text-muted">Como funciona?</summary>
+        <div className="mt-2 flex flex-wrap gap-2 text-sm text-muted">
+          <ExplainToggle concept="available" label="Saldo disponível" />
+          {mode === 'cover' ? <ExplainToggle concept="cover" label="Cobrir um excesso" /> : null}
+        </div>
+      </details>
       {error ? (
         <p role="alert" className="text-sm font-medium text-danger">
           {error}
@@ -326,31 +323,32 @@ function CategoryPanel({
               ? `Cobrir ${formatMoney(coverAmount)}`
               : 'Escolhe de onde vem o dinheiro'
             : mode === 'give'
-              ? 'Dar dinheiro'
+              ? 'Reservar dinheiro'
               : savingGoal
-                ? 'Tirar mesmo assim'
-                : 'Tirar dinheiro'}
+                ? 'Retirar mesmo assim'
+                : 'Retirar dinheiro'}
       </Button>
     </form>
   )
 }
 
-/** Barra da meta: quanto já está junto e quanto falta, com número escrito (D43). */
-function ProgressBar({ progress }: { progress: TargetProgress }) {
-  const percent = Math.round(progress.ratio * 100)
+/** A barra é sempre identificada: gasto, poupança ou valor reservado. */
+function EnvelopeBar({ progress, name }: { progress: EnvelopeProgressView; name: string }) {
+  const tone = progress.kind === 'warning' ? 'bg-warning'
+    : progress.kind === 'saving' ? 'bg-primary' : 'bg-secondary'
   return (
-    <span className="mt-1.5 flex flex-col gap-1">
-      <span className="block h-2 overflow-hidden rounded-full bg-border" aria-hidden="true">
-        <span
-          className={`block h-2 rounded-full ${progress.complete ? 'bg-primary' : 'bg-secondary'}`}
-          style={{ width: `${percent}%` }}
-        />
+    <span className="mt-1 flex flex-col gap-1">
+      <span
+        role="progressbar"
+        aria-label={`${name}: ${progress.label}`}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={progress.percentage}
+        className="block h-1.5 overflow-hidden rounded-full bg-border"
+      >
+        <span className={`block h-full rounded-full ${tone}`} style={{ width: `${progress.percentage}%` }} />
       </span>
-      <span className="text-sm text-muted">
-        {progress.complete
-          ? `Meta atingida · ${formatMoney(progress.goal)}`
-          : `No total: ${formatMoney(progress.saved)} de ${formatMoney(progress.goal)} · ${percent}%`}
-      </span>
+      <span className="truncate text-caption text-muted">{progress.label}</span>
     </span>
   )
 }
@@ -361,6 +359,10 @@ export function BudgetsScreen({ context = defaultContext }: { context?: ServiceC
   const evi = useEvi(context)
   const [openId, setOpenId] = useState<string | null>(null)
   const [viewMonth, setViewMonth] = useState<Month | null>(null)
+  const [view, setView] = useState<'envelopes' | 'metas'>('envelopes')
+  const [confirmRealize, setConfirmRealize] = useState<string | null>(null)
+  const [goalBusy, setGoalBusy] = useState(false)
+  const [goalError, setGoalError] = useState<string | null>(null)
 
   if (state.status === 'error') {
     return (
@@ -372,7 +374,7 @@ export function BudgetsScreen({ context = defaultContext }: { context?: ServiceC
     )
   }
   if (state.status === 'loading') {
-    return <ScreenHeader title="Orçamentos" />
+    return <ScreenHeader title="Envelopes e metas" />
   }
 
   const { ledger } = state
@@ -403,6 +405,99 @@ export function BudgetsScreen({ context = defaultContext }: { context?: ServiceC
   const expenseCategories = ledger.categories.filter(
     (category) => category.type === 'expense' && category.status === 'active',
   )
+  const goalCategories = ledger.categories.filter((category) =>
+    category.type === 'expense' && category.targetAmount !== undefined &&
+    (category.status === 'active' || (category.status === 'archived' && !!category.goalRealizedAt)),
+  )
+  const goalsByStage: Record<GoalStage, Category[]> = {
+    pending: [], achieved: [], realized: [], monthly: [],
+  }
+  for (const category of goalCategories) {
+    goalsByStage[goalStage(category, { categoryId: category.id, ...summaryOf(category.id) })].push(category)
+  }
+
+  const changeRealized = async (categoryId: string, realized: boolean) => {
+    setGoalBusy(true)
+    setGoalError(null)
+    try {
+      await setGoalRealized(categoryId, realized, context)
+      setOpenId(null)
+      setConfirmRealize(null)
+      reload()
+    } catch (caught) {
+      setGoalError(caught instanceof Error ? caught.message : 'Não foi possível guardar.')
+    } finally {
+      setGoalBusy(false)
+    }
+  }
+
+  const renderGoal = (category: Category) => {
+    const summary = summaryOf(category.id)
+    const categorySummary = { categoryId: category.id, ...summary }
+    const state = calculateCategoryState(category, categorySummary, month)
+    const progress = targetProgress(category, categorySummary)
+    const stage = goalStage(category, categorySummary)
+    const open = openId === category.id
+    return (
+      <div key={category.id} className="flex flex-col gap-2">
+        <GoalCircle category={category} summary={categorySummary} expanded={open}
+          onToggle={() => { if (!readOnly) { setOpenId(open ? null : category.id); setConfirmRealize(null); setGoalError(null) } }} />
+        {open && !readOnly ? (
+          <div className="flex flex-col gap-2 rounded-2xl border border-border bg-surface p-3">
+            {stage === 'achieved' ? (
+              <>
+                <p className="text-sm font-semibold text-primary">🎉 Já juntaste o valor da meta!</p>
+                <p className="text-sm text-muted">Não precisas de reservar mais. Quando concretizares o objectivo, podes marcá-lo como realizado. Isso não retira dinheiro do envelope.</p>
+                {confirmRealize === category.id ? (
+                  <div className="flex flex-col gap-2" role="group" aria-label="Confirmar objectivo realizado">
+                    <p className="text-sm">Confirmas que realizaste «{category.name}»? Se houve uma compra, regista-a também como despesa.</p>
+                    <Button disabled={goalBusy} onClick={() => void changeRealized(category.id, true)}>Confirmar objectivo realizado</Button>
+                    <Button variant="text" onClick={() => setConfirmRealize(null)}>Cancelar</Button>
+                  </div>
+                ) : (
+                  <Button onClick={() => setConfirmRealize(category.id)}>Já realizei este objectivo</Button>
+                )}
+              </>
+            ) : stage === 'realized' ? (
+              <>
+                <p className="text-sm font-semibold text-primary">Objectivo realizado! 🎉</p>
+                <p className="text-sm text-muted">Esta conquista fica guardada, mesmo depois da compra. O dinheiro não foi movimentado automaticamente.</p>
+                {category.status === 'active' ? (
+                  <a href="#/adicionar" className="flex min-h-11 items-center justify-center rounded-xl border border-primary px-3 text-sm font-semibold text-primary">Registar despesa, se aplicável</a>
+                ) : <p className="text-caption text-muted">Envelope arquivado — a conquista fica no histórico.</p>}
+                {category.status === 'active' ? <details className="rounded-xl border border-border px-3 py-2">
+                  <summary className="cursor-pointer text-caption font-medium text-muted">Marquei por engano</summary>
+                  <Button variant="text" disabled={goalBusy} onClick={() => void changeRealized(category.id, false)}>Voltar a acompanhar esta meta</Button>
+                </details> : null}
+              </>
+            ) : stage === 'monthly' && progress?.complete ? (
+              <p className="text-sm text-primary">Meta mensal cumprida. No próximo mês volta a contar; podes gerir o envelope normalmente.</p>
+            ) : (
+              <CategoryPanel key={category.id} category={category} summary={summary} state={state}
+                month={month} readyToAssign={rta}
+                others={expenseCategories.filter((item) => item.id !== category.id)
+                  .map((item) => ({ category: item, available: summaryOf(item.id).available }))
+                  .filter((item) => item.available > 0)}
+                context={context} onSaved={() => { setOpenId(null); reload() }} />
+            )}
+            {goalError ? <p role="alert" className="text-sm text-danger">{goalError}</p> : null}
+            {stage !== 'realized' ? (
+              <details className="rounded-xl border border-border px-3 py-2">
+                <summary className="cursor-pointer text-caption font-semibold text-primary">Editar meta e ícone</summary>
+                <TargetEditor category={category} month={month} needed={state.needed}
+                  perMonth={monthlyTargetAmount(category, categorySummary, month)}
+                  complete={progress?.complete ?? false} context={context}
+                  onSaved={() => { setOpenId(null); reload() }} />
+                <CategorySettings category={category} available={summary.available} context={context}
+                  onSaved={() => { setOpenId(null); reload() }} />
+              </details>
+            ) : null}
+          </div>
+        ) : null}
+      </div>
+    )
+  }
+
   const groups = ledger.groups
     .filter((group) => group.status === 'active')
     .map((group) => ({
@@ -413,7 +508,7 @@ export function BudgetsScreen({ context = defaultContext }: { context?: ServiceC
 
   return (
     <>
-      <ScreenHeader title="Orçamentos" />
+      <ScreenHeader title="Envelopes e metas" />
       <MonthNav
         month={month}
         currentMonth={currentMonth}
@@ -422,33 +517,63 @@ export function BudgetsScreen({ context = defaultContext }: { context?: ServiceC
         onChange={changeMonth}
       />
 
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-3">
+        <div role="group" aria-label="Vista dos planos" className="grid grid-cols-2 gap-1 rounded-xl bg-border/60 p-1">
+          {(['envelopes', 'metas'] as const).map((tab) => (
+            <button type="button" key={tab} aria-pressed={view === tab}
+              onClick={() => { setView(tab); setOpenId(null) }}
+              className={`min-h-10 rounded-lg px-3 text-sm font-semibold ${view === tab ? 'bg-surface text-text shadow-sm' : 'text-muted'}`}>
+              {tab === 'envelopes' ? 'Envelopes' : 'Metas'}
+            </button>
+          ))}
+        </div>
         <section
           aria-label="Por distribuir"
-          className="flex flex-col gap-1 rounded-2xl bg-brand-petrol p-4.5 text-on-petrol"
+          className={`flex flex-col gap-1 rounded-2xl bg-brand-petrol text-on-petrol ${view === 'metas' ? 'p-3' : 'p-4'}`}
         >
           <span className="flex items-center gap-1 text-sm font-medium text-on-petrol/80">
             Por distribuir
             <ExplainToggle concept="readyToAssign" onDark />
           </span>
-          <span className="text-3xl font-bold text-highlight">{formatMoney(rta)}</span>
-          <span className="text-sm text-on-petrol/90">
-            <span className="font-semibold text-highlight">Evi: </span>
-            <EviText text={budgetsSituation(rta)} />
+          <span className={`${view === 'metas' ? 'text-xl' : 'text-2xl'} font-bold text-highlight`}>{formatMoney(rta)}</span>
+          <span className="text-caption text-on-petrol/90">
+            {rta > 0 ? 'Este dinheiro ainda precisa de um destino.' : rta < 0 ? 'Reservaste mais dinheiro do que tens. Ajusta os envelopes.' : 'Todo o dinheiro tem um destino.'}
           </span>
           {rta > 0 && month === currentMonth ? (
             <a
               href="#/distribuir"
               className="mt-2 flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-highlight px-4 font-semibold text-brand-petrol focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-highlight"
             >
-              Guiar-me a distribuir
+              Distribuir dinheiro
             </a>
           ) : null}
         </section>
 
-        {tip ? <EviCard message={tip} onDismiss={evi.dismiss} /> : null}
+        <NewEnvelopeForm
+          key={view}
+          mode={view === 'metas' ? 'goal' : 'envelope'}
+          groups={ledger.groups}
+          month={month}
+          context={context}
+          onSaved={(createdId) => {
+            if (createdId) {
+              setOpenId(createdId)
+            }
+            reload()
+          }}
+        />
 
-        {groups.length === 0 ? <EviCard message={emptyMessage('budgets')} /> : null}
+        {tip && view === 'envelopes' ? (
+          <details className="rounded-xl border border-border bg-surface px-3 py-2">
+            <summary className="cursor-pointer text-caption font-semibold text-muted">Uma dica da Evi</summary>
+            <div className="mt-2"><EviCard message={tip} onDismiss={evi.dismiss} /></div>
+          </details>
+        ) : null}
+
+        {groups.length === 0 && view === 'envelopes' ? <EviCard message={emptyMessage('budgets')} /> : null}
+        {view === 'metas' && goalCategories.length === 0 ? (
+          <p className="rounded-xl bg-background p-3 text-sm text-muted">Ainda não tens metas. Toca em «Nova meta» para começar.</p>
+        ) : null}
 
         {readOnly ? (
           <p className="flex gap-2 rounded-xl bg-background p-3 text-sm">
@@ -478,9 +603,44 @@ export function BudgetsScreen({ context = defaultContext }: { context?: ServiceC
           </p>
         ) : null}
 
-        {groups.map(({ group, categories }) => (
-          <section key={group.id} className="rounded-2xl border border-border bg-surface px-4 py-1">
-            <h2 className="pt-3 pb-1 text-sm font-semibold text-muted">{group.name}</h2>
+        {view === 'metas' && goalCategories.length > 0 ? (
+          <section aria-label="As tuas metas" className="flex flex-col gap-3">
+            {/* Os grupos vazios não ocupam o ecrã: quem já realizou tudo vê as suas conquistas primeiro. */}
+            {([
+              { key: 'pending', title: 'Por concluir', description: 'Continua a juntar dinheiro.', Icon: Clock3 },
+              { key: 'achieved', title: 'Atingidas', description: 'Já juntaste o valor necessário.', Icon: CircleCheck },
+              { key: 'realized', title: 'Realizadas', description: 'As tuas conquistas, sempre guardadas.', Icon: Trophy },
+              { key: 'monthly', title: 'Metas mensais', description: 'Renovam-se a cada mês.', Icon: CalendarDays },
+            ] as const)
+              .filter(({ key }) => goalsByStage[key].length > 0)
+              .map(({ key, title, description, Icon }) => (
+                <section key={key} aria-label={title} className="rounded-2xl border border-border bg-surface/60 p-3">
+                  <header className="mb-3 flex items-center gap-2.5">
+                    <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                      <Icon size={20} aria-hidden="true" />
+                    </span>
+                    <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                      <h2 className="text-sm font-bold text-text">{title}</h2>
+                      <span className="text-caption text-muted">{description}</span>
+                    </span>
+                    <span aria-label={`${goalsByStage[key].length} metas`} className="flex size-8 shrink-0 items-center justify-center rounded-full bg-background text-sm font-bold text-primary">
+                      {goalsByStage[key].length}
+                    </span>
+                  </header>
+                  <div className="flex flex-col gap-3">
+                    {goalsByStage[key].map(renderGoal)}
+                  </div>
+                </section>
+              ))}
+          </section>
+        ) : null}
+
+        {view === 'envelopes' ? groups.map(({ group, categories }, groupIndex) => (
+          <details key={group.id} open={groupIndex < 2 || categories.some((item) => item.id === openId)} className="group rounded-2xl border border-border bg-surface px-3 py-1">
+            <summary className="flex min-h-10 cursor-pointer list-none items-center justify-between gap-2 py-2 font-semibold [&::-webkit-details-marker]:hidden">
+              <span className="truncate text-sm">{group.name} <span className="font-normal text-muted">({categories.length})</span></span>
+              <ChevronDown size={18} aria-hidden="true" className="shrink-0 text-muted transition-transform group-open:rotate-180" />
+            </summary>
             <ul className="divide-y divide-border">
               {categories.map((category) => {
                 const summary = summaryOf(category.id)
@@ -489,33 +649,38 @@ export function BudgetsScreen({ context = defaultContext }: { context?: ServiceC
                   { categoryId: category.id, ...summary },
                   month,
                 )
-                const view = statusView(categoryState, month)
+                const view = statusView(categoryState)
                 const progress = targetProgress(category, { categoryId: category.id, ...summary })
                 const Icon = view.icon
+                const EnvelopeIcon = getEnvelopeIcon(category.icon, category.name)
+                const envelopeBar = getEnvelopeProgress(category, { categoryId: category.id, ...summary })
                 const open = openId === category.id
                 return (
-                  <li key={category.id} className="py-2">
+                  <li key={category.id} className="py-1.5">
                     <button
                       type="button"
                       aria-expanded={readOnly ? undefined : open}
                       aria-disabled={readOnly || undefined}
-                      onClick={() => {
-                        if (!readOnly) setOpenId(open ? null : category.id)
-                      }}
-                      className="flex w-full items-center gap-3 rounded-xl py-1.5 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                      onClick={() => { if (!readOnly) setOpenId(open ? null : category.id) }}
+                      className="flex w-full items-start gap-2.5 rounded-xl py-2 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                     >
-                      <span className="flex min-w-0 grow flex-col gap-0.5">
-                        <span className="truncate font-semibold">{category.name}</span>
-                        <span
-                          className={`flex items-center gap-1 text-sm font-medium ${view.className}`}
-                        >
-                          <Icon aria-hidden="true" size={16} />
-                          {view.label}
-                        </span>
-                        {progress ? <ProgressBar progress={progress} /> : null}
+                      <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                        <EnvelopeIcon aria-hidden="true" size={18} />
                       </span>
-                      <span className={`shrink-0 text-lg font-bold ${view.className}`}>
-                        {formatMoney(summary.available)}
+                      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                        <span className="flex items-start justify-between gap-2">
+                          <span className="min-w-0 truncate text-sm font-semibold">{category.name}</span>
+                          <span className={`shrink-0 text-sm font-bold ${summary.available < 0 ? 'text-danger' : 'text-text'}`}>
+                            {formatMoney(summary.available)}
+                          </span>
+                        </span>
+                        <EnvelopeBar name={category.name} progress={envelopeBar} />
+                        {categoryState.status === 'overspent' || categoryState.status === 'underfunded' ? (
+                          <span className={`mt-0.5 flex items-center gap-1 text-caption font-medium ${view.className}`}>
+                            <Icon aria-hidden="true" size={14} />
+                            {view.label}
+                          </span>
+                        ) : null}
                       </span>
                     </button>
                     {open ? (
@@ -541,45 +706,42 @@ export function BudgetsScreen({ context = defaultContext }: { context?: ServiceC
                       />
                     ) : null}
                     {open ? (
-                      <TargetEditor
-                        key={`meta-${category.id}`}
-                        category={category}
-                        month={month}
-                        needed={categoryState.needed}
-                        perMonth={monthlyTargetAmount(
-                          category,
-                          { categoryId: category.id, ...summary },
-                          month,
-                        )}
-                        complete={progress?.complete ?? false}
-                        context={context}
-                        onSaved={() => {
-                          setOpenId(null)
-                          reload()
-                        }}
-                      />
-                    ) : null}
-                    {open ? (
-                      <CategorySettings
-                        key={`definicoes-${category.id}`}
-                        category={category}
-                        available={summary.available}
-                        context={context}
-                        onSaved={() => {
-                          setOpenId(null)
-                          reload()
-                        }}
-                      />
+                      <details className="mt-1 mb-2 rounded-xl border border-border px-3 py-1.5">
+                        <summary className="cursor-pointer py-2 text-caption font-semibold text-primary">
+                          Meta e definições do envelope
+                        </summary>
+                        <TargetEditor
+                          key={`meta-${category.id}`}
+                          category={category}
+                          month={month}
+                          needed={categoryState.needed}
+                          perMonth={monthlyTargetAmount(category, { categoryId: category.id, ...summary }, month)}
+                          complete={progress?.complete ?? false}
+                          context={context}
+                          onSaved={() => { setOpenId(null); reload() }}
+                        />
+                        <CategorySettings
+                          key={`definicoes-${category.id}`}
+                          category={category}
+                          available={summary.available}
+                          context={context}
+                          onSaved={() => { setOpenId(null); reload() }}
+                        />
+                      </details>
                     ) : null}
                   </li>
                 )
               })}
             </ul>
-            <NewCategoryForm group={group} context={context} onSaved={reload} />
-          </section>
-        ))}
+          </details>
+        )) : null}
 
-        <NewGroupForm context={context} onSaved={reload} />
+        {view === 'envelopes' ? (
+          <details className="rounded-xl border border-border bg-surface p-3">
+            <summary className="cursor-pointer text-sm font-semibold text-muted">Mais opções de organização</summary>
+            <div className="mt-3"><NewGroupForm context={context} onSaved={reload} /></div>
+          </details>
+        ) : null}
       </div>
     </>
   )

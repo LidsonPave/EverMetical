@@ -1,4 +1,4 @@
-import { CalendarClock, Info, TriangleAlert, X } from 'lucide-react'
+import { CalendarClock, Info, MessageSquareText, TriangleAlert, X, ChevronDown } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
 import { useOptionalSettings } from '../../app/providers/SettingsContext'
@@ -27,6 +27,7 @@ import {
   updateTransfer,
 } from '../../domain/services/transferService'
 import { useLedger } from './useLedger'
+import { getEnvelopeIcon } from '../budgets/envelopeIcons'
 
 type Kind = 'expense' | 'income' | 'transfer'
 
@@ -170,6 +171,8 @@ function AddTransactionForm({ ledger, initialKind, context, editing }: AddTransa
   )
   const [date, setDate] = useState(editedTransaction?.date ?? editedTransfer?.date ?? today)
   const [note, setNote] = useState(editedTransaction?.note ?? editedTransfer?.note ?? '')
+  const [showAllCategories, setShowAllCategories] = useState(false)
+  const [showExtraDetails, setShowExtraDetails] = useState(Boolean(editing))
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -193,6 +196,21 @@ function AddTransactionForm({ ledger, initialKind, context, editing }: AddTransa
       ),
     }))
     .filter(({ categories }) => categories.length > 0)
+
+  // Mostra os envelopes mais comuns, mas nunca esconde o que foi seleccionado.
+  // Nomes criados pelo utilizador aparecem mesmo que não estejam nesta lista.
+  const commonNames = ['Alimentação', 'Transporte', 'Habitação', 'Comunicação', 'Saúde', 'Poupança geral', 'Compras pessoais']
+  const expenseCategories = groups.flatMap((group) => group.categories)
+  const suggested = [...expenseCategories].sort((a, b) => {
+    const rank = (name: string) => {
+      const index = commonNames.indexOf(name)
+      return index === -1 ? commonNames.length : index
+    }
+    return rank(a.name) - rank(b.name)
+  })
+  const commonCategories = suggested.slice(0, 6)
+  const selectedOutside = expenseCategories.find((category) => category.id === categoryId && !commonCategories.some((item) => item.id === category.id))
+  if (selectedOutside) commonCategories.push(selectedOutside)
 
   const existingOrigins = ledger.categories.filter(
     (category) => category.type === 'income' && category.status === 'active',
@@ -329,13 +347,19 @@ function AddTransactionForm({ ledger, initialKind, context, editing }: AddTransa
           <Link
             to="/colar-sms"
             replace
-            className="flex min-h-11 items-center gap-1.5 rounded-xl px-2 text-sm font-semibold text-primary focus-visible:outline-2 focus-visible:outline-primary"
+            className="flex min-h-11 shrink-0 items-center gap-1 rounded-xl px-1.5 text-caption font-semibold text-primary focus-visible:outline-2 focus-visible:outline-primary"
           >
-            <span aria-hidden="true">📩</span>
-            Colar SMS
+            <MessageSquareText aria-hidden="true" size={17} />
+            Importar SMS
           </Link>
         )}
       </div>
+
+      {editing ? null : (
+        <p className="-mt-3 text-caption text-muted">
+          Recebeste um SMS do M-Pesa, e-Mola ou banco? Importa-o para preencher o movimento. Revê tudo antes de guardar.
+        </p>
+      )}
 
       {editing ? null : (
         <div
@@ -409,42 +433,48 @@ function AddTransactionForm({ ledger, initialKind, context, editing }: AddTransa
 
       {kind === 'expense' ? (
         <fieldset className="flex flex-col gap-3">
-          <legend className="mb-2 font-semibold">Em que gastaste?</legend>
-          {groups.map(({ group, categories }) => (
-            <div key={group.id} className="flex flex-col gap-2">
-              <span className="text-sm font-medium text-muted">{group.name}</span>
-              <div className="flex flex-wrap gap-2">
-                {categories.map((category) => (
-                  <Chip
-                    key={category.id}
-                    selected={categoryId === category.id}
-                    onClick={() => setCategoryId(category.id)}
-                  >
-                    {category.name}
-                  </Chip>
-                ))}
-              </div>
+          <legend className="font-semibold">De que envelope sai?</legend>
+          <div className="grid grid-cols-3 gap-2">
+            {commonCategories.map((category) => {
+              const Icon = getEnvelopeIcon(category.icon, category.name)
+              const active = categoryId === category.id
+              return (
+                <button key={category.id} type="button" aria-pressed={active} onClick={() => setCategoryId(category.id)}
+                  className={`flex min-h-19 flex-col items-center justify-center gap-1.5 rounded-xl border p-2 text-center text-sm font-semibold ${active ? 'border-primary bg-primary/10 text-primary' : 'border-border bg-surface'}`}>
+                  <Icon size={23} aria-hidden="true" />
+                  <span className="break-words">{category.name}</span>
+                </button>
+              )
+            })}
+          </div>
+          {showAllCategories ? (
+            <div className="flex flex-col gap-3 rounded-2xl border border-border bg-surface p-3">
+              {groups.map(({group, categories}) => (
+                <div key={group.id} className="space-y-2">
+                  <p className="text-sm font-semibold text-muted">{group.name}</p>
+                  <div className="flex flex-wrap gap-2">
+                    {categories.map((category) => <Chip key={category.id} selected={categoryId === category.id} onClick={() => setCategoryId(category.id)}>{category.name}</Chip>)}
+                  </div>
+                </div>
+              ))}
             </div>
-          ))}
+          ) : null}
+          {expenseCategories.length > commonCategories.length ? (
+            <button type="button" onClick={() => setShowAllCategories(!showAllCategories)} className="flex min-h-11 items-center justify-center gap-2 text-sm font-semibold text-primary">
+              <ChevronDown size={18} aria-hidden="true" />{showAllCategories ? 'Ver menos envelopes' : 'Ver todos os envelopes'}
+            </button>
+          ) : null}
+          {expenseCategories.length === 0 ? (
+            <Link to="/orcamentos" className="rounded-xl bg-primary/10 p-3 text-sm font-semibold text-primary">Cria primeiro um envelope nos Planos.</Link>
+          ) : null}
           {showAvailability && selectedCategory ? (
-            <p
-              role="status"
-              className={`flex gap-2 rounded-xl p-3 text-sm ${
-                after < 0 ? 'bg-warning/10 text-text' : 'bg-primary/10 text-text'
-              }`}
-            >
-              {after < 0 ? (
-                <TriangleAlert aria-hidden="true" size={18} className="shrink-0 text-warning" />
-              ) : (
-                <Info aria-hidden="true" size={18} className="shrink-0 text-primary" />
-              )}
-              <span>
-                {amount === null || amount === 0
-                  ? `Tens ${formatMoney(available)} disponíveis em ${selectedCategory.name}.`
-                  : after < 0
-                    ? `${selectedCategory.name} fica com ${formatMoney(after)}. Podes cobrir com dinheiro de outra categoria em Orçamentos.`
-                    : `Depois desta despesa ficam ${formatMoney(after)} em ${selectedCategory.name}.`}
-              </span>
+            <p role="status" className={`flex gap-2 rounded-xl p-3 text-sm ${after < 0 ? 'bg-warning/10' : 'bg-primary/10'}`}>
+              {after < 0 ? <TriangleAlert aria-hidden="true" size={18} className="shrink-0 text-warning" /> : <Info aria-hidden="true" size={18} className="shrink-0 text-primary" />}
+              <span>{amount === null || amount === 0
+                ? `Tens ${formatMoney(available)} disponíveis em ${selectedCategory.name}.`
+                : after < 0
+                  ? `${selectedCategory.name} fica com ${formatMoney(after)}. Podes cobrir com dinheiro de outra categoria em Orçamentos.`
+                  : `Depois desta despesa ficam ${formatMoney(after)} em ${selectedCategory.name}.`}</span>
             </p>
           ) : null}
         </fieldset>
@@ -549,6 +579,12 @@ function AddTransactionForm({ ledger, initialKind, context, editing }: AddTransa
         </fieldset>
       ) : null}
 
+      <section className="rounded-2xl border border-border bg-surface px-4 py-2">
+        <button type="button" onClick={() => setShowExtraDetails(!showExtraDetails)}
+          aria-expanded={showExtraDetails} className="flex min-h-11 w-full items-center justify-between font-semibold text-muted">
+          Data e nota <ChevronDown size={19} aria-hidden="true" />
+        </button>
+        {showExtraDetails ? <div className="flex flex-col gap-4 pt-3 pb-3">
       <div className="flex flex-col gap-1.5">
         <label htmlFor="data" className="font-semibold">
           Data
@@ -581,6 +617,9 @@ function AddTransactionForm({ ledger, initialKind, context, editing }: AddTransa
           className="h-12 rounded-xl border border-border bg-surface px-3 focus:border-primary focus:outline-none"
         />
       </div>
+
+        </div> : null}
+      </section>
 
       <div className="mt-auto flex flex-col gap-2 pt-2">
         {error ? (

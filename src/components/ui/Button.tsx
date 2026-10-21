@@ -24,7 +24,7 @@ export function Button({
   return (
     <button
       type={type}
-      className={`min-h-12 w-full rounded-2xl px-4 text-base font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${variants[variant]} ${className}`}
+      className={`min-h-12 w-full rounded-xl px-4 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${variants[variant]} ${className}`}
       {...props}
     />
   )

@@ -1,4 +1,4 @@
-import { Clipboard, X } from 'lucide-react'
+import { ArrowLeft, ArrowLeftRight, BadgeCheck, Banknote, BusFront, Clipboard, House, Landmark, Save, Tags, UtensilsCrossed, Wallet, Zap } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { ErrorState } from '../../components/feedback/ErrorState'
@@ -27,7 +27,7 @@ import { useLedger } from '../transactions/useLedger'
 import { takeSharedSms } from './sharedSms'
 
 const INPUT_CLASS =
-  'h-12 rounded-xl border border-border bg-surface px-3 focus:border-primary focus:outline-none'
+  'h-13 w-full rounded-2xl border border-border bg-surface px-4 text-base focus:border-primary focus:outline-none'
 
 const KIND_LABEL: Record<MovementKind, string> = {
   expense: 'Despesa',
@@ -38,14 +38,14 @@ const KIND_LABEL: Record<MovementKind, string> = {
 /** De onde veio cada valor: a pessoa vê o que foi lido e o que foi sugerido (SMS §6.1). */
 function Badge({ field }: { field: Field<unknown> }) {
   if (field.value === null || field.source === 'user') return null
-  const label =
-    field.certainty === 'guess'
-      ? 'confirma'
-      : field.source === 'sms' || field.source === 'template'
-        ? 'do SMS'
-        : 'sugerido'
+  const needsReview = field.certainty === 'guess'
+  const label = needsReview
+    ? 'revê'
+    : field.source === 'sms' || field.source === 'template'
+      ? 'do SMS'
+      : 'sugerido'
   return (
-    <span className="rounded-full bg-primary/10 px-2 py-0.5 text-caption font-semibold text-primary">
+    <span data-review={needsReview} className={`ever-sms-badge rounded-full px-2 py-0.5 text-caption font-semibold ${needsReview ? 'bg-warning/10 text-warning' : 'bg-primary/10 text-primary'}`}>
       {label}
     </span>
   )
@@ -55,22 +55,26 @@ function Label({
   htmlFor,
   children,
   field,
+  step,
 }: {
   htmlFor?: string
   children: ReactNode
   field?: Field<unknown>
+  step?: number
 }) {
   const content = (
     <>
-      {children} {field ? <Badge field={field} /> : null}
+      {step ? <span aria-hidden="true" className="ever-step-number">{step}</span> : null}
+      <span>{children}</span>
+      {field ? <Badge field={field} /> : null}
     </>
   )
   return htmlFor ? (
-    <label htmlFor={htmlFor} className="flex items-center gap-2 text-sm font-semibold">
+    <label htmlFor={htmlFor} className="ever-field-label flex flex-wrap items-center gap-2 text-base font-semibold">
       {content}
     </label>
   ) : (
-    <span className="flex items-center gap-2 text-sm font-semibold">{content}</span>
+    <span className="ever-field-label flex flex-wrap items-center gap-2 text-base font-semibold">{content}</span>
   )
 }
 
@@ -84,10 +88,7 @@ function Hint({
   const ambiguity = ambiguities.find((item) => kinds.includes(item.kind))
   const text = ambiguity ? fieldHint(ambiguity) : null
   return text ? (
-    <p className="text-sm">
-      <span className="font-semibold text-primary">Evi: </span>
-      {text}
-    </p>
+    <p className="text-sm leading-relaxed text-muted">{text}</p>
   ) : null
 }
 
@@ -164,7 +165,7 @@ function SmsReview({ prepared, ledger, context, onReject }: ReviewProps) {
     return (
       <section
         aria-label="Saldo do SMS"
-        className="flex flex-col gap-3 rounded-2xl bg-primary/10 p-4"
+        className="ever-sms-question flex flex-col gap-3 rounded-3xl border border-border bg-surface p-5"
       >
         <p>
           <span className="font-semibold text-primary">Evi: </span>
@@ -217,23 +218,17 @@ function SmsReview({ prepared, ledger, context, onReject }: ReviewProps) {
     return (
       <section
         aria-label="Pergunta da Evi"
-        className="flex flex-col gap-3 rounded-2xl bg-primary/10 p-4"
+        className="ever-sms-question flex flex-col gap-3 rounded-3xl border border-border bg-surface p-5"
       >
-        <p>
-          <span className="font-semibold text-primary">Evi: </span>
-          <EviText text={choice.text} />
-        </p>
-        {suggested ? (
-          <p className="text-sm text-muted">
-            Com base nas tuas escolhas anteriores: {suggested.label}.
-          </p>
-        ) : null}
+        <h2 className="text-lg font-bold">Ajuda-me a identificar o movimento</h2>
+        <p className="leading-relaxed"><EviText text={choice.text} /></p>
+        <p className="text-sm text-muted">Escolhe apenas a opção que corresponde ao SMS.</p>
         <div className="flex flex-col gap-2">
           {options.map((option) => (
             <Button
               key={option.id}
-              variant={option.id === suggested?.id ? 'primary' : 'text'}
-              className={option.id === suggested?.id ? '' : 'border border-primary bg-surface'}
+              variant="text"
+              className="border border-border bg-surface text-left"
               onClick={() => {
                 if (option.id === 'loan') {
                   setLoan(true)
@@ -253,7 +248,10 @@ function SmsReview({ prepared, ledger, context, onReject }: ReviewProps) {
                 }
               }}
             >
-              {option.label}
+              <span className="inline-flex w-full items-center justify-between gap-2">
+                {option.label}
+                {option.id === suggested?.id ? <span className="text-caption text-muted">Sugestão</span> : null}
+              </span>
             </Button>
           ))}
         </div>
@@ -339,6 +337,15 @@ function SmsReview({ prepared, ledger, context, onReject }: ReviewProps) {
     }
   }
 
+  // Os passos numerados aparecem apenas quando o SMS ainda exige revisão cuidadosa.
+  const reviewStep = (number: number): number | undefined =>
+    proposal.confidence === 'high' ? undefined : number
+
+  const reviewCount = missing.length
+  const statusText = reviewCount === 0
+    ? 'Tudo pronto. Confirma os dados e guarda o movimento.'
+    : `Falta: ${missing.join(', ')}.`
+
   const accountChips = (
     selected: string | null,
     onSelect: (id: string) => void,
@@ -353,7 +360,10 @@ function SmsReview({ prepared, ledger, context, onReject }: ReviewProps) {
             selected={selected === account.id}
             onClick={() => onSelect(account.id)}
           >
-            {account.name}
+            <span className="inline-flex items-center gap-2">
+              {account.type === 'cash' ? <Wallet size={18} aria-hidden="true" /> : <Landmark size={18} aria-hidden="true" />}
+              {account.name}
+            </span>
           </Chip>
         ))}
     </div>
@@ -367,13 +377,13 @@ function SmsReview({ prepared, ledger, context, onReject }: ReviewProps) {
         event.preventDefault()
         void confirm()
       }}
-      className="flex flex-col gap-4 rounded-2xl border border-border bg-surface p-4"
+      className="ever-sms-review flex flex-col gap-5 rounded-3xl border border-border bg-surface p-4 shadow-sm sm:p-5"
     >
-      <h2 className="font-bold">Confirma os dados</h2>
+      <h2 className="text-lg font-bold">Confirma os dados</h2>
 
-      <fieldset className="flex flex-col gap-2">
+      <fieldset className="ever-sms-field flex flex-col gap-2">
         <legend className="mb-1">
-          <Label field={shown('kind', proposal.kind)}>Tipo</Label>
+          <Label step={reviewStep(1)} field={shown('kind', proposal.kind)}>Tipo de movimento</Label>
         </legend>
         <div className="flex flex-wrap gap-2">
           {(Object.keys(KIND_LABEL) as MovementKind[]).map((option) => (
@@ -385,19 +395,23 @@ function SmsReview({ prepared, ledger, context, onReject }: ReviewProps) {
                 touch('kind')
               }}
             >
-              {KIND_LABEL[option]}
+              <span className="inline-flex items-center gap-2">
+                {option === 'expense' ? <BadgeCheck aria-hidden="true" size={18} /> : option === 'income' ? <Banknote aria-hidden="true" size={18} /> : <ArrowLeftRight aria-hidden="true" size={18} />}
+                {KIND_LABEL[option]}
+              </span>
             </Chip>
           ))}
         </div>
       </fieldset>
 
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="sms-valor" field={shown('amount', proposal.amount)}>
+      <div className="ever-sms-field flex flex-col gap-1.5">
+        <Label step={reviewStep(4)} htmlFor="sms-valor" field={shown('amount', proposal.amount)}>
           Valor
         </Label>
-        <div className="flex items-center gap-2 rounded-xl border border-border px-3 focus-within:border-primary">
+        <div className="ever-sms-input flex items-center gap-2 rounded-2xl border border-border px-4 focus-within:border-primary">
           <input
             id="sms-valor"
+            aria-label="Valor"
             type="text"
             inputMode="decimal"
             autoComplete="off"
@@ -406,16 +420,16 @@ function SmsReview({ prepared, ledger, context, onReject }: ReviewProps) {
               setAmountText(event.target.value)
               touch('amount')
             }}
-            className="h-12 min-w-0 grow bg-transparent text-lg font-bold focus:outline-none"
+            className="h-13 min-w-0 grow bg-transparent text-lg font-bold focus:outline-none"
           />
           <span className="font-semibold text-muted">MT</span>
         </div>
         <Hint ambiguities={proposal.ambiguities} kinds={['amount']} />
       </div>
 
-      <fieldset className="flex flex-col gap-2">
+      <fieldset className="ever-sms-field flex flex-col gap-2">
         <legend className="mb-1">
-          <Label field={shown('account', proposal.accountId)}>
+          <Label step={reviewStep(2)} field={shown('account', proposal.accountId)}>
             {kind === 'income' ? 'Em que conta entrou?' : 'De que conta saiu?'}
           </Label>
         </legend>
@@ -427,7 +441,7 @@ function SmsReview({ prepared, ledger, context, onReject }: ReviewProps) {
       </fieldset>
 
       {kind === 'transfer' ? (
-        <fieldset className="flex flex-col gap-2">
+        <fieldset className="ever-sms-field flex flex-col gap-2">
           <legend className="mb-1">
             <Label field={shown('toAccount', proposal.toAccountId)}>Para que conta foi?</Label>
           </legend>
@@ -444,9 +458,9 @@ function SmsReview({ prepared, ledger, context, onReject }: ReviewProps) {
       ) : null}
 
       {kind === 'expense' ? (
-        <fieldset className="flex flex-col gap-2">
+        <fieldset className="ever-sms-field flex flex-col gap-2">
           <legend className="mb-1">
-            <Label field={shown('category', proposal.categoryId)}>Em que gastaste?</Label>
+            <Label step={reviewStep(3)} field={shown('category', proposal.categoryId)}>Em que gastaste?</Label>
           </legend>
           <div className="flex flex-wrap gap-2">
             {expenseCategories.map((category) => (
@@ -458,7 +472,10 @@ function SmsReview({ prepared, ledger, context, onReject }: ReviewProps) {
                   touch('category')
                 }}
               >
-                {category.name}
+                <span className="inline-flex items-center gap-2">
+                  {/aliment|mercado|comida|refei/i.test(category.name) ? <UtensilsCrossed size={18} aria-hidden="true" /> : /transporte|chapa|taxi|autocarro/i.test(category.name) ? <BusFront size={18} aria-hidden="true" /> : /casa|renda|habit/i.test(category.name) ? <House size={18} aria-hidden="true" /> : /energia|electri|água|agua/i.test(category.name) ? <Zap size={18} aria-hidden="true" /> : <Tags size={18} aria-hidden="true" />}
+                  {category.name}
+                </span>
               </Chip>
             ))}
           </div>
@@ -470,8 +487,8 @@ function SmsReview({ prepared, ledger, context, onReject }: ReviewProps) {
       ) : null}
 
       {kind === 'income' ? (
-        <fieldset className="flex flex-col gap-2">
-          <legend className="mb-1 text-sm font-semibold">De onde veio?</legend>
+        <fieldset className="ever-sms-field flex flex-col gap-2">
+          <legend className="mb-1 text-base font-semibold">De onde veio?</legend>
           <div className="flex flex-wrap gap-2">
             {origins.map((origin) => (
               <Chip
@@ -505,8 +522,8 @@ function SmsReview({ prepared, ledger, context, onReject }: ReviewProps) {
         </fieldset>
       ) : null}
 
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="sms-data" field={shown('date', proposal.date)}>
+      <div className="ever-sms-field flex flex-col gap-1.5">
+        <Label step={reviewStep(5)} htmlFor="sms-data" field={shown('date', proposal.date)}>
           Data
         </Label>
         <input
@@ -522,8 +539,8 @@ function SmsReview({ prepared, ledger, context, onReject }: ReviewProps) {
         <Hint ambiguities={proposal.ambiguities} kinds={['date']} />
       </div>
 
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="sms-nota" field={shown('note', proposal.description)}>
+      <div className="ever-sms-field flex flex-col gap-1.5">
+        <Label step={reviewStep(6)} htmlFor="sms-nota" field={shown('note', proposal.description)}>
           Descrição
         </Label>
         <input
@@ -579,15 +596,20 @@ function SmsReview({ prepared, ledger, context, onReject }: ReviewProps) {
           {error}
         </p>
       ) : null}
-      {missing.length > 0 ? (
-        <p className="text-center text-sm text-muted">Falta: {missing.join(', ')}.</p>
-      ) : null}
-      <Button type="submit" disabled={missing.length > 0 || saving}>
-        {saving ? 'A registar…' : 'Confirmar movimento'}
-      </Button>
-      <Button variant="text" onClick={onReject}>
-        Rejeitar
-      </Button>
+      {reviewCount > 0 ? (
+        <p role="note" className="rounded-xl bg-amber-500/10 px-3 py-2 text-sm text-amber-300">
+          {statusText}
+        </p>
+      ) : (
+        <p role="note" className="text-sm text-muted">Revê os dados antes de guardar.</p>
+      )}
+      <div className="ever-sms-actions flex flex-col gap-2">
+        <Button type="submit" disabled={missing.length > 0 || saving}>
+          <span className="inline-flex items-center justify-center gap-2"><Save aria-hidden="true" size={19} />{saving ? 'A registar…' : 'Confirmar movimento'}</span>
+        </Button>
+        <Button variant="text" onClick={onReject}>Rejeitar</Button>
+      </div>
+      <p className="text-center text-caption text-muted">Nada é guardado até confirmares.</p>
     </form>
   )
 }
@@ -683,17 +705,17 @@ export function PasteSmsScreen({ context = defaultContext }: { context?: Service
     prepared !== null && (prepared.duplicateOf !== null || prepared.proposal.confidence === 'none')
 
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-xl flex-col gap-4 px-4 pt-4 pb-10">
-      <header className="flex items-center gap-2">
+    <div className="ever-sms-screen mx-auto flex min-h-dvh w-full max-w-xl flex-col gap-4 px-4 pt-4 pb-10">
+      <header className="ever-sms-header flex items-center gap-2 py-1">
         <button
           type="button"
           aria-label="Fechar"
           onClick={close}
           className="flex size-11 items-center justify-center rounded-xl focus-visible:outline-2 focus-visible:outline-primary"
         >
-          <X aria-hidden="true" size={24} />
+          <ArrowLeft aria-hidden="true" size={24} />
         </button>
-        <h1 className="text-xl font-bold">Colar SMS</h1>
+        <h1 className="text-xl font-bold">Importar SMS</h1>
       </header>
 
       {prepared === null && sharing ? (
@@ -708,9 +730,8 @@ export function PasteSmsScreen({ context = defaultContext }: { context?: Service
               kind: 'empty',
               tone: 'neutral',
               text: [
-                'Copia o SMS do M-Pesa, e-Mola, mKesh ou do banco e cola aqui. Eu leio e mostro-te o que encontrei: nada fica registado sem confirmares.',
+                'Copia uma mensagem do teu banco, M-Pesa ou e-Mola. Vou tentar preencher o movimento para confirmares.',
               ],
-              emoji: '📩',
               actions: [],
               repeat: 'always',
             }}
@@ -721,18 +742,17 @@ export function PasteSmsScreen({ context = defaultContext }: { context?: Service
             </label>
             <textarea
               id="sms-texto"
-              rows={6}
+              rows={4}
               maxLength={2000}
               autoComplete="off"
               spellCheck={false}
-              placeholder="Cola aqui o SMS"
+              placeholder="Ex.: Pagamento de 150,00 MT realizado..."
               value={text}
               onChange={(event) => setText(event.target.value)}
-              className="rounded-xl border border-border bg-surface p-3 focus:border-primary focus:outline-none"
+              className="min-h-28 rounded-2xl border border-border bg-surface p-3 leading-relaxed focus:border-primary focus:outline-none"
             />
-            <p className="text-sm text-muted">
-              O SMS fica só no teu telemóvel e não é guardado: guardam-se só os dados que
-              confirmares.
+            <p className="text-sm leading-relaxed text-muted">
+              O texto da mensagem não é guardado. Só registamos o movimento depois da tua confirmação.
             </p>
           </div>
           {error ? (
@@ -743,7 +763,7 @@ export function PasteSmsScreen({ context = defaultContext }: { context?: Service
           {typeof navigator.clipboard?.readText === 'function' ? (
             <Button
               variant="text"
-              className="border border-primary"
+              className="border border-border"
               onClick={() => void pasteFromClipboard()}
             >
               <span className="inline-flex items-center gap-2">
@@ -758,7 +778,16 @@ export function PasteSmsScreen({ context = defaultContext }: { context?: Service
         </>
       ) : (
         <>
-          {message ? <EviCard message={message} /> : null}
+          {message ? (
+            <EviCard
+              message={{
+                ...message,
+                title: prepared.proposal.confidence === 'high'
+                  ? ['Mensagem reconhecida']
+                  : ['Vamos confirmar os dados'],
+              }}
+            />
+          ) : null}
           {prepared.proposal.extraction.multiple ? (
             <p className="text-sm">
               <span className="font-semibold text-primary">Evi: </span>
@@ -784,7 +813,7 @@ export function PasteSmsScreen({ context = defaultContext }: { context?: Service
                   setPrepared(null)
                 }}
               >
-                Colar outro SMS
+                Tentar outra mensagem
               </Button>
             </div>
           ) : (

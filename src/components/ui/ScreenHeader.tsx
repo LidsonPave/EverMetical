@@ -11,10 +11,10 @@ interface ScreenHeaderProps {
 
 export function ScreenHeader({ title, description, aside, help }: ScreenHeaderProps) {
   return (
-    <header className="mb-6 flex items-start gap-3">
+    <header className="mb-4 flex items-start gap-3">
       <div className="min-w-0 grow">
-        <h1 className="text-2xl font-bold text-text">{title}</h1>
-        {description ? <p className="mt-1 text-muted">{description}</p> : null}
+        <h1 className="text-xl font-bold text-text">{title}</h1>
+        {description ? <p className="mt-1 text-sm text-muted">{description}</p> : null}
         {help ? <div className="mt-1">{help}</div> : null}
       </div>
       {aside}

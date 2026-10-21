@@ -1,7 +1,7 @@
 {
   "name": "evermetical",
   "private": true,
-  "version": "2.0.0-beta.1",
+  "version": "2.9.1-settings.1",
   "description": "EverMetical — Cada metical com um propósito.",
   "type": "module",
   "engines": {

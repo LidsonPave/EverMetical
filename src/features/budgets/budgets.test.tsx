@@ -74,9 +74,9 @@ describe('Orçamentos (RF13, D22)', () => {
     expect(await screen.findByText('Setembro de 2026')).toBeInTheDocument()
     expect(readyToAssign().getByText('2 700 MT')).toBeInTheDocument()
     expect(row('Alimentação')).toHaveTextContent('1 800 MT')
-    expect(row('Alimentação')).toHaveTextContent('Disponível')
-    expect(row('Transporte')).toHaveTextContent('Sem dinheiro')
-    expect(row('Alimentação')).not.toHaveTextContent('Distribuído')
+    expect(row('Alimentação')).toHaveTextContent('Gasto: 0 MT de 1 800 MT')
+    expect(row('Transporte')).toHaveTextContent('Ainda sem dinheiro reservado')
+    expect(row('Alimentação')).toHaveTextContent('0%')
   })
 
   it('dar dinheiro a uma categoria tira do Por distribuir', async () => {
@@ -84,10 +84,10 @@ describe('Orçamentos (RF13, D22)', () => {
     render(<BudgetsScreen context={context} />)
     fireEvent.click(await screen.findByRole('button', { name: /^Transporte/ }))
 
-    fireEvent.change(screen.getByLabelText('Quanto queres dar a Transporte?'), {
+    fireEvent.change(screen.getByLabelText('Quanto queres reservar para Transporte?'), {
       target: { value: '700' },
     })
-    click('Dar dinheiro')
+    click('Reservar dinheiro')
 
     expect(await readyToAssign().findByText('2 000 MT')).toBeInTheDocument()
     expect(row('Transporte')).toHaveTextContent('700 MT')
@@ -97,18 +97,18 @@ describe('Orçamentos (RF13, D22)', () => {
     const context = await setup()
     render(<BudgetsScreen context={context} />)
     fireEvent.click(await screen.findByRole('button', { name: /^Passeios/ }))
-    click('Tirar')
+    click('Retirar')
 
-    const input = screen.getByLabelText('Quanto queres tirar de Passeios?')
+    const input = screen.getByLabelText('Quanto queres retirar de Passeios?')
     fireEvent.change(input, { target: { value: '600' } })
     expect(screen.getByRole('alert')).toHaveTextContent('Só tens 500 MT em Passeios.')
-    expect(screen.getByRole('button', { name: 'Tirar dinheiro' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Retirar dinheiro' })).toBeDisabled()
 
     fireEvent.change(input, { target: { value: '500' } })
-    click('Tirar dinheiro')
+    click('Retirar dinheiro')
 
     expect(await readyToAssign().findByText('3 200 MT')).toBeInTheDocument()
-    expect(row('Passeios')).toHaveTextContent('Sem dinheiro')
+    expect(row('Passeios')).toHaveTextContent('Ainda sem dinheiro reservado')
   })
 
   it('cobre um gasto a mais com o Por distribuir', async () => {
@@ -125,7 +125,7 @@ describe('Orçamentos (RF13, D22)', () => {
     click(/^Cobrir 200\sMT$/)
 
     expect(await readyToAssign().findByText('2 500 MT')).toBeInTheDocument()
-    expect(row('Alimentação')).toHaveTextContent('Sem dinheiro')
+    expect(row('Alimentação')).toHaveTextContent('Gasto:')
   })
 
   it('cobre um gasto a mais com dinheiro de outra categoria', async () => {
@@ -138,7 +138,7 @@ describe('Orçamentos (RF13, D22)', () => {
     click(/^Cobrir 200\sMT$/)
 
     expect(await screen.findByText('300 MT')).toBeInTheDocument()
-    expect(row('Alimentação')).toHaveTextContent('Sem dinheiro')
+    expect(row('Alimentação')).toHaveTextContent('Gasto:')
     expect(readyToAssign().getByText('2 700 MT')).toBeInTheDocument()
   })
 
@@ -147,11 +147,11 @@ describe('Orçamentos (RF13, D22)', () => {
     render(<BudgetsScreen context={context} />)
     fireEvent.click(await screen.findByRole('button', { name: /^Transporte/ }))
 
-    fireEvent.change(screen.getByLabelText('Quanto queres dar a Transporte?'), {
+    fireEvent.change(screen.getByLabelText('Quanto queres reservar para Transporte?'), {
       target: { value: 'abc' },
     })
     expect(screen.getByRole('alert')).toHaveTextContent('Escreve um valor maior do que zero')
-    expect(screen.getByRole('button', { name: 'Dar dinheiro' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Reservar dinheiro' })).toBeDisabled()
   })
 })
 
@@ -161,14 +161,14 @@ describe('gerir categorias nos Orçamentos', () => {
     render(<BudgetsScreen context={context} />)
     await screen.findByText('Setembro de 2026')
 
-    click('Nova categoria em Lazer')
-    fireEvent.change(screen.getByLabelText('Nome da nova categoria'), {
-      target: { value: 'Futebol' },
-    })
-    click('Criar categoria')
+    click('Novo envelope')
+    fireEvent.change(screen.getByPlaceholderText('Ex.: Alimentação'), { target: { value: 'Futebol' } })
+    fireEvent.click(screen.getByText(/Grupo: Necessidades/))
+    fireEvent.change(screen.getByLabelText('Escolher grupo'), { target: { value: (await context.database.categoryGroups.toArray()).find((g) => g.name === 'Lazer')?.id } })
+    click('Criar envelope')
 
     expect(await screen.findByRole('button', { name: /^Futebol/ })).toHaveTextContent(
-      'Sem dinheiro',
+      'Ainda sem dinheiro reservado',
     )
   })
 
@@ -177,7 +177,8 @@ describe('gerir categorias nos Orçamentos', () => {
     render(<BudgetsScreen context={context} />)
     fireEvent.click(await screen.findByRole('button', { name: /^Transporte/ }))
 
-    click('Mudar nome ou arquivar')
+    fireEvent.click(screen.getByText('Meta e definições do envelope'))
+    click('Mudar nome, ícone ou arquivar')
     fireEvent.change(screen.getByLabelText('Nome da categoria'), {
       target: { value: 'Chapa e táxi' },
     })
@@ -191,12 +192,14 @@ describe('gerir categorias nos Orçamentos', () => {
     render(<BudgetsScreen context={context} />)
 
     fireEvent.click(await screen.findByRole('button', { name: /^Passeios/ }))
-    click('Mudar nome ou arquivar')
+    fireEvent.click(screen.getByText('Meta e definições do envelope'))
+    click('Mudar nome, ícone ou arquivar')
     expect(screen.getByText(/Para arquivar, a categoria tem de ficar a 0/)).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Arquivar categoria' })).not.toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: /^Transporte/ }))
-    click('Mudar nome ou arquivar')
+    fireEvent.click(screen.getByText('Meta e definições do envelope'))
+    click('Mudar nome, ícone ou arquivar')
     click('Arquivar categoria')
     click('Sim, arquivar')
 
@@ -213,6 +216,7 @@ describe('metas nos Orçamentos', () => {
     render(<BudgetsScreen context={context} />)
     fireEvent.click(await screen.findByRole('button', { name: /^Transporte/ }))
 
+    fireEvent.click(screen.getByText('Meta e definições do envelope'))
     expect(screen.getByText(/Sem meta/)).toBeInTheDocument()
     click('Definir meta')
     fireEvent.change(screen.getByLabelText('Quanto precisa por mês?'), {
@@ -220,16 +224,16 @@ describe('metas nos Orçamentos', () => {
     })
     click('Guardar meta')
 
-    const transporte = await screen.findByRole('button', { name: /^Transporte.*para a meta/ })
-    expect(transporte).toHaveTextContent('Setembro: faltam 600 MT para a meta')
-    fireEvent.click(transporte)
+    await waitFor(() => expect(row('Transporte')).toHaveTextContent('Faltam 600 MT para a meta'))
+    fireEvent.click(row('Transporte'))
+    fireEvent.click(screen.getByText('Meta e definições do envelope'))
     expect(screen.getByText('Meta: 600 MT por mês')).toBeInTheDocument()
-    click(/^Dar o que falta para a meta/)
-    expect(screen.getByLabelText('Quanto queres dar a Transporte?')).toHaveValue('600')
-    click('Dar dinheiro')
+    click(/^Reservar o que falta para a meta/)
+    expect(screen.getByLabelText('Quanto queres reservar para Transporte?')).toHaveValue('600')
+    click('Reservar dinheiro')
 
     expect(await readyToAssign().findByText('2 100 MT')).toBeInTheDocument()
-    expect(row('Transporte')).toHaveTextContent('Disponível')
+    expect(row('Transporte')).toHaveTextContent('Reservado este mês: 600 MT de 600 MT')
   })
 
   it('meta até uma data escolhe o mês numa lista e pode ser removida', async () => {
@@ -237,19 +241,23 @@ describe('metas nos Orçamentos', () => {
     render(<BudgetsScreen context={context} />)
     fireEvent.click(await screen.findByRole('button', { name: /^Passeios/ }))
 
+    fireEvent.click(screen.getByText('Meta e definições do envelope'))
     click('Definir meta')
     click('Juntar até uma data')
     fireEvent.change(screen.getByLabelText('Quanto queres juntar?'), { target: { value: '3 000' } })
     fireEvent.change(screen.getByLabelText('Até quando?'), { target: { value: '2026-12' } })
     click('Guardar meta')
+    await waitFor(() => expect(row('Passeios')).toHaveTextContent('Poupado:'))
 
-    fireEvent.click(await screen.findByRole('button', { name: /^Passeios.*para a meta/ }))
+    fireEvent.click(await screen.findByRole('button', { name: /^Passeios/ }))
+    fireEvent.click(screen.getByText('Meta e definições do envelope'))
     expect(screen.getByText('Meta: 3 000 MT até Dezembro de 2026')).toBeInTheDocument()
     click('Mudar meta')
     click('Remover meta')
 
-    await waitFor(() => expect(row('Passeios')).toHaveTextContent('Disponível'))
+    await waitFor(() => expect(row('Passeios')).toHaveTextContent('Gasto:'))
     fireEvent.click(row('Passeios'))
+    fireEvent.click(screen.getByText('Meta e definições do envelope'))
     expect(screen.getByText(/Sem meta/)).toBeInTheDocument()
   })
 })
@@ -260,6 +268,7 @@ describe('novo grupo nos Orçamentos', () => {
     render(<BudgetsScreen context={context} />)
     await screen.findByText('Setembro de 2026')
 
+    fireEvent.click(screen.getByText('Mais opções de organização'))
     click('Novo grupo')
     fireEvent.change(screen.getByLabelText('Nome do grupo'), { target: { value: 'Poupança' } })
     fireEvent.change(screen.getByLabelText('Primeira categoria do grupo'), {
@@ -267,9 +276,10 @@ describe('novo grupo nos Orçamentos', () => {
     })
     click('Criar grupo')
 
-    expect(await screen.findByRole('heading', { name: 'Poupança' })).toBeInTheDocument()
-    expect(row('Viagem')).toHaveTextContent('Sem dinheiro')
-    expect(screen.getByRole('button', { name: 'Nova categoria em Poupança' })).toBeInTheDocument()
+    const novoGrupo = await screen.findByText(/^Poupança$/)
+    fireEvent.click(novoGrupo)
+    expect(row('Viagem')).toHaveTextContent('Ainda sem dinheiro reservado')
+    expect(screen.getByRole('button', { name: 'Novo envelope' })).toBeInTheDocument()
   })
 })
 
@@ -292,7 +302,7 @@ describe('poupança com meta até uma data', () => {
     render(<BudgetsScreen context={context} />)
 
     expect(await screen.findByRole('button', { name: /^Passeios/ })).toHaveTextContent(
-      'No total: 500 MT de 3 000 MT · 17%',
+      'Poupado: 500 MT de 3 000 MT · 17%',
     )
   })
 
@@ -301,12 +311,12 @@ describe('poupança com meta até uma data', () => {
     render(<BudgetsScreen context={context} />)
     fireEvent.click(await screen.findByRole('button', { name: /^Passeios/ }))
 
-    click('Tirar')
-    fireEvent.change(screen.getByLabelText('Quanto queres tirar de Passeios?'), {
+    click('Retirar')
+    fireEvent.change(screen.getByLabelText('Quanto queres retirar de Passeios?'), {
       target: { value: '100' },
     })
-    expect(screen.getByRole('status')).toHaveTextContent('Se tirares, ficas com 400 MT.')
-    click('Tirar mesmo assim')
+    expect(screen.getByRole('status')).toHaveTextContent('Se retirares, ficas com 400 MT.')
+    click('Retirar mesmo assim')
 
     expect(await readyToAssign().findByText('2 800 MT')).toBeInTheDocument()
   })
@@ -318,11 +328,11 @@ describe('dar só o que existe (D51)', () => {
     render(<BudgetsScreen context={context} />)
     fireEvent.click(await screen.findByRole('button', { name: /^Transporte/ }))
 
-    fireEvent.change(screen.getByLabelText('Quanto queres dar a Transporte?'), {
+    fireEvent.change(screen.getByLabelText('Quanto queres reservar para Transporte?'), {
       target: { value: '3 000' },
     })
     expect(screen.getByRole('alert')).toHaveTextContent('Só tens 2 700 MT por distribuir.')
-    expect(screen.getByRole('button', { name: 'Dar dinheiro' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Reservar dinheiro' })).toBeDisabled()
   })
 })
 
@@ -339,10 +349,10 @@ describe('mudar de mês (D53)', () => {
     expect(row('Alimentação')).toHaveTextContent('1 800 MT')
 
     fireEvent.click(row('Transporte'))
-    fireEvent.change(screen.getByLabelText('Quanto queres dar a Transporte?'), {
+    fireEvent.change(screen.getByLabelText('Quanto queres reservar para Transporte?'), {
       target: { value: '100' },
     })
-    click('Dar dinheiro')
+    click('Reservar dinheiro')
     expect(await readyToAssign().findByText('2 600 MT')).toBeInTheDocument()
     expect(row('Transporte')).toHaveTextContent('100 MT')
 
@@ -375,7 +385,7 @@ describe('mudar de mês (D53)', () => {
     expect(screen.getByText('Agosto de 2026')).toBeInTheDocument()
     expect(screen.getByText(/já passou: é só para consultar/)).toBeInTheDocument()
     fireEvent.click(row('Alimentação'))
-    expect(screen.queryByRole('button', { name: 'Dar dinheiro' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Reservar dinheiro' })).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Mês anterior' })).toBeDisabled()
   })
 })

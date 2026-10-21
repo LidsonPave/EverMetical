@@ -10,11 +10,14 @@ import {
   createCategory,
   createGroupWithCategory,
   renameCategory,
+  setCategoryIcon,
   setCategoryTarget,
   type CategoryTargetInput,
 } from '../../domain/services/categoryService'
 import type { ServiceContext } from '../../domain/services/context'
 import { ExplainToggle } from '../evi/ExplainToggle'
+import { EnvelopeIconPicker } from './EnvelopeIconPicker'
+import { suggestEnvelopeIcon } from './envelopeIcons'
 
 const INPUT_CLASS =
   'h-12 rounded-xl border border-border bg-surface px-3 focus:border-primary focus:outline-none'
@@ -30,6 +33,7 @@ interface CategorySettingsProps {
 export function CategorySettings({ category, available, context, onSaved }: CategorySettingsProps) {
   const [open, setOpen] = useState(false)
   const [name, setName] = useState(category.name)
+  const [icon, setIcon] = useState(category.icon || suggestEnvelopeIcon(category.name, !!category.targetAmount))
   const [confirming, setConfirming] = useState(false)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -54,7 +58,7 @@ export function CategorySettings({ category, available, context, onSaved }: Cate
         onClick={() => setOpen(true)}
         className="mt-1 min-h-11 text-sm font-semibold text-primary underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-primary"
       >
-        Mudar nome ou arquivar
+        Mudar nome, ícone ou arquivar
       </button>
     )
   }
@@ -91,6 +95,15 @@ export function CategorySettings({ category, available, context, onSaved }: Cate
           </div>
         </div>
       </form>
+
+      <div className="flex flex-col gap-2">
+        <EnvelopeIconPicker name={name} value={icon} onChange={setIcon} goal={!!category.targetAmount} />
+        {icon !== category.icon ? (
+          <Button disabled={saving} onClick={() => void run(() => setCategoryIcon(category.id, icon, context))}>
+            Guardar ícone
+          </Button>
+        ) : null}
+      </div>
 
       {available !== 0 ? (
         <p className="text-sm text-muted">
@@ -140,6 +153,7 @@ interface NewCategoryFormProps {
 export function NewCategoryForm({ group, context, onSaved }: NewCategoryFormProps) {
   const [open, setOpen] = useState(false)
   const [name, setName] = useState('')
+  const [icon, setIcon] = useState('')
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const inputId = `nova-categoria-${group.id}`
@@ -148,8 +162,9 @@ export function NewCategoryForm({ group, context, onSaved }: NewCategoryFormProp
     setSaving(true)
     setError(null)
     try {
-      await createCategory({ groupId: group.id, name, icon: '', type: 'expense' }, context)
+      await createCategory({ groupId: group.id, name, icon: icon || suggestEnvelopeIcon(name), type: 'expense' }, context)
       setName('')
+      setIcon('')
       setOpen(false)
       setSaving(false)
       onSaved()
@@ -195,6 +210,7 @@ export function NewCategoryForm({ group, context, onSaved }: NewCategoryFormProp
         onChange={(event) => setName(event.target.value)}
         className={INPUT_CLASS}
       />
+      <EnvelopeIconPicker name={name} value={icon} onChange={setIcon} />
       {error ? (
         <p role="alert" className="text-sm font-medium text-danger">
           {error}
@@ -288,7 +304,7 @@ export function TargetEditor({
                 {category.targetType === 'by_date' && complete
                   ? 'Meta atingida: já juntaste tudo.'
                   : needed > 0
-                    ? `Em ${formatMonthName(month)} falta dar ${formatMoney(needed)}.`
+                    ? `Em ${formatMonthName(month)} falta reservar ${formatMoney(needed)}.`
                     : category.targetType === 'by_date'
                       ? `Em ${formatMonthName(month)} estás em dia com a meta.`
                       : `Em ${formatMonthName(month)} já está cumprida.`}

@@ -131,3 +131,189 @@
 body:has([data-hide-add-button]) [data-add-button] {
   display: none;
 }
+
+/* EverMetical 2.8.2 — ecrãs Histórico e Importar SMS: identidade da referência aprovada.
+ * Cores direccionais definidas em CSS, não em classes Tailwind não disponíveis no tema.
+ * Mantém contraste, foco visível, campos acessíveis e adaptação a ecrãs pequenos. */
+:root[data-theme='dark'] body:has(.ever-history-screen),
+:root[data-theme='dark'] body:has(.ever-sms-screen) {
+  background: radial-gradient(ellipse at 100% 0%, #075244 0%, transparent 38%),
+              radial-gradient(ellipse at 0% 90%, #092c3a 0%, transparent 52%),
+              #071a20;
+  background-attachment: fixed;
+}
+
+.ever-history-screen > header h1 { font-size: clamp(1.7rem, 6vw, 2.1rem); letter-spacing: -0.03em; }
+.ever-history-screen .ever-history-search,
+.ever-history-screen .ever-history-filter-button,
+.ever-history-screen .ever-history-day {
+  border-radius: 1.35rem;
+  box-shadow: 0 8px 22px rgb(0 0 0 / 0.06);
+}
+.ever-history-screen .ever-history-day { padding: 0.7rem 1.1rem 0.55rem; }
+.ever-history-screen .ever-history-day h2 { font-weight: 700; font-size: 1rem; padding-bottom: .45rem; }
+.ever-history-screen .ever-history-entry > a,
+.ever-history-screen .ever-history-entry > div { min-height: 4.4rem; gap: .8rem; }
+.ever-history-screen .ever-history-entry-copy { min-width: 0; line-height: 1.35; }
+.ever-history-screen .ever-history-entry-copy > span:first-child { font-size: 1rem; font-weight: 700; }
+.ever-history-screen .ever-history-entry-copy > span:last-child {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+.ever-history-screen .ever-history-amount { white-space: nowrap; font-size: 1rem; font-variant-numeric: tabular-nums; }
+.ever-history-screen .ever-history-icon {
+  box-shadow: inset 0 1px 9px rgb(255 255 255 / .025);
+  width: 2.85rem;
+  height: 2.85rem;
+}
+/* Entrada: verde; saída: coral; transferência: neutro. */
+.ever-history-screen [data-direction='out'] {
+  color: #ff7280 !important;
+  border-color: rgb(255 105 124 / .80) !important;
+  background: radial-gradient(circle at 50% 45%, rgb(255 98 114 / .21), rgb(255 98 114 / .025)) !important;
+}
+.ever-history-screen [data-direction='in'] {
+  color: #39e6a1 !important;
+  border-color: rgb(57 230 161 / .85) !important;
+  background: radial-gradient(circle at 50% 45%, rgb(57 230 161 / .24), rgb(57 230 161 / .025)) !important;
+}
+.ever-history-screen .ever-history-entry:has([data-direction='out']) .ever-history-amount { color: #ff7280 !important; }
+.ever-history-screen .ever-history-entry:has([data-direction='in']) .ever-history-amount { color: #39e6a1 !important; }
+.ever-history-screen .ever-history-import {
+  text-align: right;
+  margin-top: -0.45rem;
+  margin-bottom: .5rem;
+}
+
+.ever-sms-screen .ever-sms-header { margin-bottom: .2rem; }
+.ever-sms-screen .ever-sms-header h1 { font-size: clamp(1.55rem, 5vw, 2rem); letter-spacing: -.025em; }
+.ever-sms-screen > section[aria-label='Evi'],
+.ever-sms-screen .ever-sms-review,
+.ever-sms-screen .ever-sms-question {
+  border-radius: 1.5rem;
+  box-shadow: 0 10px 25px rgb(0 0 0 / .06);
+}
+.ever-sms-screen > section[aria-label='Evi'] { padding: 1.1rem; gap: .75rem; }
+.ever-sms-screen > section[aria-label='Evi'] img { width: 3.7rem; height: 3.7rem; border-radius: 1.15rem; }
+.ever-sms-screen > section[aria-label='Evi'] p { font-size: 1rem; line-height: 1.5; }
+.ever-sms-screen .ever-sms-review { padding: 1.1rem; gap: 0; }
+.ever-sms-screen .ever-sms-review > h2 { margin-bottom: .5rem; }
+.ever-sms-screen .ever-sms-field {
+  border-bottom: 1px solid var(--em-border);
+  padding: 1.05rem 0;
+  margin: 0;
+  min-width: 0;
+}
+.ever-sms-screen .ever-sms-field:last-of-type { border-bottom: none; }
+.ever-sms-screen .ever-field-label { color: var(--em-text); gap: .5rem; }
+.ever-sms-screen .ever-step-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.55rem;
+  height: 1.55rem;
+  border-radius: 100%;
+  flex-shrink: 0;
+  background: var(--em-ever-green);
+  color: var(--em-on-accent);
+  font-size: .8125rem;
+  font-weight: 800;
+}
+.ever-sms-screen .ever-sms-review button[aria-pressed] {
+  border-radius: 1.2rem;
+  padding: .6rem .9rem;
+  min-height: 3.1rem;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+.ever-sms-screen .ever-sms-review button[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 1px var(--em-ever-green), 0 0 0 1px rgb(19 224 136 / 0.05);
+}
+.ever-sms-screen .ever-sms-review button[aria-pressed='false'] { background: transparent; }
+.ever-sms-screen .ever-sms-input, .ever-sms-screen .ever-sms-field input {
+  min-height: 3.25rem;
+}
+.ever-sms-screen .ever-sms-actions { padding-top: 1.2rem; }
+.ever-sms-screen .ever-sms-actions > button:first-child {
+  min-height: 3.5rem;
+  border-radius: 1rem;
+  font-size: 1rem;
+}
+.ever-sms-screen .ever-sms-actions > button:last-child {
+  min-height: 3.2rem;
+  border: 1px solid var(--em-border);
+  border-radius: 1rem;
+}
+:root[data-theme='dark'] .ever-history-screen .ever-history-search,
+:root[data-theme='dark'] .ever-history-screen .ever-history-filter-button,
+:root[data-theme='dark'] .ever-history-screen .ever-history-day,
+:root[data-theme='dark'] .ever-sms-screen > section[aria-label='Evi'],
+:root[data-theme='dark'] .ever-sms-screen .ever-sms-review,
+:root[data-theme='dark'] .ever-sms-screen .ever-sms-question {
+  background: linear-gradient(150deg, rgb(18 43 52 / .94), rgb(12 32 42 / .96));
+  border-color: rgb(54 117 128 / .48);
+}
+:root[data-theme='dark'] .ever-sms-screen .ever-sms-actions > button:first-child {
+  background: #25e18d;
+  color: #062822;
+}
+:root:not([data-theme='dark']) .ever-history-screen [data-direction='out'],
+:root:not([data-theme='dark']) .ever-history-screen .ever-history-entry:has([data-direction='out']) .ever-history-amount {
+  color: #b91c3d !important;
+}
+:root:not([data-theme='dark']) .ever-history-screen [data-direction='in'],
+:root:not([data-theme='dark']) .ever-history-screen .ever-history-entry:has([data-direction='in']) .ever-history-amount {
+  color: #067a51 !important;
+}
+@media (max-width: 380px) {
+  .ever-history-screen .ever-history-entry > a,
+  .ever-history-screen .ever-history-entry > div { gap: .55rem; }
+  .ever-history-screen .ever-history-icon { width: 2.65rem; height: 2.65rem; }
+  .ever-history-screen .ever-history-amount { font-size: .9375rem; }
+  .ever-sms-screen .ever-sms-review { padding: .85rem; }
+  .ever-sms-screen .ever-sms-review button[aria-pressed] { padding: .6rem .7rem; }
+}
+
+.ever-sms-screen .ever-sms-badge[data-review='true'] {
+  color: #ffd45d;
+  background-color: rgb(245 158 11 / .15);
+}
+.ever-sms-screen .ever-sms-badge[data-review='false'] {
+  color: var(--em-ever-green);
+  background-color: rgb(37 225 141 / .12);
+}
+
+/* 2.9.1: definições rápidas de ler e confortáveis no telemóvel. Sem estilos globais. */
+.ever-settings-screen .ever-settings-panel {
+  box-shadow: 0 6px 24px rgb(0 0 0 / .025);
+}
+.ever-settings-screen .ever-settings-details summary {
+  list-style-position: inside;
+}
+.ever-settings-screen .ever-settings-section [role='switch'] {
+  flex-shrink: 0;
+}
+.ever-settings-screen .ever-settings-section button:focus-visible,
+.ever-settings-screen .ever-settings-section summary:focus-visible {
+  outline: 2px solid var(--em-deep-green);
+  outline-offset: 3px;
+}
+:root[data-theme='dark'] body:has(.ever-settings-screen) {
+  background: radial-gradient(ellipse at 100% 0%, #06382f 0%, transparent 36%), #0e1719;
+  background-attachment: fixed;
+}
+:root[data-theme='dark'] .ever-settings-screen .ever-settings-panel {
+  background: linear-gradient(155deg, rgb(24 41 49 / .97), rgb(19 35 42 / .99));
+  border-color: rgb(76 116 122 / .34);
+  box-shadow: 0 8px 22px rgb(0 0 0 / .12);
+}
+:root[data-theme='dark'] .ever-settings-screen .ever-settings-vault {
+  background: rgb(8 25 29 / .48);
+}
+@media (max-width: 360px) {
+  .ever-settings-screen .ever-settings-panel { padding: .85rem; }
+}

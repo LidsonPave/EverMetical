@@ -260,7 +260,7 @@ export function SecuritySettings({ context = defaultContext }: { context?: Servi
             <span className="text-sm text-muted">
               {enabled
                 ? 'Ligado ✓ · a app pede o PIN ao abrir.'
-                : 'Pede um PIN (ou a impressão digital) para abrir a app.'}
+                : 'Protege o acesso à aplicação com um código pessoal.'}
             </span>
           </span>
         </div>

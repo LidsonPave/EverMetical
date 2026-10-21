@@ -1,25 +1,33 @@
-import { Sparkles, X } from 'lucide-react'
+import { X } from 'lucide-react'
 import { Link } from 'react-router'
 import type { EviMessage } from '../../domain/evi/types'
 import { EviEmoji, EviText } from './EviText'
 import { ExplainToggle } from './ExplainToggle'
 
 const TONE: Record<EviMessage['tone'], string> = {
-  neutral: 'border-primary/40 bg-primary/10',
-  positive: 'border-primary/40 bg-primary/10',
-  attention: 'border-warning/50 bg-warning/10',
+  neutral: 'border-border bg-surface',
+  positive: 'border-primary/30 bg-surface',
+  attention: 'border-warning/50 bg-surface',
 }
 
-/** Marca da Evi nos cartões: quem está a falar (o avatar final vem no polimento). */
+/** Avatar da Evi, inspirado na identidade visual aprovada; guardado localmente e disponível offline. */
 export function EviBadge({ onDark = false }: { onDark?: boolean }) {
   return (
-    <span
-      className={`inline-flex items-center gap-1 text-sm font-semibold ${
-        onDark ? 'text-highlight' : 'text-primary'
-      }`}
-    >
-      <Sparkles aria-hidden="true" size={16} />
-      Evi
+    <span className={`inline-flex items-center gap-2.5 text-sm font-semibold ${onDark ? 'text-on-petrol' : 'text-text'}`}>
+      <img
+        src="/evi-mascote.png"
+        alt=""
+        aria-hidden="true"
+        width={44}
+        height={44}
+        className="size-11 shrink-0 rounded-2xl object-cover"
+      />
+      <span className="flex flex-col gap-0.5 leading-tight">
+        <span>Evi</span>
+        <span className={`text-caption font-normal ${onDark ? 'text-on-petrol/75' : 'text-muted'}`}>
+          A tua assistente
+        </span>
+      </span>
     </span>
   )
 }
@@ -40,7 +48,7 @@ export function EviCard({ message, onDismiss }: EviCardProps) {
     <section
       aria-label="Evi"
       role={message.kind === 'feedback' ? 'status' : undefined}
-      className={`flex flex-col gap-2 rounded-2xl border p-3.5 ${TONE[message.tone]}`}
+      className={`flex flex-col gap-3 rounded-3xl border p-4 shadow-sm ${TONE[message.tone]}`}
     >
       <div className="flex items-center gap-2">
         <EviBadge />
@@ -58,11 +66,11 @@ export function EviCard({ message, onDismiss }: EviCardProps) {
         ) : null}
       </div>
       {message.title ? (
-        <h2 className="font-bold">
+        <h2 className="text-sm font-bold leading-snug">
           <EviText text={message.title} />
         </h2>
       ) : null}
-      <p>
+      <p className="text-sm leading-relaxed text-text">
         <EviText text={message.text} />
         <EviEmoji emoji={message.emoji} />
       </p>
@@ -73,7 +81,7 @@ export function EviCard({ message, onDismiss }: EviCardProps) {
               <Link
                 key={action.label}
                 to={action.intent.to}
-                className="flex min-h-11 items-center rounded-xl bg-primary px-4 font-semibold text-on-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                className="inline-flex min-h-11 items-center justify-center rounded-xl bg-primary px-4 text-sm font-semibold text-on-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
               >
                 {action.label}
               </Link>
@@ -82,7 +90,7 @@ export function EviCard({ message, onDismiss }: EviCardProps) {
                 key={action.label}
                 type="button"
                 onClick={() => onDismiss(message)}
-                className="min-h-11 rounded-xl px-3 font-semibold text-primary focus-visible:outline-2 focus-visible:outline-primary"
+                className="min-h-11 rounded-xl px-3 text-sm font-semibold text-primary focus-visible:outline-2 focus-visible:outline-primary"
               >
                 {action.label}
               </button>

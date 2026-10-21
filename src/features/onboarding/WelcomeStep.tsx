@@ -1,47 +1,28 @@
-import { Banknote, ShieldCheck, Sparkles, Target } from 'lucide-react'
+import { ArrowRight, ShieldCheck, Wallet, Sparkles } from 'lucide-react'
 import { Button } from '../../components/ui/Button'
 
-const points = [
-  {
-    icon: Banknote,
-    text: 'Diz quanto dinheiro tens agora — na carteira, no M-Pesa, no e-Mola ou no banco.',
-  },
-  { icon: Target, text: 'Dá uma missão a cada metical: comida, transporte, poupança…' },
-  { icon: ShieldCheck, text: 'Funciona sem Internet. Os teus dados ficam só no teu telemóvel.' },
-]
-
-export function WelcomeStep({ onStart }: { onStart: () => void }) {
+export function WelcomeStep({ onStart, onAdvanced }: { onStart: () => void; onAdvanced?: () => void }) {
   return (
-    <div className="min-h-dvh bg-brand-petrol text-on-petrol">
-      <div className="mx-auto flex min-h-dvh w-full max-w-xl flex-col px-7 pt-16 pb-10">
-        <div className="flex flex-col items-center gap-4 text-center">
-          <img src="/icons/icon-192.png" alt="" className="size-28" />
-          <h1 className="text-3xl font-bold tracking-tight">EverMetical</h1>
-          <p className="text-lg font-medium text-highlight">Cada metical com um propósito.</p>
+    <div className="min-h-dvh bg-background">
+      <div className="mx-auto flex min-h-dvh max-w-xl flex-col px-6 py-10">
+        <div className="flex items-center gap-3">
+          <img src="/icons/icon-192.png" alt="" className="size-13 rounded-2xl" />
+          <div><p className="text-xl font-bold">EverMetical</p><p className="text-sm text-muted">Cada metical com um propósito.</p></div>
         </div>
-
-        <p className="mt-8 flex items-start gap-2.5 rounded-2xl bg-on-petrol/10 p-4">
-          <Sparkles aria-hidden="true" size={20} className="mt-0.5 shrink-0 text-highlight" />
-          <span>
-            Olá! Eu sou a Evi<span aria-hidden="true"> 👋</span>. Vou ajudar-te a organizar o teu
-            dinheiro sem complicar.
-          </span>
-        </p>
-
-        <ul className="mt-8 flex flex-col gap-5">
-          {points.map(({ icon: Icon, text }) => (
-            <li key={text} className="flex items-start gap-3.5">
-              <Icon aria-hidden="true" size={24} className="mt-0.5 shrink-0 text-highlight" />
-              <span className="leading-relaxed">{text}</span>
-            </li>
-          ))}
-        </ul>
-
-        <div className="mt-auto flex flex-col gap-3 pt-10">
-          <Button variant="highlight" onClick={onStart}>
-            Começar
-          </Button>
-          <p className="text-center text-sm text-on-petrol/80">Leva poucos minutos.</p>
+        <div className="mt-12 space-y-4">
+          <div className="flex size-15 items-center justify-center rounded-3xl bg-primary/10 text-primary"><Wallet size={32} aria-hidden="true" /></div>
+          <h1 className="max-w-sm text-4xl leading-tight font-bold tracking-tight">O teu dinheiro, mais simples.</h1>
+          <p className="max-w-sm text-lg text-muted">Sabe quanto tens, regista o que gastas e guarda dinheiro para aquilo que importa.</p>
+        </div>
+        <div className="mt-9 grid gap-3">
+          <div className="flex items-center gap-3 rounded-2xl border border-border bg-surface p-4"><Wallet className="text-primary" size={21} aria-hidden="true" /><span className="font-medium">Vê os saldos num só lugar</span></div>
+          <div className="flex items-center gap-3 rounded-2xl border border-border bg-surface p-4"><Sparkles className="text-primary" size={21} aria-hidden="true" /><span className="font-medium">Regista receitas e despesas em segundos</span></div>
+          <div className="flex items-center gap-3 rounded-2xl border border-border bg-surface p-4"><ShieldCheck className="text-primary" size={21} aria-hidden="true" /><span className="font-medium">Funciona mesmo sem Internet</span></div>
+        </div>
+        <div className="mt-auto space-y-3 pt-8">
+          <Button onClick={onStart}>Começar <ArrowRight aria-hidden="true" size={18} /></Button>
+          {onAdvanced ? <button onClick={onAdvanced} type="button" className="min-h-11 w-full font-semibold text-primary">Configuração detalhada</button> : null}
+          <p className="text-center text-sm text-muted">Sem complicações. Podes personalizar tudo depois.</p>
         </div>
       </div>
     </div>

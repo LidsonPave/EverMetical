@@ -43,8 +43,8 @@ export function HistoryFiltersBar({
 
   return (
     <div className="mb-4 flex flex-col gap-3">
-      <div className="flex gap-2">
-        <label className="flex h-12 min-w-0 grow items-center gap-2 rounded-xl border border-border bg-surface px-3 focus-within:border-primary">
+      <div className="ever-history-filter-row flex gap-2">
+        <label className="ever-history-search flex h-13 min-w-0 grow items-center gap-2 rounded-2xl border border-border bg-surface px-4 focus-within:border-primary">
           <Search aria-hidden="true" size={18} className="shrink-0 text-muted" />
           <input
             type="search"
@@ -59,7 +59,7 @@ export function HistoryFiltersBar({
           type="button"
           aria-expanded={open}
           onClick={() => setOpen(!open)}
-          className={`flex h-12 shrink-0 items-center gap-1.5 rounded-xl border px-3 font-semibold focus-visible:outline-2 focus-visible:outline-primary ${
+          className={`ever-history-filter-button flex h-13 shrink-0 items-center gap-1.5 rounded-2xl border px-3 font-semibold focus-visible:outline-2 focus-visible:outline-primary ${
             count > 0 ? 'border-primary bg-primary/10 text-primary' : 'border-border bg-surface'
           }`}
         >

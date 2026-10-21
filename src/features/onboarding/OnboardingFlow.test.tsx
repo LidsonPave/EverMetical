@@ -30,7 +30,7 @@ function type(label: string | RegExp, value: string) {
 }
 
 function goToCategories() {
-  click('Começar')
+  click('Configuração detalhada')
   click('Saltar')
   type(/Carteira/, '2 000')
   type('M-Pesa', '3000')
@@ -43,7 +43,7 @@ describe('primeiro acesso — ecrãs (D47)', () => {
     const onComplete = vi.fn()
     render(<OnboardingFlow onComplete={onComplete} context={context} />)
 
-    click('Começar')
+    click('Configuração detalhada')
     type('O teu nome', 'Lidson')
     click('Continuar')
     type(/Carteira/, '2 000')
@@ -139,7 +139,7 @@ describe('primeiro acesso — ecrãs (D47)', () => {
 
   it('não avança com um valor que não é número', () => {
     render(<OnboardingFlow onComplete={vi.fn()} context={testContext()} />)
-    click('Começar')
+    click('Configuração detalhada')
     click('Saltar')
     type(/Carteira/, 'abc')
 
@@ -190,37 +190,36 @@ describe('primeiro acesso com a Evi (EVI §9, DE1)', () => {
   })
 })
 
-describe('Início depois do primeiro acesso (RF23)', () => {
-  it('mostra o Por distribuir e o próximo passo', async () => {
+describe('Início simplificado depois do primeiro acesso', () => {
+  it('mostra o total e permite registar sem obrigar a distribuir o dinheiro', async () => {
     const context = testContext()
-    await completeOnboarding(
-      {
-        accounts: [{ name: 'Carteira', type: 'cash', openingBalance: 500000 }],
-        categories: [{ groupName: 'Necessidades', name: 'Alimentação' }],
-        assignments: [{ categoryName: 'Alimentação', amount: 300000 }],
-      },
-      context,
-    )
+    await completeOnboarding({
+      accounts: [{name: 'Carteira', type: 'cash', openingBalance: 500000}],
+      categories: [{groupName: 'Necessidades', name: 'Alimentação'}],
+      assignments: [],
+    }, context)
+    render(<MemoryRouter><HomeScreen context={context} /></MemoryRouter>)
+    expect(await screen.findByText('5 000 MT')).toBeInTheDocument()
+    expect(screen.getByRole('link', {name: 'Nova despesa'})).toHaveAttribute('href', '/adicionar')
+    expect(screen.getByText('Ainda não tens movimentos.')).toBeInTheDocument()
+  })
+})
 
-    render(
-      <MemoryRouter>
-        <HomeScreen context={context} />
-      </MemoryRouter>,
-    )
-
-    expect(await screen.findByText('2 000 MT')).toBeInTheDocument()
-    expect(
-      screen.getByRole('heading', { name: /^Ainda tens 2\s000\sMT por distribuir\.$/ }),
-    ).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Guiar-me' })).toHaveAttribute('href', '/distribuir')
-    expect(screen.getByRole('link', { name: 'Faço sozinho' })).toHaveAttribute(
-      'href',
-      '/orcamentos',
-    )
-    expect(screen.getByText('Próximo passo: dar uma missão a este dinheiro.')).toBeInTheDocument()
-    expect(
-      screen.getByText('Pergunto categoria a categoria; tu decides cada valor.'),
-    ).toBeInTheDocument()
-    expect(screen.getByText('Primeiros passos: 2 de 4')).toBeInTheDocument()
+describe('primeiro acesso rápido do MVP', () => {
+  it('cria uma carteira e as categorias essenciais sem distribuir dinheiro', async () => {
+    const context = testContext()
+    const onComplete = vi.fn()
+    render(<OnboardingFlow onComplete={onComplete} context={context} />)
+    click('Começar')
+    type('Como te chamas? (opcional)', 'Ana')
+    click('M-Pesa')
+    type('Quanto tens agora? (opcional)', '1250')
+    click(/Entrar no EverMetical/)
+    await waitFor(() => expect(onComplete).toHaveBeenCalledTimes(1))
+    expect(await context.database.accounts.count()).toBe(1)
+    expect((await context.database.accounts.toArray())[0]).toMatchObject({type:'mpesa'})
+    expect(await context.database.categories.count()).toBeGreaterThanOrEqual(5)
+    expect(await context.database.monthlyAssignments.count()).toBe(0)
+    expect(await context.database.settings.get('app')).toMatchObject({onboardingCompleted:true,displayName:'Ana'})
   })
 })
