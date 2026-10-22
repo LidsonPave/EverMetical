@@ -1,62 +1,61 @@
-import { ArrowRight, ChartNoAxesCombined, ShieldCheck, Wallet, Sparkles, Check } from 'lucide-react'
-import { Button } from '../../components/ui/Button'
+import { ArrowRight, ChevronRight, ShieldCheck, Wallet, Sparkles, ChartNoAxesColumnIncreasing, Target, TrendingUp, TrendingDown, PiggyBank } from 'lucide-react'
+import './welcome.css'
 
 const benefits = [
-  { icon: Wallet, title: 'Tudo num só lugar', description: 'Acompanha os teus saldos sem complicações.' },
-  { icon: ChartNoAxesCombined, title: 'Mais clareza no dia a dia', description: 'Regista movimentos e percebe para onde vai o dinheiro.' },
-  { icon: ShieldCheck, title: 'Os teus dados, sob controlo', description: 'Continua a usar a aplicação mesmo sem Internet.' },
+  { icon: Wallet, color: 'green', title: 'Vê os saldos num só lugar', description: 'Todas as tuas contas organizadas.' },
+  { icon: Sparkles, color: 'blue', title: 'Regista receitas e despesas', description: 'Em segundos, de forma simples.' },
+  { icon: ShieldCheck, color: 'yellow', title: 'Funciona mesmo sem Internet', description: 'Os teus dados sempre contigo.' },
 ]
 
 export function WelcomeStep({ onStart, onAdvanced }: { onStart: () => void; onAdvanced?: () => void }) {
   return (
-    <main className="min-h-dvh bg-background">
-      <div className="mx-auto flex min-h-dvh w-full max-w-2xl flex-col px-5 pb-8 pt-7 sm:px-8 sm:pt-10">
-        <header className="flex items-center gap-3">
-          <img src="/icons/icon-192.png" alt="" className="size-12 shrink-0 rounded-2xl shadow-sm" />
-          <div className="min-w-0">
-            <p className="text-lg font-bold tracking-tight">EverMetical</p>
-            <p className="text-xs text-muted sm:text-sm">Cada metical com um propósito.</p>
-          </div>
+    <main className="ever-welcome">
+      <div className="ever-welcome-shell">
+        <div className="ever-welcome-orb" aria-hidden="true" />
+        <header className="ever-welcome-brand">
+          <img src="/icons/icon-192.png" alt="" />
+          <div><strong>Ever<span>Metical</span></strong><p>Cada metical com um propósito.</p></div>
         </header>
 
-        <section className="pt-11 sm:pt-16" aria-labelledby="welcome-heading">
-          <span className="inline-flex items-center gap-2 rounded-full border border-primary/25 bg-primary/10 px-3 py-1.5 text-xs font-semibold text-primary">
-            <Sparkles size={14} aria-hidden="true" /> Bem-vindo ao teu espaço financeiro
-          </span>
-          <h1 id="welcome-heading" className="mt-5 max-w-lg text-[clamp(2.15rem,8vw,3.25rem)] font-extrabold leading-[1.1] tracking-tight">
-            O teu dinheiro.<br /><span className="text-primary">Mais controlo.</span><br />Mais tranquilidade.
-          </h1>
-          <p className="mt-5 max-w-md text-base leading-relaxed text-muted sm:text-lg">
-            Organiza o que tens, acompanha o que gastas e constrói os teus planos, um metical de cada vez.
-          </p>
+        <section className="ever-welcome-intro" aria-labelledby="ever-welcome-title">
+          <h1 id="ever-welcome-title">O teu dinheiro,<br/><span>mais simples.</span></h1>
+          <p>Sabe quanto tens, regista o que gastas e guarda dinheiro para aquilo que importa.</p>
         </section>
 
-        <section aria-label="O que podes fazer" className="mt-9 overflow-hidden rounded-3xl border border-border bg-surface sm:mt-11">
-          {benefits.map(({ icon: Icon, title, description }, index) => (
-            <div key={title} className={`flex items-start gap-4 p-4 sm:p-5 ${index ? 'border-t border-border' : ''}`}>
-              <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-                <Icon size={21} aria-hidden="true" />
-              </span>
-              <div className="min-w-0">
-                <h2 className="text-sm font-bold sm:text-base">{title}</h2>
-                <p className="mt-1 text-sm leading-relaxed text-muted">{description}</p>
-              </div>
+        <div className="ever-welcome-hero" aria-label="Ilustração do painel financeiro EverMetical">
+          <div className="ever-welcome-glow" />
+          <div className="ever-welcome-wave" />
+          <div className="ever-welcome-float ever-welcome-float-wallet"><Wallet size={27} aria-hidden="true" /></div>
+          <div className="ever-welcome-float ever-welcome-float-chart"><ChartNoAxesColumnIncreasing size={28} aria-hidden="true" /></div>
+          <div className="ever-welcome-float ever-welcome-float-target"><Target size={28} aria-hidden="true" /></div>
+          <div className="ever-welcome-phone">
+            <div className="ever-welcome-phone-notch" />
+            <div className="ever-welcome-phone-content">
+              <div className="ever-welcome-phone-caption">Saldo total</div>
+              <div className="ever-welcome-phone-balance">12 750,00 MT</div>
+              <div className="ever-welcome-phone-trend"><TrendingUp size={11} /> 12% este mês</div>
+              <div className="ever-welcome-bars" aria-hidden="true">{[26, 36, 31, 56, 47, 75, 52, 91, 59, 82].map((h,i)=><i key={i} style={{ height: h + '%' }} />)}</div>
+              <div className="ever-welcome-phone-row"><span><TrendingUp size={12} /> Receitas</span><b>18 400,00 MT</b></div>
+              <div className="ever-welcome-phone-row negative"><span><TrendingDown size={12} /> Despesas</span><b>-5 650,00 MT</b></div>
+              <div className="ever-welcome-phone-row"><span><PiggyBank size={12} /> Poupança</span><b>3 200,00 MT</b></div>
+            </div>
+          </div>
+        </div>
+
+        <section className="ever-welcome-benefits" aria-label="Vantagens do EverMetical">
+          {benefits.map(({icon: Icon, color, title, description}) => (
+            <div className="ever-welcome-benefit" key={title}>
+              <div className={'ever-welcome-benefit-icon ' + color}><Icon size={25} aria-hidden="true" /></div>
+              <div className="ever-welcome-benefit-copy"><strong>{title}</strong><span>{description}</span></div>
+              <ChevronRight className="ever-welcome-chevron" size={19} aria-hidden="true" />
             </div>
           ))}
         </section>
 
-        <footer className="mt-auto pt-9">
-          <Button onClick={onStart} className="flex min-h-14 items-center justify-center gap-3 rounded-2xl text-base shadow-sm">
-            Começar agora <ArrowRight size={19} aria-hidden="true" />
-          </Button>
-          {onAdvanced ? (
-            <button onClick={onAdvanced} type="button" className="mt-3 min-h-12 w-full rounded-xl text-sm font-semibold text-primary focus-visible:outline-2 focus-visible:outline-primary">
-              Prefiro configurar ao meu ritmo
-            </button>
-          ) : null}
-          <p className="mt-4 flex items-center justify-center gap-2 text-center text-xs leading-relaxed text-muted">
-            <Check size={15} className="shrink-0 text-primary" aria-hidden="true" /> Sem pressa. Podes ajustar tudo mais tarde.
-          </p>
+        <footer className="ever-welcome-actions">
+          <button type="button" onClick={onStart} className="ever-welcome-start"><ArrowRight size={26} aria-hidden="true"/><span>Começar</span></button>
+          {onAdvanced && <button type="button" onClick={onAdvanced} className="ever-welcome-advanced">Configuração detalhada</button>}
+          <p>Sem complicações. Podes personalizar tudo depois.</p>
         </footer>
       </div>
     </main>
