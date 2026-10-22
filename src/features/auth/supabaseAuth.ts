@@ -57,17 +57,30 @@ function validSession(value: unknown): value is AuthSession {
 
 export function readAuthSession(): AuthSession | null {
   try {
-    const raw = window.sessionStorage.getItem(SESSION_KEY)
+    const raw = window.localStorage.getItem(SESSION_KEY) ?? window.sessionStorage.getItem(SESSION_KEY)
     if (!raw) return null
     const value: unknown = JSON.parse(raw)
-    if (validSession(value)) return value
+    if (validSession(value)) {
+      if (!window.localStorage.getItem(SESSION_KEY)) {
+        window.localStorage.setItem(SESSION_KEY, raw)
+        window.sessionStorage.removeItem(SESSION_KEY)
+  try { window.localStorage.removeItem(SESSION_KEY) } catch { /* ignore */ }
+      }
+      return value
+    }
   } catch { /* Private browsing or storage disabled: require sign-in again. */ }
   clearAuthSession()
   return null
 }
 
 export function clearAuthSession(): void {
-  try { window.sessionStorage.removeItem(SESSION_KEY) } catch { /* ignore */ }
+  try {
+    window.localStorage.removeItem(SESSION_KEY)
+  } catch { /* ignore */ }
+
+  try {
+    window.sessionStorage.removeItem(SESSION_KEY)
+  } catch { /* ignore */ }
 }
 
 function saveAuthSession(payload: unknown): AuthSession {
@@ -84,7 +97,7 @@ function saveAuthSession(payload: unknown): AuthSession {
     expires_at: expiresAt,
     user: { id: (session.user as AuthSession['user']).id, email: (session.user as AuthSession['user']).email },
   }
-  try { window.sessionStorage.setItem(SESSION_KEY, JSON.stringify(sanitized)) }
+  try { window.localStorage.setItem(SESSION_KEY, JSON.stringify(sanitized)) }
   catch { throw new Error('O navegador bloqueou o armazenamento temporário da sessão.') }
   return sanitized
 }
