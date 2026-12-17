@@ -6,6 +6,8 @@
 
 PWA de finanças pessoais para Moçambique: **local-first**, **offline-first** e **mobile-first**.
 
+[![Abrir a aplicação](https://img.shields.io/badge/%F0%9F%9A%80%20Abrir%20a%20aplica%C3%A7%C3%A3o-evermetical.vercel.app-16A34A?style=for-the-badge)](https://evermetical.vercel.app)
+
 [![Qualidade](https://github.com/LidsonPave/EverMetical/actions/workflows/ci.yml/badge.svg)](https://github.com/LidsonPave/EverMetical/actions/workflows/ci.yml)
 ![Versão](https://img.shields.io/badge/vers%C3%A3o-2.9.1-16A34A?style=flat)
 ![Node](https://img.shields.io/badge/Node-%E2%89%A5%2024-5FA04E?style=flat&logo=nodedotjs&logoColor=white)
