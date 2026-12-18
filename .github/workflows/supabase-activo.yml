@@ -1,0 +1,34 @@
+name: Manter o Supabase activo
+
+# O plano gratuito do Supabase pausa os projectos sem actividade durante 7 dias.
+# Este pedido leve, de 3 em 3 dias, evita a pausa e avisa (falha) se o projecto estiver pausado.
+on:
+  schedule:
+    - cron: '0 6 */3 * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    name: Pedido de actividade ao Supabase
+    runs-on: ubuntu-latest
+    steps:
+      - name: Contactar a API
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          set -eu
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_KEY" ]; then
+            echo 'Defina a variável SUPABASE_URL e o segredo SUPABASE_PUBLISHABLE_KEY.'
+            exit 1
+          fi
+          status=$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 \
+            -H "apikey: $SUPABASE_KEY" \
+            "$SUPABASE_URL/rest/v1/user_vaults?select=user_id&limit=1")
+          echo "Resposta do Supabase: $status"
+          if [ "$status" = '000' ] || [ "$status" -ge 500 ]; then
+            echo 'O Supabase não respondeu bem. O projecto pode estar pausado.'
+            exit 1
+          fi

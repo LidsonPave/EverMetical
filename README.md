@@ -112,7 +112,7 @@ VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_xxxxxxxxxxxxxxxx
 
 > ⚠️ Use apenas a chave **pública**. A aplicação recusa chaves `secret` e `service_role`, que nunca devem estar no código do navegador.
 >
-> ☁️ O cofre online (opcional) precisa da tabela `user_vaults` e da função `cas_update_vault` no Supabase. O esquema ainda não está incluído neste repositório.
+> ☁️ Para usar o cofre online (opcional), abra o **SQL Editor** do Supabase e execute o ficheiro [`supabase/schema.sql`](supabase/schema.sql). Cria a tabela `user_vaults` e a função `cas_update_vault`, com segurança ao nível da linha.
 
 **4. Iniciar o servidor de desenvolvimento**
 
@@ -148,6 +148,17 @@ src/
 └── styles/       # Tokens de design e estilos globais
 docs/             # Especificação, decisões e documentação do produto
 ```
+
+## ⏸️ Manter o Supabase activo
+
+No plano gratuito, o Supabase **pausa o projecto após 7 dias sem actividade**, e a aplicação deixa de iniciar sessão até o projecto ser reactivado no painel. O workflow [`supabase-activo.yml`](.github/workflows/supabase-activo.yml) faz um pedido leve de 3 em 3 dias para o evitar. Para o activar, no GitHub vá a **Settings → Secrets and variables → Actions** e crie:
+
+| Tipo | Nome | Valor |
+| --- | --- | --- |
+| Variable | `SUPABASE_URL` | O URL do projecto (`https://....supabase.co`) |
+| Secret | `SUPABASE_PUBLISHABLE_KEY` | A chave pública (publishable key) |
+
+Se o projecto já estiver pausado, o workflow falha e o GitHub avisa por email.
 
 ## 🧪 Qualidade
 
