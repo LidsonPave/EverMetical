@@ -1,0 +1,36 @@
+# TEMPORÁRIO: só para validar o módulo de Poupança passo a passo (o CI normal pára no lint).
+# Apagar antes de juntar ao main.
+name: Verificar Poupança (temporário)
+
+on:
+  push:
+    branches: [feat/desafios-poupanca]
+
+permissions:
+  contents: read
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Tipos
+        if: always()
+        run: npm run typecheck
+      - name: Testes
+        if: always()
+        run: npx vitest run
+      - name: Formatação (ficheiros novos)
+        if: always()
+        run: npx prettier --check src/domain/savings src/domain/models/savings.ts src/domain/services/savingsService.ts src/domain/services/savings.test.ts src/features/savings src/components/ui/AccountPicker.tsx
+      - name: Lint (ficheiros novos)
+        if: always()
+        run: npx eslint src/domain/savings src/domain/models/savings.ts src/domain/services/savingsService.ts src/domain/services/savings.test.ts src/features/savings src/components/ui/AccountPicker.tsx
+      - name: Build
+        if: always()
+        run: npm run build

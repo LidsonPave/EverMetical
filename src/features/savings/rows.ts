@@ -12,7 +12,7 @@ export interface CellRow {
 export function parseRows(rows: readonly CellRow[]): Centavos[] | null {
   const values = rows.map((row) => parseMoneyInput(row.text))
   return values.every((value): value is number => value !== null && value > 0)
-    ? (values as Centavos[])
+    ? values
     : null
 }
 
