@@ -38,7 +38,7 @@ export function SavingsGrid({ cells, selectedId, onSelect }: SavingsGridProps) {
               } ${selected ? 'outline-2 outline-offset-2 outline-primary' : ''}`}
             >
               <span
-                className={`absolute left-1.5 top-1 text-[0.65rem] font-medium ${paid ? 'text-white/80' : 'text-muted'}`}
+                className={`absolute left-1.5 top-1 text-caption font-medium ${paid ? 'text-white/80' : 'text-muted'}`}
               >
                 {number}
               </span>

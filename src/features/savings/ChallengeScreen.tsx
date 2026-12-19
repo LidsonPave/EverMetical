@@ -17,7 +17,7 @@ import { useSavings } from './useSavings'
 function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-xl bg-background p-3">
-      <dt className="text-xs text-muted">{label}</dt>
+      <dt className="text-caption text-muted">{label}</dt>
       <dd className="mt-0.5 font-bold">{value}</dd>
     </div>
   )
