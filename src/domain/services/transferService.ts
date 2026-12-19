@@ -1,7 +1,7 @@
 import type { LocalDate } from '../dates'
 import { ValidationError } from '../errors'
 import type { Centavos } from '../money'
-import type { ImportedFrom, Transfer } from '../models/transaction'
+import type { ImportedFrom, Transfer, TransferSource } from '../models/transaction'
 import { defaultContext, guardStorage, timestampOf, type ServiceContext } from './context'
 import { requireDate, requirePositiveAmount } from './validation'
 
@@ -15,7 +15,13 @@ export interface RecordTransferInput {
   note?: string
   /** Só quando vem de um SMS confirmado (D59). */
   imported?: ImportedFrom
+  /** Só os Desafios de Poupança a usam; essas transferências só se gerem nesse módulo. */
+  source?: TransferSource
 }
+
+/** Mensagem de quem tenta mexer, fora do módulo, numa transferência de um desafio. */
+export const MANAGED_TRANSFER_MESSAGE =
+  'Esta transferência pertence a um Desafio de Poupança. Gere-a no próprio desafio.'
 
 /**
  * Transfere dinheiro entre duas contas (RF07). Não é receita nem despesa e não mexe no
@@ -45,9 +51,11 @@ export async function deleteTransfer(
   const { database } = context
   await guardStorage(() =>
     database.transaction('rw', database.transfers, async () => {
-      if (!(await database.transfers.get(id))) {
+      const existing = await database.transfers.get(id)
+      if (!existing) {
         throw new ValidationError('Este movimento já não existe.')
       }
+      if (existing.source) throw new ValidationError(MANAGED_TRANSFER_MESSAGE)
       await database.transfers.delete(id)
     }),
   )
@@ -74,6 +82,7 @@ async function saveTransfer(
       if (existingId !== undefined && !existing) {
         throw new ValidationError('Este movimento já não existe.')
       }
+      if (existing?.source) throw new ValidationError(MANAGED_TRANSFER_MESSAGE)
       const source = await database.accounts.get(input.sourceAccountId)
       const destination = await database.accounts.get(input.destinationAccountId)
       if (
@@ -96,6 +105,7 @@ async function saveTransfer(
           : input.imported
             ? { imported: input.imported }
             : {}),
+        ...(input.source ? { source: input.source } : {}),
         createdAt: existing?.createdAt ?? stamp,
       }
       await database.transfers.put(transfer)

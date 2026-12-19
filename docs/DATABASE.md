@@ -96,6 +96,12 @@ Quanto falta = originalAmount − movimentos ligados (`source = { module: 'debt'
 
 As voltas são calculadas (data da 1.ª volta + frequência). Não há tabela `XitiqueContribution`: cada quota paga é um movimento `expense` e o recebimento um `xitique_payout`, ambos com `source = { module: 'xitique', refId, round }`.
 
+### SavingsChallenge e SavingsDeposit (D65, versão 8)
+- `savingsChallenges` (`id, status`): nome, descrição, `targetAmount`, `mode`, `fixedAmount?`, datas, `savingsAccountId`, `cells[]` (`id`, `amount`, `color`) e `status` (`active` | `archived`).
+- `savingsDeposits` (`id, challengeId, transferId, &activeCellId`): `cellId`, `amount`, `sourceAccountId`, `transferId`, `reversalTransferId?`, `date`, `status` (`active` | `reversed`) e `activeCellId` (igual a `cellId` só enquanto activo; índice único).
+- `Transfer.source?` (`module: 'savings'`, `refId`, `cellId`, `reversal?`) liga a transferência ao desafio.
+- O estado de cada quadrado e o progresso são calculados dos depósitos activos; nada disso é guardado.
+
 ### AppSettings
 - id
 - theme: system | light | dark (D25; por defeito system = Automático)

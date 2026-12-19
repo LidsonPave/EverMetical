@@ -1,4 +1,5 @@
 import { isLocalDate, isMonth } from '../dates'
+import { isPaletteIndex } from '../savings/palette'
 import { ValidationError } from '../errors'
 import type { Account } from '../models/account'
 import type { Category, CategoryGroup } from '../models/category'
@@ -6,6 +7,7 @@ import type { Debt } from '../models/debt'
 import type { MonthlyAssignment } from '../models/monthlyAssignment'
 import type { AppSettings } from '../models/settings'
 import type { Transaction, Transfer } from '../models/transaction'
+import type { SavingsChallenge, SavingsDeposit } from '../models/savings'
 import type { SmsRule } from '../models/smsRule'
 import type { XitiqueGroup } from '../models/xitique'
 import { isValidRule } from '../sms/learning'
@@ -33,6 +35,12 @@ export interface BackupData {
    * Regras inválidas são ignoradas sem estragar o resto da cópia.
    */
   smsRules?: SmsRule[]
+  /**
+   * Desafios de Poupança. Opcionais: cópias anteriores a esta funcionalidade não os têm.
+   * Um desafio ou depósito estragado é ignorado sem estragar o resto da cópia.
+   */
+  savingsChallenges?: SavingsChallenge[]
+  savingsDeposits?: SavingsDeposit[]
   /** Perfil e preferências; o PIN e a impressão digital nunca vão na cópia. */
   settings: AppSettings
 }
@@ -190,6 +198,17 @@ const CHECKS: Record<TableName, (f: ReturnType<typeof fields>, row: Row) => void
     f.date('date')
     f.text('note', true)
     checkImported(row, 'transferências')
+    if (row.source !== undefined) {
+      const source = row.source
+      if (!isRecord(source)) throw damaged('transferências, campo source')
+      const s = fields(source, 'transferências, origem')
+      s.oneOf('module', ['savings'])
+      s.text('refId')
+      s.text('cellId')
+      if (source.reversal !== undefined && typeof source.reversal !== 'boolean') {
+        throw damaged('transferências, origem, campo reversal')
+      }
+    }
   },
   monthlyAssignments(f) {
     f.text('categoryId')
@@ -317,6 +336,113 @@ export function sanitizeSmsRules(value: unknown, categories: readonly Category[]
   return [...byKey.values()].filter((rule) => !ids.has(rule.id) && ids.add(rule.id))
 }
 
+const CHALLENGE_MODES = ['progressive', 'custom', 'fixed'] as const
+
+function isChallenge(value: unknown): value is SavingsChallenge {
+  if (!isRecord(value)) return false
+  const isText = (item: unknown): item is string => typeof item === 'string' && item.length > 0
+  const isAmount = (item: unknown) =>
+    typeof item === 'number' && Number.isSafeInteger(item) && item > 0
+  const isDate = (item: unknown) => typeof item === 'string' && isLocalDate(item)
+  if (
+    !isText(value.id) ||
+    !isText(value.name) ||
+    !isText(value.savingsAccountId) ||
+    !isText(value.createdAt) ||
+    !isText(value.updatedAt) ||
+    !isAmount(value.targetAmount) ||
+    !CHALLENGE_MODES.some((mode) => mode === value.mode) ||
+    (value.status !== 'active' && value.status !== 'archived') ||
+    !isDate(value.startDate) ||
+    (value.expectedEndDate !== undefined && !isDate(value.expectedEndDate)) ||
+    (value.description !== undefined && typeof value.description !== 'string') ||
+    (value.fixedAmount !== undefined && !isAmount(value.fixedAmount)) ||
+    !Array.isArray(value.cells)
+  ) {
+    return false
+  }
+  const ids = new Set<string>()
+  return (value.cells as unknown[]).every(
+    (cell) =>
+      isRecord(cell) &&
+      isText(cell.id) &&
+      !ids.has(cell.id) &&
+      ids.add(cell.id) !== undefined &&
+      isAmount(cell.amount) &&
+      isPaletteIndex(cell.color),
+  )
+}
+
+function isDeposit(value: unknown): value is SavingsDeposit {
+  if (!isRecord(value)) return false
+  const isText = (item: unknown): item is string => typeof item === 'string' && item.length > 0
+  return (
+    isText(value.id) &&
+    isText(value.challengeId) &&
+    isText(value.cellId) &&
+    isText(value.sourceAccountId) &&
+    isText(value.transferId) &&
+    isText(value.createdAt) &&
+    isText(value.updatedAt) &&
+    typeof value.amount === 'number' &&
+    Number.isSafeInteger(value.amount) &&
+    value.amount > 0 &&
+    typeof value.date === 'string' &&
+    isLocalDate(value.date) &&
+    (value.reversalTransferId === undefined || isText(value.reversalTransferId)) &&
+    (value.reversedAt === undefined || isText(value.reversedAt)) &&
+    ((value.status === 'active' && value.activeCellId === value.cellId) ||
+      (value.status === 'reversed' && value.activeCellId === undefined))
+  )
+}
+
+/**
+ * Desafios e depósitos: ficam só os válidos e que se ligam bem entre si (conta, transferência e
+ * desafio existem; no máximo um depósito activo por quadrado). Nunca faz falhar a cópia inteira.
+ */
+export function sanitizeSavings(
+  rawChallenges: unknown,
+  rawDeposits: unknown,
+  accounts: readonly Account[],
+  transfers: readonly Transfer[],
+): { savingsChallenges: SavingsChallenge[]; savingsDeposits: SavingsDeposit[] } {
+  const accountIds = new Set(accounts.map((account) => account.id))
+  const transferIds = new Set(transfers.map((transfer) => transfer.id))
+  const challengeIds = new Set<string>()
+  const savingsChallenges = (Array.isArray(rawChallenges) ? (rawChallenges as unknown[]) : [])
+    .filter(isChallenge)
+    .filter(
+      (challenge) =>
+        accountIds.has(challenge.savingsAccountId) &&
+        !challengeIds.has(challenge.id) &&
+        challengeIds.add(challenge.id) !== undefined,
+    )
+  const depositIds = new Set<string>()
+  const activeCells = new Set<string>()
+  const savingsDeposits = (Array.isArray(rawDeposits) ? (rawDeposits as unknown[]) : [])
+    .filter(isDeposit)
+    .filter((deposit) => {
+      if (
+        !challengeIds.has(deposit.challengeId) ||
+        !accountIds.has(deposit.sourceAccountId) ||
+        !transferIds.has(deposit.transferId) ||
+        depositIds.has(deposit.id)
+      ) {
+        return false
+      }
+      if (deposit.status === 'reversed') {
+        if (!deposit.reversalTransferId || !transferIds.has(deposit.reversalTransferId)) return false
+      } else if (activeCells.has(deposit.cellId)) {
+        return false
+      } else {
+        activeCells.add(deposit.cellId)
+      }
+      depositIds.add(deposit.id)
+      return true
+    })
+  return { savingsChallenges, savingsDeposits }
+}
+
 /** Estado da Evi (D58): só mapas de texto e o interruptor das dicas. */
 function isEviState(value: unknown): boolean {
   const isTextMap = (map: unknown) =>
@@ -354,6 +480,7 @@ export function parseBackup(value: unknown, currentSchemaVersion: number): Backu
     ...base,
     settings: checkSettings(raw.settings),
     smsRules: sanitizeSmsRules(raw.smsRules, base.categories),
+    ...sanitizeSavings(raw.savingsChallenges, raw.savingsDeposits, base.accounts, base.transfers),
   }
   checkRelations(data)
   return {
