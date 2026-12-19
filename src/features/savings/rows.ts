@@ -11,9 +11,7 @@ export interface CellRow {
 /** Valores das linhas; `null` se alguma estiver vazia ou inválida. */
 export function parseRows(rows: readonly CellRow[]): Centavos[] | null {
   const values = rows.map((row) => parseMoneyInput(row.text))
-  return values.every((value): value is number => value !== null && value > 0)
-    ? values
-    : null
+  return values.every((value): value is number => value !== null && value > 0) ? values : null
 }
 
 let rowCounter = 0
