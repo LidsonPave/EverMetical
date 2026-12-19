@@ -2,6 +2,7 @@ import Dexie, { type Table } from 'dexie'
 import type { Account } from '../../domain/models/account'
 import type { Category, CategoryGroup } from '../../domain/models/category'
 import type { Debt } from '../../domain/models/debt'
+import type { SavingsChallenge, SavingsDeposit } from '../../domain/models/savings'
 import type { MonthlyAssignment } from '../../domain/models/monthlyAssignment'
 import type { AppSettings } from '../../domain/models/settings'
 import type { Transaction, Transfer } from '../../domain/models/transaction'
@@ -19,6 +20,8 @@ export type EverMeticalDatabase = Dexie & {
   debts: Table<Debt, string>
   xitiqueGroups: Table<XitiqueGroup, string>
   smsRules: Table<SmsRule, string>
+  savingsChallenges: Table<SavingsChallenge, string>
+  savingsDeposits: Table<SavingsDeposit, string>
 }
 
 export const DATABASE_NAME = 'evermetical'
@@ -32,6 +35,8 @@ export const DATABASE_NAME = 'evermetical'
  *            e distribuições mensais. Só acrescenta tabelas; não há dados a converter.
  * Versão 3 — Dívidas (D23). Só acrescenta a tabela `debts`.
  * Versão 4 — Xitique (D24). Só acrescenta a tabela `xitiqueGroups`.
+ * Versão 8 — Desafios de Poupança: tabelas `savingsChallenges` e `savingsDeposits`. O índice único
+ *            `&activeCellId` impede dois depósitos activos no mesmo quadrado. Só acrescenta tabelas.
  * Versão 7 — Aprendizagem local do Colar SMS (D61): tabela `smsRules`, uma por
  *            [kind+keyType+key]. Só acrescenta uma tabela.
  * Versão 6 — Colar SMS (D59): índice `imported.refHash` em movimentos e transferências, para
@@ -76,6 +81,10 @@ export function createDatabase(name: string = DATABASE_NAME): EverMeticalDatabas
   })
   database.version(7).stores({
     smsRules: 'id, &[kind+keyType+key]',
+  })
+  database.version(8).stores({
+    savingsChallenges: 'id, status',
+    savingsDeposits: 'id, challengeId, transferId, &activeCellId',
   })
   return database
 }

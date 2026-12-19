@@ -43,6 +43,20 @@ export interface Transaction {
   updatedAt: string
 }
 
+/**
+ * Transferência criada por um Desafio de Poupança. Só se gere nesse módulo: o Histórico mostra-a
+ * mas não a deixa editar nem apagar, para o desafio não ficar sem o dinheiro que o sustenta.
+ */
+export interface TransferSource {
+  module: 'savings'
+  /** O desafio. */
+  refId: string
+  /** O quadrado. */
+  cellId: string
+  /** `true` na transferência que desfaz um depósito. */
+  reversal?: boolean
+}
+
 export interface Transfer {
   id: string
   sourceAccountId: string
@@ -52,5 +66,7 @@ export interface Transfer {
   date: LocalDate
   note?: string
   imported?: ImportedFrom
+  /** Só nas transferências dos Desafios de Poupança. */
+  source?: TransferSource
   createdAt: string
 }

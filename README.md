@@ -49,6 +49,7 @@ Foi pensado para o contexto moçambicano: **Metical (MT)**, dinheiro físico, **
 | 📊 | **Relatórios** | Indicadores e gráficos para perceber para onde vai o dinheiro |
 | 🧾 | **Dívidas** | O que deves e o que tens a receber |
 | 👥 | **Xitique** | Acompanhamento do xitique |
+| 🐷 | **Desafios de Poupança** | Grelha de quadrados: cada um que enches passa dinheiro da carteira para a poupança, com estorno e histórico |
 | 🤖 | **Evi, a assistente** | Guia o próximo passo, explica conceitos e ajuda a decidir |
 | 📋 | **Colar SMS** | Cola ou partilha um SMS de M-Pesa, e-Mola ou banco e a app propõe o registo, que confirmas antes de gravar |
 | 🔐 | **Segurança** | Bloqueio por PIN e impressão digital |

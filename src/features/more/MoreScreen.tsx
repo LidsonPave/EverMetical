@@ -1,4 +1,4 @@
-import { ChevronRight, HandCoins, Settings, TrendingUp, Users, Wallet, type LucideIcon } from 'lucide-react'
+import { ChevronRight, HandCoins, PiggyBank, Settings, TrendingUp, Users, Wallet, type LucideIcon } from 'lucide-react'
 import { Link } from 'react-router'
 import { ScreenHeader } from '../../components/ui/ScreenHeader'
 
@@ -22,6 +22,12 @@ const ITEMS: readonly MoreItem[] = [
     description: 'Poupança em grupo: quotas e a tua vez.',
     icon: Users,
     to: '/mais/xitique',
+  },
+  {
+    label: 'Poupança',
+    description: 'Desafios de quadrados para juntar dinheiro.',
+    icon: PiggyBank,
+    to: '/mais/poupanca',
   },
   {
     label: 'Relatórios',

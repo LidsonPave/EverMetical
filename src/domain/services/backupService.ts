@@ -47,6 +47,8 @@ export async function exportBackup(
           debts: await database.debts.toArray(),
           xitiqueGroups: await database.xitiqueGroups.toArray(),
           smsRules: await database.smsRules.toArray(),
+          savingsChallenges: await database.savingsChallenges.toArray(),
+          savingsDeposits: await database.savingsDeposits.toArray(),
           settings: { ...portableSettings(settings), lastBackupAt: exportedAt },
         },
       }
@@ -117,6 +119,8 @@ export async function restoreBackup(
       await database.debts.bulkAdd(data.debts)
       await database.xitiqueGroups.bulkAdd(data.xitiqueGroups)
       await database.smsRules.bulkAdd(data.smsRules ?? [])
+      await database.savingsChallenges.bulkAdd(data.savingsChallenges ?? [])
+      await database.savingsDeposits.bulkAdd(data.savingsDeposits ?? [])
       const settings: AppSettings = {
         ...data.settings,
         id: APP_SETTINGS_ID,
