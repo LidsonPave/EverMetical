@@ -351,3 +351,29 @@ Na Fase 1 da Evi (D58), a mensagem do Início é a **situação actual** (D49), 
   - Sem texto: "Não recebi o SMS partilhado. Copia-o e cola aqui."
   - Só funciona com a app instalada (Android/Chrome). Com PIN, o bloqueio fica por cima e o conteúdo por baixo fica inerte.
 
+### D65 — Desafios de Poupança
+**Implementada (2026-12-18).** Módulo em Mais → Poupança.
+- **O dinheiro nunca é guardado no desafio.** Cada depósito é uma `Transfer` normal (carteira → conta "Poupança de desafios", criada na primeira utilização). Os saldos continuam a vir dos movimentos e das transferências (D26): não há segunda fonte de verdade, e o total das contas não muda ao depositar.
+- **O desafio guarda só o plano:** meta, tipo (A progressivo, B à escolha, C valor fixo), datas e os quadrados (`id`, valor, cor). A cor fica guardada no quadrado, por isso não muda ao reabrir.
+- **Quadrados** (funções puras em `src/domain/savings/generateCells.ts`, em centavos inteiros):
+  - **A:** 1 MT, 2 MT, 3 MT… enquanto a soma couber; a sobra junta-se ao último quadrado (soma exacta).
+  - **C:** o último quadrado leva o que falta.
+  - **B:** a soma pode ficar abaixo da meta, nunca acima; sobra "por distribuir".
+  - **Máximo de 366 quadrados**; acima disso o modo A (≈ 67 000 MT) e o C pedem outra meta ou outro valor.
+- **Concluído é calculado** (poupado = meta), como o Xitique. Só `active` e `archived` são estados guardados. Um estorno num desafio concluído volta a abri-lo.
+- **Depósito** (`depositToCell`): uma só transacção Dexie com verificação de saldo (mesma conta do resto da app), transferência e registo do depósito. Sem saldo, nada é gravado.
+- **Sem duplicados:** o depósito activo tem `activeCellId = cellId`, com índice **único** (`&activeCellId`). No estorno o campo desaparece e o IndexedDB deixa de o indexar, por isso o quadrado volta a poder ser pago. A transacção serializa pedidos simultâneos e o índice é a rede de segurança.
+- **Estorno** (`reverseDeposit`): uma transferência no sentido contrário. Nada se apaga: o depósito fica `reversed` e as duas transferências ficam no Histórico. Falha com mensagem clara se a poupança já não tiver o dinheiro.
+- **Transferências protegidas:** `Transfer.source = { module: 'savings', refId, cellId, reversal? }`. O Histórico mostra-as como "Desafio de poupança" e não as deixa editar nem apagar (como as de Dívidas e Xitique).
+- **Edição:** nome, descrição e datas, sempre. Meta e tipo só sem depósitos activos. No modo B os pendentes editam-se; os pagos ficam protegidos.
+- **Apagar:** só sem depósitos (mesmo estornados); caso contrário, arquivar.
+- **Dados:** Dexie v8 acrescenta `savingsChallenges` e `savingsDeposits` (só tabelas novas). Entram na cópia de segurança e na sincronização como campos opcionais; cópias antigas continuam a abrir. `sanitizeSavings` ignora registos estragados ou sem ligação, sem estragar o resto da cópia.
+- **Offline:** tudo é IndexedDB local; os ecrãs são carregados à parte e entram no pré-cache do PWA.
+- **Seguimento possível:** o `AccountPicker` partilhado (`src/components/ui`) pode substituir a cópia local do ecrã do Xitique.
+- **Usabilidade (só interface, sem mexer em modelo, saldos, estornos ou cópias):**
+  - Tocar num quadrado pendente abre logo uma janela inferior (`BottomSheet`) com conta, saldo e saldo depois do depósito; o botão de confirmar fica fixo no rodapé da janela, que fecha sozinha ao depositar. Um quadrado pago abre os detalhes e o estorno.
+  - O painel mostra os 3 últimos depósitos; o histórico completo é a rota `mais/poupanca/:id/historico`. Nada é limitado na base de dados.
+  - Pesquisa por número ou valor ("50 MT") e filtros Todos/Pendentes/Pagos (`cellSearch.ts`, funções puras). Só se deposita nos quadrados do desafio.
+  - Grelha: 3 colunas abaixo de 340 px, 4 colunas nos telemóveis, espaço de 8 px, quadrados 10:9 com altura mínima de 4 rem. A referência de 90–105 px só se atinge a partir de ≈ 400 px com 4 colunas; abaixo disso manteve-se as 4 colunas em vez de encolher os quadrados.
+  - Corrigido: o texto dos quadrados pagos usava `text-white`, que não existe neste tema; passou a `text-on-petrol`.
+

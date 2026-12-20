@@ -4,7 +4,7 @@ import { exportBackup } from '../../domain/services/backupService'
 import type { ServiceContext } from '../../domain/services/context'
 
 const TABLES = ['accounts', 'categoryGroups', 'categories', 'transactions', 'transfers',
-  'monthlyAssignments', 'debts', 'xitiqueGroups', 'smsRules'] as const
+  'monthlyAssignments', 'debts', 'xitiqueGroups', 'smsRules', 'savingsChallenges', 'savingsDeposits'] as const
 
 /** SHA-256 do conteúdo real, independente de timestamp da exportação e ordem das linhas. */
 export async function backupFingerprint(backup: BackupFile): Promise<string> {

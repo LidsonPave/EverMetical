@@ -10,6 +10,9 @@ const AccountsScreen = lazy(() => import('../features/accounts/AccountsScreen').
 const MoreScreen = lazy(() => import('../features/more/MoreScreen').then((m) => ({ default: m.MoreScreen })))
 const DebtsScreen = lazy(() => import('../features/debts/DebtsScreen').then((m) => ({ default: m.DebtsScreen })))
 const XitiqueScreen = lazy(() => import('../features/xitique/XitiqueScreen').then((m) => ({ default: m.XitiqueScreen })))
+const SavingsScreen = lazy(() => import('../features/savings/SavingsScreen').then((m) => ({ default: m.SavingsScreen })))
+const ChallengeScreen = lazy(() => import('../features/savings/ChallengeScreen').then((m) => ({ default: m.ChallengeScreen })))
+const ChallengeHistoryScreen = lazy(() => import('../features/savings/ChallengeHistoryScreen').then((m) => ({ default: m.ChallengeHistoryScreen })))
 const ReportsScreen = lazy(() => import('../features/reports/ReportsScreen').then((m) => ({ default: m.ReportsScreen })))
 const SettingsScreen = lazy(() => import('../features/settings/SettingsScreen').then((m) => ({ default: m.SettingsScreen })))
 const GuidedDistributionScreen = lazy(() => import('../features/evi/GuidedDistributionScreen').then((m) => ({ default: m.GuidedDistributionScreen })))
@@ -37,6 +40,9 @@ export const routes: RouteObject[] = [
       { path: 'mais', element: <Deferred><MoreScreen /></Deferred> },
       { path: 'mais/dividas', element: <Deferred><DebtsScreen /></Deferred> },
       { path: 'mais/xitique', element: <Deferred><XitiqueScreen /></Deferred> },
+      { path: 'mais/poupanca', element: <Deferred><SavingsScreen /></Deferred> },
+      { path: 'mais/poupanca/:id', element: <Deferred><ChallengeScreen /></Deferred> },
+      { path: 'mais/poupanca/:id/historico', element: <Deferred><ChallengeHistoryScreen /></Deferred> },
       { path: 'mais/relatorios', element: <Deferred><ReportsScreen /></Deferred> },
       { path: 'mais/configuracoes', element: <Deferred><SettingsScreen /></Deferred> },
       { path: '*', element: <Navigate to="/" replace /> },

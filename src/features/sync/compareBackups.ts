@@ -20,6 +20,8 @@ const TABLES = [
   ['debts', 'Dívidas'],
   ['xitiqueGroups', 'Xitique'],
   ['smsRules', 'Regras de SMS'],
+  ['savingsChallenges', 'Desafios de poupança'],
+  ['savingsDeposits', 'Depósitos dos desafios'],
 ] as const
 
 type Row = { id: string }
