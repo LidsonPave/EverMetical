@@ -370,4 +370,10 @@ Na Fase 1 da Evi (D58), a mensagem do Início é a **situação actual** (D49), 
 - **Dados:** Dexie v8 acrescenta `savingsChallenges` e `savingsDeposits` (só tabelas novas). Entram na cópia de segurança e na sincronização como campos opcionais; cópias antigas continuam a abrir. `sanitizeSavings` ignora registos estragados ou sem ligação, sem estragar o resto da cópia.
 - **Offline:** tudo é IndexedDB local; os ecrãs são carregados à parte e entram no pré-cache do PWA.
 - **Seguimento possível:** o `AccountPicker` partilhado (`src/components/ui`) pode substituir a cópia local do ecrã do Xitique.
+- **Usabilidade (só interface, sem mexer em modelo, saldos, estornos ou cópias):**
+  - Tocar num quadrado pendente abre logo uma janela inferior (`BottomSheet`) com conta, saldo e saldo depois do depósito; o botão de confirmar fica fixo no rodapé da janela, que fecha sozinha ao depositar. Um quadrado pago abre os detalhes e o estorno.
+  - O painel mostra os 3 últimos depósitos; o histórico completo é a rota `mais/poupanca/:id/historico`. Nada é limitado na base de dados.
+  - Pesquisa por número ou valor ("50 MT") e filtros Todos/Pendentes/Pagos (`cellSearch.ts`, funções puras). Só se deposita nos quadrados do desafio.
+  - Grelha: 3 colunas abaixo de 340 px, 4 colunas nos telemóveis, espaço de 8 px, quadrados 10:9 com altura mínima de 4 rem. A referência de 90–105 px só se atinge a partir de ≈ 400 px com 4 colunas; abaixo disso manteve-se as 4 colunas em vez de encolher os quadrados.
+  - Corrigido: o texto dos quadrados pagos usava `text-white`, que não existe neste tema; passou a `text-on-petrol`.
 
