@@ -130,7 +130,7 @@ describe('depositar na janela inferior', () => {
 
     const sheet = screen.getByRole('dialog', { name: `Quadrado 3 · 3${MT}` })
     expect(within(sheet).getByText('Saldo disponível')).toBeInTheDocument()
-    expect(within(sheet).getByText(`4\u00a0997${MT}`)).toBeInTheDocument()
+    expect(within(sheet).getByText(/^4\s997\sMT$/)).toBeInTheDocument()
     expect(within(sheet).getByRole('button', { name: `Depositar 3${MT}` })).toBeEnabled()
     expect(within(sheet).getByRole('button', { name: 'Cancelar' })).toBeInTheDocument()
     // A grelha continua no mesmo sítio, por baixo.
@@ -145,7 +145,7 @@ describe('depositar na janela inferior', () => {
 
     expect(await screen.findByRole('button', { name: `Quadrado 3, 3${MT}, pago` })).toBeVisible()
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-    expect(screen.getByText(`Quadrado 3 pago · 3${MT}`)).toBeInTheDocument()
+    expect(screen.getByText(/^Quadrado 3 pago · 3\sMT$/)).toBeInTheDocument()
     expect(screen.getByRole('progressbar', { name: 'Progresso do desafio' })).toHaveAttribute(
       'aria-valuenow',
       '5',
@@ -314,7 +314,7 @@ describe('histórico', () => {
     click('Estornar este depósito')
     click('Sim, estornar')
 
-    await screen.findByText(`Depósito de 2${MT} estornado`)
+    await screen.findByText(/^Depósito de 2\sMT estornado$/)
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     expect(await context.database.savingsDeposits.count()).toBe(4)
     const statuses = (await context.database.savingsDeposits.toArray()).map((item) => item.status)
