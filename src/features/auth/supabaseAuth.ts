@@ -43,7 +43,10 @@ export function parseAuthConfig(url: string | undefined, key: string | undefined
 }
 
 export function configuredAuth(): AuthConfig | null {
-  return parseAuthConfig(import.meta.env.VITE_SUPABASE_URL, import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY)
+  // import.meta.env é `any`: passa-se por `unknown` e só se aceita texto.
+  const url: unknown = import.meta.env.VITE_SUPABASE_URL
+  const key: unknown = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY
+  return parseAuthConfig(typeof url === 'string' ? url : undefined, typeof key === 'string' ? key : undefined)
 }
 
 function validSession(value: unknown): value is AuthSession {
@@ -92,10 +95,10 @@ function saveAuthSession(payload: unknown): AuthSession {
   const session = { ...obj, expires_at: expiresAt }
   if (!validSession(session)) throw new Error('Não foi possível validar a sessão recebida.')
   const sanitized: AuthSession = {
-    access_token: session.access_token as string,
-    refresh_token: session.refresh_token as string,
+    access_token: session.access_token,
+    refresh_token: session.refresh_token,
     expires_at: expiresAt,
-    user: { id: (session.user as AuthSession['user']).id, email: (session.user as AuthSession['user']).email },
+    user: { id: session.user.id, email: session.user.email },
   }
   try { window.localStorage.setItem(SESSION_KEY, JSON.stringify(sanitized)) }
   catch { throw new Error('O navegador bloqueou o armazenamento temporário da sessão.') }

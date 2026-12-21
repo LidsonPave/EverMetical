@@ -74,7 +74,9 @@ export async function writeCloudVault(
       { expected_revision: expectedRevision, new_ciphertext: ciphertext }, fetcher)
   } catch (error) {
     if (error instanceof Error && error.message.includes('Não foi possível aceder ao cofre')) {
-      throw new Error('Conflito possível ou falha no Supabase. A cópia anterior não deve ser substituída.')
+      throw new Error('Conflito possível ou falha no Supabase. A cópia anterior não deve ser substituída.', {
+        cause: error,
+      })
     }
     throw error
   }

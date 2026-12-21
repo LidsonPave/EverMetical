@@ -66,7 +66,7 @@ export function AccountGate() {
     // Never trust the cached account id for a fresh online session without checking it remotely.
     void validateRemoteSession(config).then(
       (validated) => { if (active) setState(validated ? { kind: 'ready', session: validated, offline: false } : { kind: 'signed-out' }) },
-      async (error) => {
+      (error) => {
         // A revoked / invalid online session must not be treated as an offline login.
         if (!(error instanceof Error) || !error.message.startsWith('Sem ligação ao servidor.')) {
           clearAuthSession()

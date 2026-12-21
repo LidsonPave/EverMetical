@@ -108,10 +108,10 @@ async function doCycle(uid: string, password: string, context: ServiceContext, r
     // A restauração foi concluída, mas não declarar sincronização até compreender a diferença.
     throw new Error('A recuperação terminou, mas a verificação dos dados divergiu. Sincronização em pausa.')
   }
-  storeSyncBaseline(uid, { revision: remote.revision, fingerprint: remoteFingerprint! })
+  storeSyncBaseline(uid, { revision: remote.revision, fingerprint: remoteFingerprint })
   rememberVaultRevision(uid, remote.revision)
   reload?.()
-  return { kind: 'downloaded', revision: remote.revision, fingerprint: remoteFingerprint! }
+  return { kind: 'downloaded', revision: remote.revision, fingerprint: remoteFingerprint }
 }
 
 export async function syncOnce(uid: string, context: ServiceContext, reload?: () => void, activatingPassword?: string): Promise<SyncResult | null> {
