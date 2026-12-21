@@ -126,7 +126,13 @@ export async function renameAccount(
         throw new ValidationError('Esta conta não está disponível.')
       }
       const existing = await context.database.accounts.where('status').equals('active').toArray()
-      if (existing.some((item) => item.id !== accountId && item.name.trim().toLocaleLowerCase('pt') === name.toLocaleLowerCase('pt'))) {
+      if (
+        existing.some(
+          (item) =>
+            item.id !== accountId &&
+            item.name.trim().toLocaleLowerCase('pt') === name.toLocaleLowerCase('pt'),
+        )
+      ) {
         throw new ValidationError('Já existe outra conta com esse nome.')
       }
       const updated = { ...account, name, updatedAt: timestampOf(context) }

@@ -1,21 +1,39 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
-  clearAuthSession, createAccount, parseAuthConfig, readAuthSession, signIn, signOut,
-  getFreshSession, requestPasswordRecovery, validateRemoteSession,
+  clearAuthSession,
+  createAccount,
+  parseAuthConfig,
+  readAuthSession,
+  signIn,
+  signOut,
+  getFreshSession,
+  requestPasswordRecovery,
+  validateRemoteSession,
 } from './supabaseAuth'
 
 const config = { url: 'https://example.supabase.co', publishableKey: 'sb_publishable_test' }
 const valid = {
-  access_token: 'a'.repeat(80), refresh_token: 'r'.repeat(80), expires_in: 3600,
+  access_token: 'a'.repeat(80),
+  refresh_token: 'r'.repeat(80),
+  expires_in: 3600,
   user: { id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', email: 'ola@example.com' },
 }
 
-beforeEach(() => { clearAuthSession(); vi.restoreAllMocks() })
-afterEach(() => { clearAuthSession(); vi.unstubAllGlobals() })
+beforeEach(() => {
+  clearAuthSession()
+  vi.restoreAllMocks()
+})
+afterEach(() => {
+  clearAuthSession()
+  vi.unstubAllGlobals()
+})
 function mockApi(response: unknown, status = 200) {
-  const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify(response), {
-    status, headers: { 'Content-Type': 'application/json' },
-  }))
+  const fetchMock = vi.fn().mockResolvedValue(
+    new Response(JSON.stringify(response), {
+      status,
+      headers: { 'Content-Type': 'application/json' },
+    }),
+  )
   vi.stubGlobal('fetch', fetchMock)
   return fetchMock
 }
@@ -36,7 +54,10 @@ describe('contas online sem acesso aos dados locais', () => {
     expect(fetchMock.mock.calls[0]?.[0]).toBe(`${config.url}/auth/v1/token?grant_type=password`)
     const options = fetchMock.mock.calls[0]?.[1] as RequestInit
     expect((options.headers as Record<string, string>).apikey).toBe(config.publishableKey)
-    expect(JSON.parse(options.body as string)).toEqual({ email: 'ola@example.com', password: 'senha123456' })
+    expect(JSON.parse(options.body as string)).toEqual({
+      email: 'ola@example.com',
+      password: 'senha123456',
+    })
     expect(readAuthSession()?.user.email).toBe('ola@example.com')
   })
 
@@ -58,7 +79,15 @@ describe('contas online sem acesso aos dados locais', () => {
     mockApi(valid)
     await signIn(config, 'ola@example.com', 'senha123456')
     let finish!: (value: Response) => void
-    vi.stubGlobal('fetch', vi.fn().mockImplementation(() => new Promise<Response>(resolve => { finish = resolve })))
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockImplementation(
+        () =>
+          new Promise<Response>((resolve) => {
+            finish = resolve
+          }),
+      ),
+    )
     const pending = signOut(config)
     expect(readAuthSession()).toBeNull()
     finish(new Response('{}', { status: 200, headers: { 'Content-Type': 'application/json' } }))
@@ -102,6 +131,8 @@ describe('contas online sem acesso aos dados locais', () => {
     const fetchMock = mockApi({})
     await requestPasswordRecovery(config, 'ola@example.com')
     expect(fetchMock.mock.calls[0]?.[0]).toContain('recover?redirect_to=')
-    expect(JSON.parse((fetchMock.mock.calls[0]?.[1] as RequestInit).body as string)).toEqual({ email: 'ola@example.com' })
+    expect(JSON.parse((fetchMock.mock.calls[0]?.[1] as RequestInit).body as string)).toEqual({
+      email: 'ola@example.com',
+    })
   })
 })

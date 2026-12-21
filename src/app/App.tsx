@@ -3,8 +3,10 @@ import { AccountGate } from '../features/auth/AccountGate'
 
 /** Authentication precedes any financial database access. */
 export function App() {
-  return <>
-    <AccountGate />
-    <PwaUpdatePrompt />
-  </>
+  return (
+    <>
+      <AccountGate />
+      <PwaUpdatePrompt />
+    </>
+  )
 }

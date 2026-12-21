@@ -127,8 +127,8 @@ export function EviSettings({ context = defaultContext }: { context?: ServiceCon
               Sugestões personalizadas
             </span>
             <span className="text-sm text-muted">
-              A Evi pode guardar algumas das tuas escolhas no Importar SMS para sugerir
-              categorias. Ficam neste telemóvel e tu confirmas sempre.
+              A Evi pode guardar algumas das tuas escolhas no Importar SMS para sugerir categorias.
+              Ficam neste telemóvel e tu confirmas sempre.
             </span>
           </span>
           <Switch

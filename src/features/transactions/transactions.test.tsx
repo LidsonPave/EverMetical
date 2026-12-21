@@ -92,7 +92,9 @@ describe('registar despesa (UX_FLOWS)', () => {
     expect(await screen.findByText('Alimentação')).toBeInTheDocument()
     expect(screen.getByText('−350 MT')).toBeInTheDocument()
     expect(screen.getByText('−350 MT')).toHaveClass('text-rose-400')
-    expect(screen.getByText('−350 MT').closest('li')?.querySelector('[data-direction]')).toHaveAttribute('data-direction', 'out')
+    expect(
+      screen.getByText('−350 MT').closest('li')?.querySelector('[data-direction]'),
+    ).toHaveAttribute('data-direction', 'out')
     expect(screen.getByText('Carteira · Mercado')).toBeInTheDocument()
 
     expect(await countExpenses(context)).toBe(1)

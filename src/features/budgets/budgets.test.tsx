@@ -162,9 +162,16 @@ describe('gerir categorias nos Orçamentos', () => {
     await screen.findByText('Setembro de 2026')
 
     click('Novo envelope')
-    fireEvent.change(screen.getByPlaceholderText('Ex.: Alimentação'), { target: { value: 'Futebol' } })
+    fireEvent.change(screen.getByPlaceholderText('Ex.: Alimentação'), {
+      target: { value: 'Futebol' },
+    })
     fireEvent.click(screen.getByText(/Grupo: Necessidades/))
-    fireEvent.change(screen.getByLabelText('Escolher grupo'), { target: { value: (await context.database.categoryGroups.toArray()).find((g) => g.name === 'Lazer')?.id } })
+    fireEvent.change(screen.getByLabelText('Escolher grupo'), {
+      target: {
+        value: (await context.database.categoryGroups.toArray()).find((g) => g.name === 'Lazer')
+          ?.id,
+      },
+    })
     click('Criar envelope')
 
     expect(await screen.findByRole('button', { name: /^Futebol/ })).toHaveTextContent(

@@ -20,7 +20,11 @@ export function getEnvelopeProgress(
   summary: CategoryMonthSummary,
 ): EnvelopeProgressView {
   if (category.targetType === 'by_date' && category.goalRealizedAt) {
-    return { percentage: 100, label: 'Objectivo realizado · o saldo continua no envelope', kind: 'saving' }
+    return {
+      percentage: 100,
+      label: 'Objectivo realizado · o saldo continua no envelope',
+      kind: 'saving',
+    }
   }
   const goal = targetProgress(category, summary)
   if (goal) {

@@ -1,8 +1,34 @@
 import {
-  Baby, Bike, BookOpen, BriefcaseBusiness, Bus, Camera, Car, CircleHelp, Coffee,
-  Dumbbell, Gamepad2, Gift, GraduationCap, HeartPulse, House, Laptop, Lightbulb,
-  Music2, PawPrint, PiggyBank, Plane, ShieldPlus, ShoppingBag, Smartphone,
-  Target, UtensilsCrossed, Wallet, Waves, Zap, type LucideIcon,
+  Baby,
+  Bike,
+  BookOpen,
+  BriefcaseBusiness,
+  Bus,
+  Camera,
+  Car,
+  CircleHelp,
+  Coffee,
+  Dumbbell,
+  Gamepad2,
+  Gift,
+  GraduationCap,
+  HeartPulse,
+  House,
+  Laptop,
+  Lightbulb,
+  Music2,
+  PawPrint,
+  PiggyBank,
+  Plane,
+  ShieldPlus,
+  ShoppingBag,
+  Smartphone,
+  Target,
+  UtensilsCrossed,
+  Wallet,
+  Waves,
+  Zap,
+  type LucideIcon,
 } from 'lucide-react'
 
 /** Chaves estáveis guardadas em Category.icon (a DB já possui este campo). */
@@ -39,7 +65,10 @@ export const ENVELOPE_ICONS: readonly { key: string; label: string; Icon: Lucide
 ]
 
 function plain(text: string): string {
-  return text.toLocaleLowerCase('pt').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+  return text
+    .toLocaleLowerCase('pt')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
 }
 
 /** Sugestão, não uma classificação rígida: nomes desconhecidos também são válidos. */
@@ -74,7 +103,11 @@ export function suggestEnvelopeIcon(name: string, isGoal = false): string {
   return rules.find(([pattern]) => pattern.test(n))?.[1] ?? (isGoal ? 'target' : 'wallet')
 }
 
-export function getEnvelopeIcon(saved: string | undefined, name: string, isGoal = false): LucideIcon {
+export function getEnvelopeIcon(
+  saved: string | undefined,
+  name: string,
+  isGoal = false,
+): LucideIcon {
   const choice = ENVELOPE_ICONS.find((item) => item.key === saved)
   const fallback = suggestEnvelopeIcon(name, isGoal)
   return (choice ?? ENVELOPE_ICONS.find((item) => item.key === fallback))?.Icon ?? Wallet

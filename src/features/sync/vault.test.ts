@@ -16,7 +16,9 @@ describe('fundação segura de sincronização', () => {
   })
   it('não sincroniza offline nem com cache da conta errada', () => {
     expect(canStartSync({ authenticatedUserId: a, activeCacheUserId: b, online: true })).toBe(false)
-    expect(canStartSync({ authenticatedUserId: a, activeCacheUserId: a, online: false })).toBe(false)
+    expect(canStartSync({ authenticatedUserId: a, activeCacheUserId: a, online: false })).toBe(
+      false,
+    )
     expect(canStartSync({ authenticatedUserId: a, activeCacheUserId: a, online: true })).toBe(true)
   })
 })

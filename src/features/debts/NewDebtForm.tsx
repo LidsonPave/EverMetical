@@ -21,7 +21,15 @@ interface NewDebtFormProps {
   onSaved: () => void
 }
 
-function SectionTitle({ number, title, detail }: { number: number; title: string; detail?: string }) {
+function SectionTitle({
+  number,
+  title,
+  detail,
+}: {
+  number: number
+  title: string
+  detail?: string
+}) {
   return (
     <div className="flex items-start gap-3">
       <span
@@ -58,9 +66,7 @@ function ChoiceCard({
       aria-pressed={selected}
       onClick={onClick}
       className={`flex min-h-14 w-full items-center gap-2.5 rounded-xl border px-3 py-2.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
-        selected
-          ? 'border-primary bg-primary/10 shadow-sm'
-          : 'border-border bg-background/30'
+        selected ? 'border-primary bg-primary/10 shadow-sm' : 'border-border bg-background/30'
       }`}
     >
       <span className={`shrink-0 ${selected ? 'text-primary' : 'text-muted'}`}>
@@ -144,7 +150,10 @@ export function NewDebtForm({
   }
 
   const progressStarted =
-    person.trim() !== '' || amountText.trim() !== '' || dueDate !== '' || (payable && received !== null)
+    person.trim() !== '' ||
+    amountText.trim() !== '' ||
+    dueDate !== '' ||
+    (payable && received !== null)
 
   return (
     <form
@@ -166,7 +175,9 @@ export function NewDebtForm({
           )}
         </span>
         <div className="min-w-0">
-          <h2 className="text-xl font-bold">{payable ? 'Nova dívida: eu devo' : 'Emprestei dinheiro'}</h2>
+          <h2 className="text-xl font-bold">
+            {payable ? 'Nova dívida: eu devo' : 'Emprestei dinheiro'}
+          </h2>
           <p className="mt-1 text-sm leading-relaxed text-muted">
             {payable
               ? 'Regista quanto deves para acompanhares os pagamentos.'
@@ -176,7 +187,11 @@ export function NewDebtForm({
       </header>
 
       <section aria-label="Pessoa e valor" className="flex flex-col gap-3">
-        <SectionTitle number={1} title="Pessoa e valor" detail="Começa pelo nome e pelo valor combinado." />
+        <SectionTitle
+          number={1}
+          title="Pessoa e valor"
+          detail="Começa pelo nome e pelo valor combinado."
+        />
         <div className="flex flex-col gap-1.5">
           <label htmlFor="divida-pessoa" className="text-sm font-semibold">
             {payable ? 'A quem deves?' : 'A quem emprestaste?'}
@@ -220,11 +235,18 @@ export function NewDebtForm({
         </div>
       </section>
 
-      <section aria-label="Como foi a dívida" className="flex flex-col gap-3 border-t border-border pt-4">
+      <section
+        aria-label="Como foi a dívida"
+        className="flex flex-col gap-3 border-t border-border pt-4"
+      >
         <SectionTitle
           number={2}
           title={payable ? 'Como aconteceu?' : 'De onde saiu o dinheiro?'}
-          detail={payable ? 'Escolhe a situação que corresponde à dívida.' : 'Escolhe a conta usada para emprestar.'}
+          detail={
+            payable
+              ? 'Escolhe a situação que corresponde à dívida.'
+              : 'Escolhe a conta usada para emprestar.'
+          }
         />
         {payable ? (
           <fieldset className="flex flex-col gap-2">
@@ -282,9 +304,16 @@ export function NewDebtForm({
       </section>
 
       <section aria-label="Prazo" className="flex flex-col gap-3 border-t border-border pt-4">
-        <SectionTitle number={3} title="Prazo" detail="Podes deixar em branco se ainda não combinaram uma data." />
+        <SectionTitle
+          number={3}
+          title="Prazo"
+          detail="Podes deixar em branco se ainda não combinaram uma data."
+        />
         <div className="flex flex-col gap-1.5">
-          <label htmlFor="divida-data" className="flex flex-wrap items-center gap-2 text-sm font-semibold">
+          <label
+            htmlFor="divida-data"
+            className="flex flex-wrap items-center gap-2 text-sm font-semibold"
+          >
             <CalendarDays aria-hidden="true" size={17} className="text-muted" />
             {payable ? 'Até quando vais pagar?' : 'Até quando vão devolver?'}
             <span className="font-normal text-muted">(opcional)</span>
@@ -315,14 +344,20 @@ export function NewDebtForm({
         {progressStarted && missing.length > 0 ? (
           <p className="text-sm text-muted">Falta preencher: {missing.join(', ')}.</p>
         ) : null}
-        <Button type="submit" disabled={missing.length > 0 || saving} className="flex items-center justify-center gap-2">
+        <Button
+          type="submit"
+          disabled={missing.length > 0 || saving}
+          className="flex items-center justify-center gap-2"
+        >
           <Check aria-hidden="true" size={18} />
           {saving ? 'A guardar…' : 'Guardar'}
         </Button>
         <Button variant="text" onClick={onCancel} className="text-muted">
           Cancelar
         </Button>
-        <p className="text-center text-sm text-muted">Nada é registado antes de tocares em Guardar.</p>
+        <p className="text-center text-sm text-muted">
+          Nada é registado antes de tocares em Guardar.
+        </p>
       </footer>
     </form>
   )

@@ -153,14 +153,24 @@ export function buildHomeData(ledger: Ledger): HomeData {
     hasExpense: snapshot.transactions.some((transaction) => transaction.type === 'expense'),
     // Apenas receitas/despesas normais: saldos iniciais, dívidas, xitique e transferências excluídos.
     incomeThisMonth: snapshot.transactions
-      .filter((t) => t.type === 'income' && monthOf(t.date) === month && t.date <= snapshot.today && !t.source)
+      .filter(
+        (t) =>
+          t.type === 'income' && monthOf(t.date) === month && t.date <= snapshot.today && !t.source,
+      )
       .reduce((sum, t) => sum + t.amount, 0),
     spentThisMonth: -snapshot.transactions
-      .filter((t) => t.type === 'expense' && monthOf(t.date) === month && t.date <= snapshot.today && !t.source)
+      .filter(
+        (t) =>
+          t.type === 'expense' &&
+          monthOf(t.date) === month &&
+          t.date <= snapshot.today &&
+          !t.source,
+      )
       .reduce((sum, t) => sum + t.amount, 0),
     total: activeAccounts.reduce((sum, account) => sum + (balances.get(account.id) ?? 0), 0),
     alerts,
-    recent: history.days.flatMap((day) => day.entries)
+    recent: history.days
+      .flatMap((day) => day.entries)
       .filter((entry) => entry.kind !== 'opening_balance' && entry.kind !== 'adjustment')
       .slice(0, HOME_LIMIT),
   }

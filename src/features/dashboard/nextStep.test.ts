@@ -3,9 +3,15 @@ import type { HomeData } from './homeData'
 import { nextStepForHome } from './nextStep'
 
 const base: HomeData = {
-  total: 500000, readyToAssign: 500000, hasExpense: false,
-  activeAccountCount: 1, activeEnvelopeCount: 2,
-  incomeThisMonth: 0, spentThisMonth: 0, alerts: [], recent: [],
+  total: 500000,
+  readyToAssign: 500000,
+  hasExpense: false,
+  activeAccountCount: 1,
+  activeEnvelopeCount: 2,
+  incomeThisMonth: 0,
+  spentThisMonth: 0,
+  alerts: [],
+  recent: [],
 }
 
 describe('Próximo passo no Início (sem tutoriais intermináveis)', () => {

@@ -14,11 +14,14 @@ async function createContext(): Promise<ServiceContext> {
     now: () => new Date('2026-10-18T10:00:00'),
     createId: () => `id-${++id}`,
   }
-  await completeOnboarding({
-    accounts: [{ name: 'Carteira', type: 'cash', openingBalance: 500000 }],
-    categories: [{ groupName: 'Necessidades', name: 'Alimentação' }],
-    assignments: [],
-  }, context)
+  await completeOnboarding(
+    {
+      accounts: [{ name: 'Carteira', type: 'cash', openingBalance: 500000 }],
+      categories: [{ groupName: 'Necessidades', name: 'Alimentação' }],
+      assignments: [],
+    },
+    context,
+  )
   return context
 }
 
@@ -27,9 +30,13 @@ describe('EverMetical 2.1.1: envelopes e metas visíveis', () => {
     const context = await createContext()
     render(<BudgetsScreen context={context} />)
     fireEvent.click(await screen.findByRole('button', { name: 'Novo envelope' }))
-    fireEvent.change(screen.getByPlaceholderText('Ex.: Alimentação'), { target: { value: 'Transporte' } })
+    fireEvent.change(screen.getByPlaceholderText('Ex.: Alimentação'), {
+      target: { value: 'Transporte' },
+    })
     fireEvent.click(screen.getByRole('button', { name: 'Criar envelope' }))
-    expect(await screen.findByRole('button', { name: /^Transporte/ })).toHaveTextContent('Ainda sem dinheiro reservado')
+    expect(await screen.findByRole('button', { name: /^Transporte/ })).toHaveTextContent(
+      'Ainda sem dinheiro reservado',
+    )
   })
 
   it('permite criar uma meta ligada a um envelope, sem duplicar dinheiro', async () => {
@@ -37,11 +44,18 @@ describe('EverMetical 2.1.1: envelopes e metas visíveis', () => {
     render(<BudgetsScreen context={context} />)
     fireEvent.click(await screen.findByRole('button', { name: 'Metas' }))
     fireEvent.click(screen.getByRole('button', { name: 'Nova meta' }))
-    fireEvent.change(screen.getByPlaceholderText('Ex.: Comprar computador'), { target: { value: 'Computador' } })
+    fireEvent.change(screen.getByPlaceholderText('Ex.: Comprar computador'), {
+      target: { value: 'Computador' },
+    })
     fireEvent.change(screen.getByPlaceholderText('0,00'), { target: { value: '30000' } })
     fireEvent.click(screen.getByRole('button', { name: 'Criar meta' }))
-    await waitFor(() => expect(screen.getByRole('button', { name: /^Computador/ })).toBeInTheDocument())
-    expect((await context.database.categories.toArray()).find((c) => c.name === 'Computador')?.targetAmount).toBe(3000000)
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: /^Computador/ })).toBeInTheDocument(),
+    )
+    expect(
+      (await context.database.categories.toArray()).find((c) => c.name === 'Computador')
+        ?.targetAmount,
+    ).toBe(3000000)
     expect((await context.database.monthlyAssignments.toArray()).length).toBe(0)
   })
 })

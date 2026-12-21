@@ -193,14 +193,21 @@ describe('primeiro acesso com a Evi (EVI §9, DE1)', () => {
 describe('Início simplificado depois do primeiro acesso', () => {
   it('mostra o total e permite registar sem obrigar a distribuir o dinheiro', async () => {
     const context = testContext()
-    await completeOnboarding({
-      accounts: [{name: 'Carteira', type: 'cash', openingBalance: 500000}],
-      categories: [{groupName: 'Necessidades', name: 'Alimentação'}],
-      assignments: [],
-    }, context)
-    render(<MemoryRouter><HomeScreen context={context} /></MemoryRouter>)
+    await completeOnboarding(
+      {
+        accounts: [{ name: 'Carteira', type: 'cash', openingBalance: 500000 }],
+        categories: [{ groupName: 'Necessidades', name: 'Alimentação' }],
+        assignments: [],
+      },
+      context,
+    )
+    render(
+      <MemoryRouter>
+        <HomeScreen context={context} />
+      </MemoryRouter>,
+    )
     expect(await screen.findByText('5 000 MT')).toBeInTheDocument()
-    expect(screen.getByRole('link', {name: 'Nova despesa'})).toHaveAttribute('href', '/adicionar')
+    expect(screen.getByRole('link', { name: 'Nova despesa' })).toHaveAttribute('href', '/adicionar')
     expect(screen.getByText('Ainda não tens movimentos.')).toBeInTheDocument()
   })
 })
@@ -217,9 +224,12 @@ describe('primeiro acesso rápido do MVP', () => {
     click(/Entrar no EverMetical/)
     await waitFor(() => expect(onComplete).toHaveBeenCalledTimes(1))
     expect(await context.database.accounts.count()).toBe(1)
-    expect((await context.database.accounts.toArray())[0]).toMatchObject({type:'mpesa'})
+    expect((await context.database.accounts.toArray())[0]).toMatchObject({ type: 'mpesa' })
     expect(await context.database.categories.count()).toBeGreaterThanOrEqual(5)
     expect(await context.database.monthlyAssignments.count()).toBe(0)
-    expect(await context.database.settings.get('app')).toMatchObject({onboardingCompleted:true,displayName:'Ana'})
+    expect(await context.database.settings.get('app')).toMatchObject({
+      onboardingCompleted: true,
+      displayName: 'Ana',
+    })
   })
 })

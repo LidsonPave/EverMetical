@@ -23,10 +23,16 @@ createRoot(rootElement).render(
       <>
         <div className="sticky top-0 z-50 flex items-center justify-between gap-3 border-b border-border bg-surface px-4 py-3 text-sm">
           <span className="font-semibold">Pré-visualização · sem alterações à conta</span>
-          <a href="/" className="shrink-0 font-semibold text-primary underline underline-offset-4">Sair</a>
+          <a href="/" className="shrink-0 font-semibold text-primary underline underline-offset-4">
+            Sair
+          </a>
         </div>
         <WelcomeStep onStart={leavePreview} />
       </>
-    ) : isRecovery ? <PasswordRecoveryScreen /> : <App />}
+    ) : isRecovery ? (
+      <PasswordRecoveryScreen />
+    ) : (
+      <App />
+    )}
   </StrictMode>,
 )

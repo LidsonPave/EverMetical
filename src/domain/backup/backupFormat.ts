@@ -160,12 +160,14 @@ const CHECKS: Record<TableName, (f: ReturnType<typeof fields>, row: Row) => void
     f.integer('targetAmount', true)
     f.month('targetMonth', true)
     f.text('goalRealizedAt', true)
-    if (row.goalRealizedAt !== undefined && (
-      row.targetType !== 'by_date' ||
-      typeof row.goalRealizedAt !== 'string' ||
-      !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/.test(row.goalRealizedAt) ||
-      Number.isNaN(Date.parse(row.goalRealizedAt))
-    )) throw damaged('categoria, data do objectivo realizado')
+    if (
+      row.goalRealizedAt !== undefined &&
+      (row.targetType !== 'by_date' ||
+        typeof row.goalRealizedAt !== 'string' ||
+        !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/.test(row.goalRealizedAt) ||
+        Number.isNaN(Date.parse(row.goalRealizedAt)))
+    )
+      throw damaged('categoria, data do objectivo realizado')
   },
   transactions(f, row) {
     f.oneOf('type', [
@@ -431,7 +433,8 @@ export function sanitizeSavings(
         return false
       }
       if (deposit.status === 'reversed') {
-        if (!deposit.reversalTransferId || !transferIds.has(deposit.reversalTransferId)) return false
+        if (!deposit.reversalTransferId || !transferIds.has(deposit.reversalTransferId))
+          return false
       } else if (activeCells.has(deposit.cellId)) {
         return false
       } else {

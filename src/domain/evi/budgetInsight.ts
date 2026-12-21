@@ -26,7 +26,8 @@ export function envelopeLimitTip(ledger: Ledger): EviMessage | null {
       category.status !== 'active' ||
       category.isSystem ||
       category.targetType === 'by_date'
-    ) continue
+    )
+      continue
 
     const summary = budget.categories.find((item) => item.categoryId === category.id)
     if (!summary) continue
@@ -43,7 +44,13 @@ export function envelopeLimitTip(ledger: Ledger): EviMessage | null {
 
     // Escolher o envelope mais próximo do limite, nunca encher o ecrã de dicas.
     if (!chosen || percent > chosen.percent) {
-      chosen = { id: category.id, name: category.name, available: summary.available, percent, severity }
+      chosen = {
+        id: category.id,
+        name: category.name,
+        available: summary.available,
+        percent,
+        severity,
+      }
     }
   }
 

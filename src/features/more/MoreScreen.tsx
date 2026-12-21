@@ -1,4 +1,13 @@
-import { ChevronRight, HandCoins, PiggyBank, Settings, TrendingUp, Users, Wallet, type LucideIcon } from 'lucide-react'
+import {
+  ChevronRight,
+  HandCoins,
+  PiggyBank,
+  Settings,
+  TrendingUp,
+  Users,
+  Wallet,
+  type LucideIcon,
+} from 'lucide-react'
 import { Link } from 'react-router'
 import { ScreenHeader } from '../../components/ui/ScreenHeader'
 
@@ -10,7 +19,12 @@ interface MoreItem {
 }
 
 const ITEMS: readonly MoreItem[] = [
-  { label: 'Contas e carteiras', description: 'M-Pesa, e-Mola, banco e dinheiro físico.', icon: Wallet, to: '/contas' },
+  {
+    label: 'Contas e carteiras',
+    description: 'M-Pesa, e-Mola, banco e dinheiro físico.',
+    icon: Wallet,
+    to: '/contas',
+  },
   {
     label: 'Dívidas',
     description: 'Quem te deve e a quem deves.',

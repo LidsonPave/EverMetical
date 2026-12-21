@@ -1,47 +1,366 @@
 /* Ecrã de boas-vindas — visual inspirado no mockup EverMetical aprovado. Isolado das outras telas. */
-.ever-welcome{min-height:100dvh;background:#071315;color:#eaf2f3;font-family:'Inter Variable',system-ui,sans-serif;overflow:hidden}
-.ever-welcome-shell{position:relative;max-width:530px;margin:auto;min-height:100dvh;padding:30px 24px 32px;isolation:isolate}
-.ever-welcome-orb{position:absolute;z-index:-1;right:-130px;top:95px;width:260px;height:275px;border-radius:42%;border:55px solid rgba(0,151,99,.18);transform:rotate(38deg)}
-.ever-welcome-brand{display:flex;align-items:center;gap:12px}
-.ever-welcome-brand img{width:52px;height:52px;border-radius:15px;object-fit:cover;box-shadow:0 7px 22px #0006}
-.ever-welcome-brand strong{font-size:22px;line-height:1.2;letter-spacing:-.045em;font-weight:800}
-.ever-welcome-brand strong span{color:#2de793}
-.ever-welcome-brand p{margin:3px 0 0;color:#9cb0b5;font-size:12px}
-.ever-welcome-intro{margin-top:29px}
-.ever-welcome-intro h1{margin:0;font-size:clamp(36px,9.3vw,53px);font-weight:850;letter-spacing:-.062em;line-height:1.06}
-.ever-welcome-intro h1 span{color:#29e38d}
-.ever-welcome-intro p{max-width:390px;margin:14px 0 0;color:#a6b6bc;font-size:clamp(15px,4.1vw,19px);line-height:1.52}
-.ever-welcome-hero{height:239px;position:relative;margin-top:13px;overflow:hidden;pointer-events:none}
-.ever-welcome-glow{position:absolute;width:280px;height:175px;left:20%;top:45px;background:#05bd8b55;filter:blur(57px);border-radius:100%}
-.ever-welcome-wave{position:absolute;left:-12%;right:-12%;top:148px;height:65px;border-top:3px solid #29edcd;border-radius:50%;transform:rotate(-8deg);box-shadow:0 -7px 23px #13e6be88}
-.ever-welcome-phone{position:absolute;top:7px;left:50%;width:177px;height:294px;border:5px solid #162931;border-radius:27px;background:#061016;transform:translateX(-39%) rotate(12deg);box-shadow:0 0 0 2px #83a3a9,12px 15px 30px #000b,inset 0 0 18px #063f32;overflow:hidden}
-.ever-welcome-phone-notch{height:13px;width:64px;border-radius:0 0 12px 12px;background:#020609;margin:auto}
-.ever-welcome-phone-content{padding:13px 12px;color:#f0fbfa}
-.ever-welcome-phone-caption{font-size:9px;color:#9baeb4}
-.ever-welcome-phone-balance{font-size:18px;font-weight:800;letter-spacing:-.05em;margin-top:3px}
-.ever-welcome-phone-trend{display:flex;align-items:center;gap:3px;color:#24e796;font-size:8px;margin-top:5px}
-.ever-welcome-bars{height:65px;margin:10px 0;display:flex;align-items:end;gap:4px}
-.ever-welcome-bars i{flex:1;min-width:0;background:linear-gradient(#2df1a3,#076e5c);border-radius:2px 2px 0 0}
-.ever-welcome-phone-row{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:8px 0;border-top:1px solid #1d3237;font-size:7.5px}
-.ever-welcome-phone-row span{display:flex;align-items:center;gap:4px}.ever-welcome-phone-row span svg{color:#2de793}
-.ever-welcome-phone-row b{color:#35e69f;font-size:7px;white-space:nowrap}
-.ever-welcome-phone-row.negative b,.ever-welcome-phone-row.negative span svg{color:#ff6979}
-.ever-welcome-float{position:absolute;z-index:2;display:grid;place-items:center;width:58px;height:61px;border:1px solid #50ecb655;border-radius:16px;box-shadow:0 7px 30px #0008,inset 0 0 20px #ffffff0c}
-.ever-welcome-float-wallet{top:30px;left:19%;background:linear-gradient(135deg,#12684e,#064b42);color:#25eca1;transform:rotate(11deg)}
-.ever-welcome-float-chart{bottom:27px;left:8%;background:linear-gradient(135deg,#293b7a,#15284b);color:#789bff;transform:rotate(-11deg)}
-.ever-welcome-float-target{top:91px;right:7%;background:linear-gradient(135deg,#69571f,#283323);color:#ffd65e;transform:rotate(10deg)}
-.ever-welcome-benefits{position:relative;z-index:3;display:grid;gap:8px;margin-top:-13px}
-.ever-welcome-benefit{display:flex;align-items:center;gap:13px;padding:11px 12px;border-radius:17px;background:linear-gradient(115deg,#13252c,#101e24);border:1px solid #293a42;box-shadow:0 4px 10px #0002}
-.ever-welcome-benefit-icon{display:grid;place-items:center;width:46px;height:46px;flex-shrink:0;border-radius:13px}
-.ever-welcome-benefit-icon.green{background:#103e30;color:#2df0a0}.ever-welcome-benefit-icon.blue{background:#1d3054;color:#7897ff}.ever-welcome-benefit-icon.yellow{background:#403b20;color:#ffd65c}
-.ever-welcome-benefit-copy{display:grid;min-width:0;gap:4px;flex:1}.ever-welcome-benefit-copy strong{font-size:13px;line-height:1.3;font-weight:750}.ever-welcome-benefit-copy span{font-size:11px;color:#a4b5be;line-height:1.3}
-.ever-welcome-chevron{flex-shrink:0;color:#93a5ad}
-.ever-welcome-actions{padding-top:21px;text-align:center}
-.ever-welcome-start{min-height:55px;width:100%;display:flex;align-items:center;justify-content:center;gap:15px;position:relative;border:0;border-radius:14px;background:#2fe392;color:#06261c;font-weight:800;font-size:17px;cursor:pointer;box-shadow:0 5px 23px #16e58b28}
-.ever-welcome-start svg{position:absolute;left:19px}
-.ever-welcome-advanced{display:block;width:100%;min-height:45px;margin-top:5px;color:#28e896;font-size:14px;font-weight:750;background:transparent;border:0;cursor:pointer}
-.ever-welcome-actions p{font-size:11px;margin:6px 0 0;color:#9eafb6}
-.ever-welcome button:focus-visible{outline:2px solid #fff;outline-offset:3px}
-@media(min-width:550px){.ever-welcome-shell{padding-top:44px}.ever-welcome-hero{height:275px}.ever-welcome-phone{top:0;transform:translateX(-39%) rotate(12deg) scale(1.13)}.ever-welcome-benefits{margin-top:-4px}}
-@media(max-width:360px){.ever-welcome-shell{padding:22px 18px 25px}.ever-welcome-intro{margin-top:24px}.ever-welcome-intro h1{font-size:36px}.ever-welcome-hero{height:215px}.ever-welcome-phone{transform:translateX(-39%) rotate(12deg) scale(.9);transform-origin:top center}.ever-welcome-benefit{padding:9px}.ever-welcome-benefit-copy strong{font-size:12px}}
-@media(prefers-reduced-motion:reduce){.ever-welcome *{scroll-behavior:auto}}
+.ever-welcome {
+  min-height: 100dvh;
+  background: #071315;
+  color: #eaf2f3;
+  font-family: 'Inter Variable', system-ui, sans-serif;
+  overflow: hidden;
+}
+.ever-welcome-shell {
+  position: relative;
+  max-width: 530px;
+  margin: auto;
+  min-height: 100dvh;
+  padding: 30px 24px 32px;
+  isolation: isolate;
+}
+.ever-welcome-orb {
+  position: absolute;
+  z-index: -1;
+  right: -130px;
+  top: 95px;
+  width: 260px;
+  height: 275px;
+  border-radius: 42%;
+  border: 55px solid rgba(0, 151, 99, 0.18);
+  transform: rotate(38deg);
+}
+.ever-welcome-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.ever-welcome-brand img {
+  width: 52px;
+  height: 52px;
+  border-radius: 15px;
+  object-fit: cover;
+  box-shadow: 0 7px 22px #0006;
+}
+.ever-welcome-brand strong {
+  font-size: 22px;
+  line-height: 1.2;
+  letter-spacing: -0.045em;
+  font-weight: 800;
+}
+.ever-welcome-brand strong span {
+  color: #2de793;
+}
+.ever-welcome-brand p {
+  margin: 3px 0 0;
+  color: #9cb0b5;
+  font-size: 12px;
+}
+.ever-welcome-intro {
+  margin-top: 29px;
+}
+.ever-welcome-intro h1 {
+  margin: 0;
+  font-size: clamp(36px, 9.3vw, 53px);
+  font-weight: 850;
+  letter-spacing: -0.062em;
+  line-height: 1.06;
+}
+.ever-welcome-intro h1 span {
+  color: #29e38d;
+}
+.ever-welcome-intro p {
+  max-width: 390px;
+  margin: 14px 0 0;
+  color: #a6b6bc;
+  font-size: clamp(15px, 4.1vw, 19px);
+  line-height: 1.52;
+}
+.ever-welcome-hero {
+  height: 239px;
+  position: relative;
+  margin-top: 13px;
+  overflow: hidden;
+  pointer-events: none;
+}
+.ever-welcome-glow {
+  position: absolute;
+  width: 280px;
+  height: 175px;
+  left: 20%;
+  top: 45px;
+  background: #05bd8b55;
+  filter: blur(57px);
+  border-radius: 100%;
+}
+.ever-welcome-wave {
+  position: absolute;
+  left: -12%;
+  right: -12%;
+  top: 148px;
+  height: 65px;
+  border-top: 3px solid #29edcd;
+  border-radius: 50%;
+  transform: rotate(-8deg);
+  box-shadow: 0 -7px 23px #13e6be88;
+}
+.ever-welcome-phone {
+  position: absolute;
+  top: 7px;
+  left: 50%;
+  width: 177px;
+  height: 294px;
+  border: 5px solid #162931;
+  border-radius: 27px;
+  background: #061016;
+  transform: translateX(-39%) rotate(12deg);
+  box-shadow:
+    0 0 0 2px #83a3a9,
+    12px 15px 30px #000b,
+    inset 0 0 18px #063f32;
+  overflow: hidden;
+}
+.ever-welcome-phone-notch {
+  height: 13px;
+  width: 64px;
+  border-radius: 0 0 12px 12px;
+  background: #020609;
+  margin: auto;
+}
+.ever-welcome-phone-content {
+  padding: 13px 12px;
+  color: #f0fbfa;
+}
+.ever-welcome-phone-caption {
+  font-size: 9px;
+  color: #9baeb4;
+}
+.ever-welcome-phone-balance {
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  margin-top: 3px;
+}
+.ever-welcome-phone-trend {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  color: #24e796;
+  font-size: 8px;
+  margin-top: 5px;
+}
+.ever-welcome-bars {
+  height: 65px;
+  margin: 10px 0;
+  display: flex;
+  align-items: end;
+  gap: 4px;
+}
+.ever-welcome-bars i {
+  flex: 1;
+  min-width: 0;
+  background: linear-gradient(#2df1a3, #076e5c);
+  border-radius: 2px 2px 0 0;
+}
+.ever-welcome-phone-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 8px 0;
+  border-top: 1px solid #1d3237;
+  font-size: 7.5px;
+}
+.ever-welcome-phone-row span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.ever-welcome-phone-row span svg {
+  color: #2de793;
+}
+.ever-welcome-phone-row b {
+  color: #35e69f;
+  font-size: 7px;
+  white-space: nowrap;
+}
+.ever-welcome-phone-row.negative b,
+.ever-welcome-phone-row.negative span svg {
+  color: #ff6979;
+}
+.ever-welcome-float {
+  position: absolute;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 61px;
+  border: 1px solid #50ecb655;
+  border-radius: 16px;
+  box-shadow:
+    0 7px 30px #0008,
+    inset 0 0 20px #ffffff0c;
+}
+.ever-welcome-float-wallet {
+  top: 30px;
+  left: 19%;
+  background: linear-gradient(135deg, #12684e, #064b42);
+  color: #25eca1;
+  transform: rotate(11deg);
+}
+.ever-welcome-float-chart {
+  bottom: 27px;
+  left: 8%;
+  background: linear-gradient(135deg, #293b7a, #15284b);
+  color: #789bff;
+  transform: rotate(-11deg);
+}
+.ever-welcome-float-target {
+  top: 91px;
+  right: 7%;
+  background: linear-gradient(135deg, #69571f, #283323);
+  color: #ffd65e;
+  transform: rotate(10deg);
+}
+.ever-welcome-benefits {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  gap: 8px;
+  margin-top: -13px;
+}
+.ever-welcome-benefit {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 11px 12px;
+  border-radius: 17px;
+  background: linear-gradient(115deg, #13252c, #101e24);
+  border: 1px solid #293a42;
+  box-shadow: 0 4px 10px #0002;
+}
+.ever-welcome-benefit-icon {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  border-radius: 13px;
+}
+.ever-welcome-benefit-icon.green {
+  background: #103e30;
+  color: #2df0a0;
+}
+.ever-welcome-benefit-icon.blue {
+  background: #1d3054;
+  color: #7897ff;
+}
+.ever-welcome-benefit-icon.yellow {
+  background: #403b20;
+  color: #ffd65c;
+}
+.ever-welcome-benefit-copy {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+  flex: 1;
+}
+.ever-welcome-benefit-copy strong {
+  font-size: 13px;
+  line-height: 1.3;
+  font-weight: 750;
+}
+.ever-welcome-benefit-copy span {
+  font-size: 11px;
+  color: #a4b5be;
+  line-height: 1.3;
+}
+.ever-welcome-chevron {
+  flex-shrink: 0;
+  color: #93a5ad;
+}
+.ever-welcome-actions {
+  padding-top: 21px;
+  text-align: center;
+}
+.ever-welcome-start {
+  min-height: 55px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+  position: relative;
+  border: 0;
+  border-radius: 14px;
+  background: #2fe392;
+  color: #06261c;
+  font-weight: 800;
+  font-size: 17px;
+  cursor: pointer;
+  box-shadow: 0 5px 23px #16e58b28;
+}
+.ever-welcome-start svg {
+  position: absolute;
+  left: 19px;
+}
+.ever-welcome-advanced {
+  display: block;
+  width: 100%;
+  min-height: 45px;
+  margin-top: 5px;
+  color: #28e896;
+  font-size: 14px;
+  font-weight: 750;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+.ever-welcome-actions p {
+  font-size: 11px;
+  margin: 6px 0 0;
+  color: #9eafb6;
+}
+.ever-welcome button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+@media (min-width: 550px) {
+  .ever-welcome-shell {
+    padding-top: 44px;
+  }
+  .ever-welcome-hero {
+    height: 275px;
+  }
+  .ever-welcome-phone {
+    top: 0;
+    transform: translateX(-39%) rotate(12deg) scale(1.13);
+  }
+  .ever-welcome-benefits {
+    margin-top: -4px;
+  }
+}
+@media (max-width: 360px) {
+  .ever-welcome-shell {
+    padding: 22px 18px 25px;
+  }
+  .ever-welcome-intro {
+    margin-top: 24px;
+  }
+  .ever-welcome-intro h1 {
+    font-size: 36px;
+  }
+  .ever-welcome-hero {
+    height: 215px;
+  }
+  .ever-welcome-phone {
+    transform: translateX(-39%) rotate(12deg) scale(0.9);
+    transform-origin: top center;
+  }
+  .ever-welcome-benefit {
+    padding: 9px;
+  }
+  .ever-welcome-benefit-copy strong {
+    font-size: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ever-welcome * {
+    scroll-behavior: auto;
+  }
+}
