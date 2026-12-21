@@ -7,7 +7,12 @@ import type { Centavos } from '../money'
  * Por distribuir, mas não é receita.
  */
 export type TransactionType =
-  'income' | 'expense' | 'opening_balance' | 'adjustment' | 'xitique_payout' | 'debt_in'
+  | 'income'
+  | 'expense'
+  | 'opening_balance'
+  | 'adjustment'
+  | 'xitique_payout'
+  | 'debt_in'
 
 export interface TransactionSource {
   module: 'debt' | 'xitique'

@@ -60,12 +60,18 @@ export function readSyncBaseline(uid: string): SyncBaseline | null {
     if (typeof b.fingerprint !== 'string' || !/^[a-f0-9]{64}$/.test(b.fingerprint)) return null
     const base = { revision: b.revision as number, fingerprint: b.fingerprint }
     return b.version === FINGERPRINT_VERSION ? base : { ...base, legacy: true }
-  } catch { return null }
+  } catch {
+    return null
+  }
 }
 
 export function storeSyncBaseline(uid: string, baseline: SyncBaseline): void {
-  if (!Number.isSafeInteger(baseline.revision) || baseline.revision < 0 ||
-      !/^[a-f0-9]{64}$/.test(baseline.fingerprint)) throw new Error('Marcador de sincronização inválido.')
+  if (
+    !Number.isSafeInteger(baseline.revision) ||
+    baseline.revision < 0 ||
+    !/^[a-f0-9]{64}$/.test(baseline.fingerprint)
+  )
+    throw new Error('Marcador de sincronização inválido.')
   const { revision, fingerprint } = baseline
   localStorage.setItem(
     syncBaselineKey(uid),

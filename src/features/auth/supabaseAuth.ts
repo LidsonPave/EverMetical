@@ -14,7 +14,10 @@ export type AuthSession = {
 
 const SESSION_KEY = 'evermetical:cloud-auth-session:v1'
 
-export function parseAuthConfig(url: string | undefined, key: string | undefined): AuthConfig | null {
+export function parseAuthConfig(
+  url: string | undefined,
+  key: string | undefined,
+): AuthConfig | null {
   const trimmedUrl = url?.trim().replace(/\/+$/, '')
   const trimmedKey = key?.trim()
   if (!trimmedUrl || !trimmedKey) return null
@@ -33,7 +36,9 @@ export function parseAuthConfig(url: string | undefined, key: string | undefined
   if (trimmedKey.split('.').length === 3) {
     try {
       const part = trimmedKey.split('.')[1]
-      const decoded = JSON.parse(atob((part ?? '').replace(/-/g, '+').replace(/_/g, '/'))) as { role?: string }
+      const decoded = JSON.parse(atob((part ?? '').replace(/-/g, '+').replace(/_/g, '/'))) as {
+        role?: string
+      }
       if (decoded.role === 'service_role' || decoded.role === 'supabase_admin') return null
     } catch {
       return null
@@ -46,32 +51,48 @@ export function configuredAuth(): AuthConfig | null {
   // import.meta.env é `any`: passa-se por `unknown` e só se aceita texto.
   const url: unknown = import.meta.env.VITE_SUPABASE_URL
   const key: unknown = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY
-  return parseAuthConfig(typeof url === 'string' ? url : undefined, typeof key === 'string' ? key : undefined)
+  return parseAuthConfig(
+    typeof url === 'string' ? url : undefined,
+    typeof key === 'string' ? key : undefined,
+  )
 }
 
 function validSession(value: unknown): value is AuthSession {
   if (!value || typeof value !== 'object') return false
   const candidate = value as Partial<AuthSession>
-  return typeof candidate.access_token === 'string' && candidate.access_token.length > 10 &&
-    typeof candidate.refresh_token === 'string' && candidate.refresh_token.length > 10 &&
-    typeof candidate.expires_at === 'number' && Number.isFinite(candidate.expires_at) &&
-    typeof candidate.user?.id === 'string' && /^[0-9a-f-]{36}$/i.test(candidate.user.id)
+  return (
+    typeof candidate.access_token === 'string' &&
+    candidate.access_token.length > 10 &&
+    typeof candidate.refresh_token === 'string' &&
+    candidate.refresh_token.length > 10 &&
+    typeof candidate.expires_at === 'number' &&
+    Number.isFinite(candidate.expires_at) &&
+    typeof candidate.user?.id === 'string' &&
+    /^[0-9a-f-]{36}$/i.test(candidate.user.id)
+  )
 }
 
 export function readAuthSession(): AuthSession | null {
   try {
-    const raw = window.localStorage.getItem(SESSION_KEY) ?? window.sessionStorage.getItem(SESSION_KEY)
+    const raw =
+      window.localStorage.getItem(SESSION_KEY) ?? window.sessionStorage.getItem(SESSION_KEY)
     if (!raw) return null
     const value: unknown = JSON.parse(raw)
     if (validSession(value)) {
       if (!window.localStorage.getItem(SESSION_KEY)) {
         window.localStorage.setItem(SESSION_KEY, raw)
         window.sessionStorage.removeItem(SESSION_KEY)
-  try { window.localStorage.removeItem(SESSION_KEY) } catch { /* ignore */ }
+        try {
+          window.localStorage.removeItem(SESSION_KEY)
+        } catch {
+          /* ignore */
+        }
       }
       return value
     }
-  } catch { /* Private browsing or storage disabled: require sign-in again. */ }
+  } catch {
+    /* Private browsing or storage disabled: require sign-in again. */
+  }
   clearAuthSession()
   return null
 }
@@ -79,19 +100,24 @@ export function readAuthSession(): AuthSession | null {
 export function clearAuthSession(): void {
   try {
     window.localStorage.removeItem(SESSION_KEY)
-  } catch { /* ignore */ }
+  } catch {
+    /* ignore */
+  }
 
   try {
     window.sessionStorage.removeItem(SESSION_KEY)
-  } catch { /* ignore */ }
+  } catch {
+    /* ignore */
+  }
 }
 
 function saveAuthSession(payload: unknown): AuthSession {
   if (!payload || typeof payload !== 'object') throw new Error('Resposta de autenticação inválida.')
   const obj = payload as Record<string, unknown>
-  const expiresAt = typeof obj.expires_at === 'number'
-    ? obj.expires_at
-    : Math.floor(Date.now() / 1000) + (typeof obj.expires_in === 'number' ? obj.expires_in : 3600)
+  const expiresAt =
+    typeof obj.expires_at === 'number'
+      ? obj.expires_at
+      : Math.floor(Date.now() / 1000) + (typeof obj.expires_in === 'number' ? obj.expires_in : 3600)
   const session = { ...obj, expires_at: expiresAt }
   if (!validSession(session)) throw new Error('Não foi possível validar a sessão recebida.')
   const sanitized: AuthSession = {
@@ -100,18 +126,24 @@ function saveAuthSession(payload: unknown): AuthSession {
     expires_at: expiresAt,
     user: { id: session.user.id, email: session.user.email },
   }
-  try { window.localStorage.setItem(SESSION_KEY, JSON.stringify(sanitized)) }
-  catch { throw new Error('O navegador bloqueou o armazenamento temporário da sessão.') }
+  try {
+    window.localStorage.setItem(SESSION_KEY, JSON.stringify(sanitized))
+  } catch {
+    throw new Error('O navegador bloqueou o armazenamento temporário da sessão.')
+  }
   return sanitized
 }
 
 export function storeCallbackSession(tokens: {
-  access_token: string; refresh_token: string; expires_in: number;
+  access_token: string
+  refresh_token: string
+  expires_in: number
 }): AuthSession {
   // The recovery callback does not include user data. Ask the Auth API for user info
   // before trusting this token. Do not use this shortcut for general account login.
   const provisional: AuthSession = {
-    ...tokens, expires_at: Math.floor(Date.now() / 1000) + tokens.expires_in,
+    ...tokens,
+    expires_at: Math.floor(Date.now() / 1000) + tokens.expires_in,
     user: { id: '00000000-0000-4000-8000-000000000000' },
   }
   return saveAuthSession(provisional)
@@ -125,7 +157,12 @@ function authHeaders(config: AuthConfig, token?: string): HeadersInit {
   }
 }
 
-async function callAuth(config: AuthConfig, path: string, init: RequestInit = {}, token?: string): Promise<unknown> {
+async function callAuth(
+  config: AuthConfig,
+  path: string,
+  init: RequestInit = {},
+  token?: string,
+): Promise<unknown> {
   let response: Response
   try {
     response = await fetch(`${config.url}/auth/v1/${path}`, {
@@ -138,22 +175,36 @@ async function callAuth(config: AuthConfig, path: string, init: RequestInit = {}
   }
   const result: unknown = await response.json().catch(() => null)
   if (!response.ok) {
-    const data = result && typeof result === 'object' ? result as Record<string, unknown> : {}
-    const code = typeof data.error_code === 'string' ? data.error_code : typeof data.code === 'string' ? data.code : ''
+    const data = result && typeof result === 'object' ? (result as Record<string, unknown>) : {}
+    const code =
+      typeof data.error_code === 'string'
+        ? data.error_code
+        : typeof data.code === 'string'
+          ? data.code
+          : ''
     if (response.status === 429) throw new Error('Demasiadas tentativas. Aguarda um pouco.')
     if (code === 'email_not_confirmed') throw new Error('Confirma primeiro o e-mail que recebeste.')
-    if (code === 'invalid_credentials' || (response.status === 400 && path.includes('grant_type=password')))
+    if (
+      code === 'invalid_credentials' ||
+      (response.status === 400 && path.includes('grant_type=password'))
+    )
       throw new Error('E-mail ou palavra-passe incorrectos.')
-    if (response.status === 401 || response.status === 403) throw new Error('Sessão inválida ou expirada. Entra novamente.')
+    if (response.status === 401 || response.status === 403)
+      throw new Error('Sessão inválida ou expirada. Entra novamente.')
     // Avoid echoing arbitrary server errors that might disclose sensitive details.
     throw new Error('Não foi possível concluir a operação. Verifica os dados e tenta novamente.')
   }
   return result
 }
 
-export async function createAccount(config: AuthConfig, email: string, password: string): Promise<'confirm-email' | 'signed-in'> {
+export async function createAccount(
+  config: AuthConfig,
+  email: string,
+  password: string,
+): Promise<'confirm-email' | 'signed-in'> {
   const result = await callAuth(config, 'signup', {
-    method: 'POST', body: JSON.stringify({ email: email.trim(), password }),
+    method: 'POST',
+    body: JSON.stringify({ email: email.trim(), password }),
   })
   if (result && typeof result === 'object' && 'access_token' in result) {
     saveAuthSession(result)
@@ -162,9 +213,14 @@ export async function createAccount(config: AuthConfig, email: string, password:
   return 'confirm-email'
 }
 
-export async function signIn(config: AuthConfig, email: string, password: string): Promise<AuthSession> {
+export async function signIn(
+  config: AuthConfig,
+  email: string,
+  password: string,
+): Promise<AuthSession> {
   const result = await callAuth(config, 'token?grant_type=password', {
-    method: 'POST', body: JSON.stringify({ email: email.trim(), password }),
+    method: 'POST',
+    body: JSON.stringify({ email: email.trim(), password }),
   })
   return saveAuthSession(result)
 }
@@ -176,9 +232,12 @@ export async function getFreshSession(config: AuthConfig): Promise<AuthSession |
   // claim the server is connected and never synchronise with expired credentials.
   if (session.expires_at > Math.floor(Date.now() / 1000) + 60) return session
   try {
-    return saveAuthSession(await callAuth(config, 'token?grant_type=refresh_token', {
-      method: 'POST', body: JSON.stringify({ refresh_token: session.refresh_token }),
-    }))
+    return saveAuthSession(
+      await callAuth(config, 'token?grant_type=refresh_token', {
+        method: 'POST',
+        body: JSON.stringify({ refresh_token: session.refresh_token }),
+      }),
+    )
   } catch (error) {
     // Uma falha de Internet não invalida uma identidade que já foi autenticada
     // neste separador. O acesso offline aos dados locais é decidido pelo Gate;
@@ -204,8 +263,11 @@ export async function signOut(config: AuthConfig): Promise<void> {
   const session = readAuthSession()
   clearAuthSession() // Local logout always happens, even when offline.
   if (session) {
-    try { await callAuth(config, 'logout', { method: 'POST' }, session.access_token) }
-    catch { /* Remote revocation pending: session already removed from this tab. */ }
+    try {
+      await callAuth(config, 'logout', { method: 'POST' }, session.access_token)
+    } catch {
+      /* Remote revocation pending: session already removed from this tab. */
+    }
   }
 }
 
@@ -220,9 +282,15 @@ export async function requestPasswordRecovery(config: AuthConfig, email: string)
 export async function updatePassword(config: AuthConfig, newPassword: string): Promise<void> {
   const session = await getFreshSession(config)
   if (!session) throw new Error('Ligação de recuperação expirada. Pede outro e-mail.')
-  await callAuth(config, 'user', {
-    method: 'PUT', body: JSON.stringify({ password: newPassword }),
-  }, session.access_token)
+  await callAuth(
+    config,
+    'user',
+    {
+      method: 'PUT',
+      body: JSON.stringify({ password: newPassword }),
+    },
+    session.access_token,
+  )
   await signOut(config) // Require sign-in again with the new password.
 }
 
@@ -238,7 +306,10 @@ export function consumeSupabaseCallback(): boolean {
   // Always remove tokens from the visible URL and browser history immediately.
   window.history.replaceState(null, '', window.location.pathname + window.location.search + '#/')
   if (!isRecovery || !access || !refresh || !Number.isFinite(ttl) || ttl < 1) return false
-  try { storeCallbackSession({ access_token: access, refresh_token: refresh, expires_in: ttl }) }
-  catch { return false }
+  try {
+    storeCallbackSession({ access_token: access, refresh_token: refresh, expires_in: ttl })
+  } catch {
+    return false
+  }
   return isRecovery
 }

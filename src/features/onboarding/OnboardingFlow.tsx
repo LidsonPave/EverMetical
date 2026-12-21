@@ -91,20 +91,25 @@ export function OnboardingFlow({ onComplete, context = defaultContext }: Onboard
     setSaving(true)
     setError(null)
     try {
-      await completeOnboarding({
-        displayName: input.name,
-        accounts: [{name: input.accountName, type: input.accountType, openingBalance: input.amount}],
-        categories: [
-          {groupName: 'Necessidades', name: 'Alimentação'},
-          {groupName: 'Necessidades', name: 'Transporte'},
-          {groupName: 'Necessidades', name: 'Habitação'},
-          {groupName: 'Necessidades', name: 'Comunicação'},
-          {groupName: 'Necessidades', name: 'Saúde'},
-          {groupName: 'Economias', name: 'Poupança geral'},
-          {groupName: 'Lazer', name: 'Compras pessoais'},
-        ],
-        assignments: [],
-      }, context)
+      await completeOnboarding(
+        {
+          displayName: input.name,
+          accounts: [
+            { name: input.accountName, type: input.accountType, openingBalance: input.amount },
+          ],
+          categories: [
+            { groupName: 'Necessidades', name: 'Alimentação' },
+            { groupName: 'Necessidades', name: 'Transporte' },
+            { groupName: 'Necessidades', name: 'Habitação' },
+            { groupName: 'Necessidades', name: 'Comunicação' },
+            { groupName: 'Necessidades', name: 'Saúde' },
+            { groupName: 'Economias', name: 'Poupança geral' },
+            { groupName: 'Lazer', name: 'Compras pessoais' },
+          ],
+          assignments: [],
+        },
+        context,
+      )
       onComplete()
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : 'Não foi possível começar.')
@@ -128,7 +133,14 @@ export function OnboardingFlow({ onComplete, context = defaultContext }: Onboard
     case 'welcome':
       return <WelcomeStep onStart={() => setStep('quick')} onAdvanced={() => setStep('name')} />
     case 'quick':
-      return <QuickStartStep onBack={() => setStep('welcome')} onFinish={(input) => void finishQuick(input)} saving={saving} error={error} />
+      return (
+        <QuickStartStep
+          onBack={() => setStep('welcome')}
+          onFinish={(input) => void finishQuick(input)}
+          saving={saving}
+          error={error}
+        />
+      )
     case 'name':
       return (
         <NameStep

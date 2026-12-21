@@ -15,14 +15,22 @@ async function contextWithPhone(): Promise<ServiceContext> {
   const context: ServiceContext = {
     database: createDatabase(`evermetical-ui-polish-${++count}`),
     now: () => new Date('2026-10-21T10:00:00'),
-    createId: (() => { let i = 0; return () => `polish-${++i}` })(),
+    createId: (() => {
+      let i = 0
+      return () => `polish-${++i}`
+    })(),
   }
-  await completeOnboarding({
-    accounts: [{ name: 'Carteira', type: 'cash', openingBalance: 400000 }],
-    categories: [{ groupName: 'Economias', name: 'Telefone' }],
-    assignments: [{ categoryName: 'Telefone', amount: 400000 }],
-  }, context)
-  const phone = (await context.database.categories.toArray()).find(item => item.name === 'Telefone')!
+  await completeOnboarding(
+    {
+      accounts: [{ name: 'Carteira', type: 'cash', openingBalance: 400000 }],
+      categories: [{ groupName: 'Economias', name: 'Telefone' }],
+      assignments: [{ categoryName: 'Telefone', amount: 400000 }],
+    },
+    context,
+  )
+  const phone = (await context.database.categories.toArray()).find(
+    (item) => item.name === 'Telefone',
+  )!
   await setCategoryTarget(phone.id, { type: 'by_date', amount: 400000, month: '2027-01' }, context)
   return context
 }
@@ -30,7 +38,9 @@ async function contextWithPhone(): Promise<ServiceContext> {
 describe('interface simples antes do lançamento (2.6.2)', () => {
   it('mostra só os grupos de metas com conteúdo; conquistas não ficam perdidas entre secções vazias', async () => {
     const context = await contextWithPhone()
-    const phone = (await context.database.categories.toArray()).find(item => item.name === 'Telefone')!
+    const phone = (await context.database.categories.toArray()).find(
+      (item) => item.name === 'Telefone',
+    )!
     await setGoalRealized(phone.id, true, context)
     render(<BudgetsScreen context={context} />)
     fireEvent.click(await screen.findByRole('button', { name: 'Metas' }))
@@ -43,9 +53,12 @@ describe('interface simples antes do lançamento (2.6.2)', () => {
 
   it('Evi apresenta identidade de assistente sem alterar a mensagem e deixa fechar dicas', () => {
     const message: EviMessage = {
-      id: 'ui-polish-evi', kind: 'tip', tone: 'neutral',
+      id: 'ui-polish-evi',
+      kind: 'tip',
+      tone: 'neutral',
       text: ['Ainda tens envelopes por organizar.'],
-      actions: [], repeat: 'always',
+      actions: [],
+      repeat: 'always',
     }
     const dismissed: string[] = []
     render(<EviCard message={message} onDismiss={(item) => dismissed.push(item.id)} />)
@@ -59,7 +72,11 @@ describe('interface simples antes do lançamento (2.6.2)', () => {
 
   it('explica o SMS no registo, sem exigir um passo adicional para descobrir a função', async () => {
     const context = await contextWithPhone()
-    render(<MemoryRouter><AddTransactionScreen context={context} /></MemoryRouter>)
+    render(
+      <MemoryRouter>
+        <AddTransactionScreen context={context} />
+      </MemoryRouter>,
+    )
     const sms = await screen.findByRole('link', { name: 'Importar SMS' })
     expect(sms).toHaveAttribute('href', '/colar-sms')
     expect(screen.getByText(/Importa-o para preencher o movimento/)).toBeInTheDocument()

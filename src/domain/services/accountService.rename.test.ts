@@ -19,7 +19,8 @@ describe('Renomear contas sem alterar o dinheiro', () => {
   it('retira o nome de teste mantendo ID, tipo, movimentos e saldo', async () => {
     const context = setup()
     const account = await createAccount(
-      { name: 'M-Pesa de teste', type: 'mpesa', openingBalance: 300000 }, context,
+      { name: 'M-Pesa de teste', type: 'mpesa', openingBalance: 300000 },
+      context,
     )
     const before = await context.database.transactions.toArray()
     const renamed = await renameAccount(account.id, 'M-Pesa', context)
@@ -32,8 +33,14 @@ describe('Renomear contas sem alterar o dinheiro', () => {
 
   it('não permite nome vazio nem um nome já atribuído a outra conta', async () => {
     const context = setup()
-    const first = await createAccount({ name: 'Carteira de teste', type: 'cash', openingBalance: 0 }, context)
-    const second = await createAccount({ name: 'M-Pesa', type: 'mpesa', openingBalance: 0 }, context)
+    const first = await createAccount(
+      { name: 'Carteira de teste', type: 'cash', openingBalance: 0 },
+      context,
+    )
+    const second = await createAccount(
+      { name: 'M-Pesa', type: 'mpesa', openingBalance: 0 },
+      context,
+    )
     await expect(renameAccount(first.id, '   ', context)).rejects.toThrow(/nome da conta/i)
     await expect(renameAccount(first.id, 'm-pesa', context)).rejects.toThrow(/já existe/i)
     expect((await context.database.accounts.get(first.id))?.name).toBe('Carteira de teste')

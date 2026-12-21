@@ -14,18 +14,32 @@ describe('sincronização segura entre dispositivos', () => {
     expect(decideSync(a, { revision: 0, fingerprint: a }, null)).toBe('equal')
   })
   it('envia alterações locais só quando a nuvem não mudou', () => {
-    expect(decideSync(b, { revision: 5, fingerprint: a }, { revision: 5, fingerprint: a })).toBe('upload')
-    expect(decideSync(a, { revision: 5, fingerprint: a }, { revision: 5, fingerprint: a })).toBe('noop')
+    expect(decideSync(b, { revision: 5, fingerprint: a }, { revision: 5, fingerprint: a })).toBe(
+      'upload',
+    )
+    expect(decideSync(a, { revision: 5, fingerprint: a }, { revision: 5, fingerprint: a })).toBe(
+      'noop',
+    )
   })
   it('descarrega alterações remotas apenas quando o dispositivo está limpo', () => {
-    expect(decideSync(a, { revision: 6, fingerprint: b }, { revision: 5, fingerprint: a })).toBe('download')
-    expect(decideSync(b, { revision: 6, fingerprint: b }, { revision: 5, fingerprint: a })).toBe('conflict')
+    expect(decideSync(a, { revision: 6, fingerprint: b }, { revision: 5, fingerprint: a })).toBe(
+      'download',
+    )
+    expect(decideSync(b, { revision: 6, fingerprint: b }, { revision: 5, fingerprint: a })).toBe(
+      'conflict',
+    )
   })
   it('bloqueia alterações concorrentes de ambos os lados, inclusive eliminação do cofre', () => {
-    expect(decideSync('c'.repeat(64), { revision: 6, fingerprint: b }, { revision: 5, fingerprint: a })).toBe('conflict')
+    expect(
+      decideSync('c'.repeat(64), { revision: 6, fingerprint: b }, { revision: 5, fingerprint: a }),
+    ).toBe('conflict')
     expect(decideSync(a, null, { revision: 3, fingerprint: a })).toBe('conflict')
-    expect(decideSync(a, { revision: 2, fingerprint: a }, { revision: 3, fingerprint: a })).toBe('conflict')
-    expect(decideSync(a, { revision: 3, fingerprint: b }, { revision: 3, fingerprint: a })).toBe('conflict')
+    expect(decideSync(a, { revision: 2, fingerprint: a }, { revision: 3, fingerprint: a })).toBe(
+      'conflict',
+    )
+    expect(decideSync(a, { revision: 3, fingerprint: b }, { revision: 3, fingerprint: a })).toBe(
+      'conflict',
+    )
   })
   it('não mistura marcadores de contas diferentes', () => {
     storeSyncBaseline(uid, { revision: 8, fingerprint: a })
@@ -50,24 +64,40 @@ describe('sincronização segura entre dispositivos', () => {
       expect(readSyncBaseline(uid)).toEqual({ revision: 5, fingerprint: b })
     })
     it('nuvem não mudou e os dados são iguais: nada a fazer (sem conflito falso)', () => {
-      expect(decideSync(b, { revision: 4, fingerprint: b }, { revision: 4, fingerprint: a, legacy: true })).toBe(
-        'equal',
-      )
+      expect(
+        decideSync(
+          b,
+          { revision: 4, fingerprint: b },
+          { revision: 4, fingerprint: a, legacy: true },
+        ),
+      ).toBe('equal')
     })
     it('nuvem não mudou e o dispositivo tem alterações: envia', () => {
-      expect(decideSync(b, { revision: 4, fingerprint: a }, { revision: 4, fingerprint: a, legacy: true })).toBe(
-        'upload',
-      )
+      expect(
+        decideSync(
+          b,
+          { revision: 4, fingerprint: a },
+          { revision: 4, fingerprint: a, legacy: true },
+        ),
+      ).toBe('upload')
     })
     it('nuvem mudou e os dados diferem: conflito, nunca descarrega por cima', () => {
-      expect(decideSync(b, { revision: 5, fingerprint: a }, { revision: 4, fingerprint: a, legacy: true })).toBe(
-        'conflict',
-      )
+      expect(
+        decideSync(
+          b,
+          { revision: 5, fingerprint: a },
+          { revision: 4, fingerprint: a, legacy: true },
+        ),
+      ).toBe('conflict')
     })
     it('nuvem com revisão anterior ao marcador: conflito', () => {
-      expect(decideSync(a, { revision: 3, fingerprint: a }, { revision: 4, fingerprint: a, legacy: true })).toBe(
-        'conflict',
-      )
+      expect(
+        decideSync(
+          a,
+          { revision: 3, fingerprint: a },
+          { revision: 4, fingerprint: a, legacy: true },
+        ),
+      ).toBe('conflict')
     })
     it('cofre apagado com marcador antigo: conflito', () => {
       expect(decideSync(a, null, { revision: 4, fingerprint: a, legacy: true })).toBe('conflict')

@@ -24,7 +24,9 @@ export type ConceptId =
   | 'xitique'
 
 export type EviIntent =
-  { type: 'navigate'; to: string } | { type: 'explain'; concept: ConceptId } | { type: 'dismiss' }
+  | { type: 'navigate'; to: string }
+  | { type: 'explain'; concept: ConceptId }
+  | { type: 'dismiss' }
 
 export interface EviAction {
   label: string

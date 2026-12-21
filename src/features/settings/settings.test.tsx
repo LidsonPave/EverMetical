@@ -100,10 +100,20 @@ describe('Configurações (D54)', () => {
 describe('Organização e apresentação (2.9.1)', () => {
   it('mantém as áreas essenciais acessíveis e a Evi identificada', async () => {
     await setup()
-    for (const title of ['Perfil', 'A minha conta', 'Segurança', 'Os teus dados', 'Aparência', 'Evi, a tua assistente', 'Ajuda']) {
+    for (const title of [
+      'Perfil',
+      'A minha conta',
+      'Segurança',
+      'Os teus dados',
+      'Aparência',
+      'Evi, a tua assistente',
+      'Ajuda',
+    ]) {
       expect(screen.getByRole('region', { name: title })).toBeInTheDocument()
     }
-    expect(screen.getByText('Gere a tua conta, a privacidade e as preferências.')).toBeInTheDocument()
+    expect(
+      screen.getByText('Gere a tua conta, a privacidade e as preferências.'),
+    ).toBeInTheDocument()
     expect(screen.getByText('Dicas ao teu ritmo, sempre sob controlo.')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Editar nome' })).toBeInTheDocument()
   })

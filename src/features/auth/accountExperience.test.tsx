@@ -4,7 +4,10 @@ import { CloudAccountPanel } from './CloudAccountPanel'
 import { QuickStartStep } from '../onboarding/QuickStartStep'
 
 vi.mock('./supabaseAuth', () => ({
-  configuredAuth: () => ({ url: 'https://example.supabase.co', publishableKey: 'sb_publishable_test' }),
+  configuredAuth: () => ({
+    url: 'https://example.supabase.co',
+    publishableKey: 'sb_publishable_test',
+  }),
   readAuthSession: () => null,
   validateRemoteSession: vi.fn(),
   createAccount: vi.fn(),
@@ -17,7 +20,10 @@ vi.mock('./supabaseAuth', () => ({
 describe('primeiro acesso mais claro (v2.8)', () => {
   it('distingue criar conta de entrar sem confundir o botão de envio', () => {
     render(<CloudAccountPanel initialMode="signup" hidePreview />)
-    expect(screen.getByRole('tab', { name: 'Criar conta' })).toHaveAttribute('aria-selected', 'true')
+    expect(screen.getByRole('tab', { name: 'Criar conta' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    )
     expect(screen.getByRole('button', { name: 'Criar conta' })).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('tab', { name: 'Entrar' }))

@@ -7,15 +7,25 @@ import { envelopeLimitTip } from '../../domain/evi/budgetInsight'
 import { buildHomeData } from '../dashboard/homeData'
 import type { Ledger } from '../../domain/services/ledgerService'
 
-const raw = JSON.parse(readFileSync(new URL('../../../qa/EverMetical_DADOS_FICTICIOS.json', import.meta.url), 'utf8')) as unknown
+const raw = JSON.parse(
+  readFileSync(new URL('../../../qa/EverMetical_DADOS_FICTICIOS.json', import.meta.url), 'utf8'),
+) as unknown
 const sample = parseBackup(raw, 7)
 const { data } = sample
 const today = data.transactions[0]!.date
 const month = today.slice(0, 7)
 const ledger: Ledger = {
-  snapshot: { today, transactions: data.transactions, transfers: data.transfers, assignments: data.monthlyAssignments },
-  accounts: data.accounts, groups: data.categoryGroups, categories: data.categories,
-  debts: data.debts, xitiqueGroups: data.xitiqueGroups,
+  snapshot: {
+    today,
+    transactions: data.transactions,
+    transfers: data.transfers,
+    assignments: data.monthlyAssignments,
+  },
+  accounts: data.accounts,
+  groups: data.categoryGroups,
+  categories: data.categories,
+  debts: data.debts,
+  xitiqueGroups: data.xitiqueGroups,
 }
 
 describe('ficheiro de ensaio: Evi, envelopes e metas (sem dados reais)', () => {
@@ -25,7 +35,7 @@ describe('ficheiro de ensaio: Evi, envelopes e metas (sem dados reais)', () => {
     expect(data.settings.pinEnabled).toBe(false)
     expect(data.settings.pin).toBeUndefined()
     expect(data.accounts).toHaveLength(2)
-    expect(data.categories.filter(item => item.type === 'expense')).toHaveLength(5)
+    expect(data.categories.filter((item) => item.type === 'expense')).toHaveLength(5)
   })
   it('mantém o invariante financeiro e os totais do ensaio', () => {
     const home = buildHomeData(ledger)
@@ -34,7 +44,7 @@ describe('ficheiro de ensaio: Evi, envelopes e metas (sem dados reais)', () => {
     expect(home.spentThisMonth).toBe(250000)
     const budget = calculateBudgetMonth(ledger.snapshot, month)
     expect(budget.readyToAssign).toBe(0)
-    expect(budget.categories.find(item => item.categoryId === 'qa-food')?.available).toBe(30000)
+    expect(budget.categories.find((item) => item.categoryId === 'qa-food')?.available).toBe(30000)
   })
   it('a Evi assinala Alimentação a 85% e não a meta Telefone', () => {
     const tip = envelopeLimitTip(ledger)
@@ -42,10 +52,10 @@ describe('ficheiro de ensaio: Evi, envelopes e metas (sem dados reais)', () => {
     expect(tip?.changeKey).toBe(`${month}:qa-food:attention`)
   })
   it('a meta do telefone conserva 4 000 MT sem os inventar', () => {
-    const goal = data.categories.find(item => item.id === 'qa-phone')
+    const goal = data.categories.find((item) => item.id === 'qa-phone')
     expect(goal?.targetType).toBe('by_date')
     expect(goal?.targetAmount).toBe(400000)
     const budget = calculateBudgetMonth(ledger.snapshot, month)
-    expect(budget.categories.find(item => item.categoryId === 'qa-phone')?.available).toBe(400000)
+    expect(budget.categories.find((item) => item.categoryId === 'qa-phone')?.available).toBe(400000)
   })
 })

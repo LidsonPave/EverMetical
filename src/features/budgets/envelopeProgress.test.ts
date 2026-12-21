@@ -4,11 +4,23 @@ import type { Category } from '../../domain/models/category'
 import { getEnvelopeProgress } from './envelopeProgress'
 
 const base: Category = {
-  id: 'cat', groupId: 'group', name: 'Alimentação', type: 'expense', icon: '', status: 'active',
-  isSystem: false, sortOrder: 0, createdAt: '2026-10-01', updatedAt: '2026-10-01',
+  id: 'cat',
+  groupId: 'group',
+  name: 'Alimentação',
+  type: 'expense',
+  icon: '',
+  status: 'active',
+  isSystem: false,
+  sortOrder: 0,
+  createdAt: '2026-10-01',
+  updatedAt: '2026-10-01',
 }
 const summary = (carryover: number, assigned: number, activity: number): CategoryMonthSummary => ({
-  categoryId: 'cat', carryover, assigned, activity, available: carryover + assigned + activity,
+  categoryId: 'cat',
+  carryover,
+  assigned,
+  activity,
+  available: carryover + assigned + activity,
 })
 
 describe('barras dos envelopes (apresentação, sem mutações financeiras)', () => {
@@ -19,12 +31,18 @@ describe('barras dos envelopes (apresentação, sem mutações financeiras)', ()
     expect(result.kind).toBe('spending')
   })
   it('mostra o progresso da poupança total para metas até uma data', () => {
-    const result = getEnvelopeProgress({ ...base, targetType: 'by_date', targetAmount: 3000000, targetMonth: '2027-02' }, summary(500000, 100000, 0))
+    const result = getEnvelopeProgress(
+      { ...base, targetType: 'by_date', targetAmount: 3000000, targetMonth: '2027-02' },
+      summary(500000, 100000, 0),
+    )
     expect(result.percentage).toBe(20)
     expect(result.label).toContain('Poupado')
   })
   it('mostra o distribuído para metas mensais', () => {
-    const result = getEnvelopeProgress({ ...base, targetType: 'monthly', targetAmount: 100000 }, summary(0, 75000, 0))
+    const result = getEnvelopeProgress(
+      { ...base, targetType: 'monthly', targetAmount: 100000 },
+      summary(0, 75000, 0),
+    )
     expect(result.percentage).toBe(75)
     expect(result.label).toContain('Reservado este mês')
   })

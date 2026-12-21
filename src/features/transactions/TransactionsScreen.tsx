@@ -43,14 +43,18 @@ function EntryRow({ entry, when }: { entry: HistoryEntry; when?: string }) {
   const Icon = entryIcon(entry)
   const amount = entryAmount(entry)
   const direction = entry.kind === 'transfer' ? 'transfer' : entry.amount < 0 ? 'out' : 'in'
-  const badgeClass = direction === 'out'
-    ? 'border-rose-500/50 bg-rose-500/10 text-rose-400'
-    : direction === 'in'
-      ? 'border-primary/50 bg-primary/10 text-primary'
-      : 'border-border bg-background text-muted'
+  const badgeClass =
+    direction === 'out'
+      ? 'border-rose-500/50 bg-rose-500/10 text-rose-400'
+      : direction === 'in'
+        ? 'border-primary/50 bg-primary/10 text-primary'
+        : 'border-border bg-background text-muted'
   const content = (
     <>
-      <span data-direction={direction} className={`ever-history-icon flex size-11 shrink-0 items-center justify-center rounded-full border ${badgeClass}`}>
+      <span
+        data-direction={direction}
+        className={`ever-history-icon flex size-11 shrink-0 items-center justify-center rounded-full border ${badgeClass}`}
+      >
         <Icon aria-hidden="true" size={21} />
       </span>
       <span className="ever-history-entry-copy flex min-w-0 grow flex-col">
@@ -61,7 +65,9 @@ function EntryRow({ entry, when }: { entry: HistoryEntry; when?: string }) {
           {entry.note ? ` · ${entry.note}` : ''}
         </span>
       </span>
-      <span className={`ever-history-amount shrink-0 font-semibold ${amount.className}`}>{amount.text}</span>
+      <span className={`ever-history-amount shrink-0 font-semibold ${amount.className}`}>
+        {amount.text}
+      </span>
     </>
   )
   return (
@@ -150,7 +156,15 @@ export function TransactionsScreen({ context = defaultContext }: { context?: Ser
         />
       ) : null}
 
-      <div className="ever-history-import"><Link to="/colar-sms" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary"><MessageSquareText size={17} aria-hidden="true" />Importar SMS</Link></div>
+      <div className="ever-history-import">
+        <Link
+          to="/colar-sms"
+          className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary"
+        >
+          <MessageSquareText size={17} aria-hidden="true" />
+          Importar SMS
+        </Link>
+      </div>
 
       {filtering && history ? (
         <p className="mb-3 text-sm text-muted" aria-live="polite">

@@ -27,11 +27,23 @@ export type Direction = 'in' | 'out' | 'unknown'
 
 /** Serviços reconhecidos (sugerem uma intenção de categoria). */
 export type SmsService =
-  'electricity' | 'water' | 'airtime' | 'data' | 'health' | 'education' | 'transport' | 'food'
+  | 'electricity'
+  | 'water'
+  | 'airtime'
+  | 'data'
+  | 'health'
+  | 'education'
+  | 'transport'
+  | 'food'
 
 /** Intenção de categoria; resolvida para as categorias que a pessoa tem (SMS §8). */
 export type CategoryIntent =
-  'utilities' | 'communication' | 'health' | 'education' | 'transport' | 'food'
+  | 'utilities'
+  | 'communication'
+  | 'health'
+  | 'education'
+  | 'transport'
+  | 'food'
 
 export type FieldSource = 'sms' | 'template' | 'learned' | 'service' | 'default' | 'user'
 export type Certainty = 'certain' | 'likely' | 'guess'

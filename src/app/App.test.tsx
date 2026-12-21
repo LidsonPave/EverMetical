@@ -12,7 +12,10 @@ const signedInSession = {
 }
 
 vi.mock('../features/auth/supabaseAuth', () => ({
-  configuredAuth: () => ({ url: 'https://example.supabase.co', publishableKey: 'sb_publishable_demo' }),
+  configuredAuth: () => ({
+    url: 'https://example.supabase.co',
+    publishableKey: 'sb_publishable_demo',
+  }),
   readAuthSession: vi.fn(() => null),
   validateRemoteSession: vi.fn(() => Promise.resolve(signedInSession)),
   getFreshSession: vi.fn(() => Promise.resolve(signedInSession)),
@@ -28,8 +31,15 @@ vi.mock('../features/sync/CloudVaultPanel', () => ({
 }))
 
 vi.mock('../features/auth/CloudAccountPanel', () => ({
-  CloudAccountPanel: ({ onAuthenticated }: { onAuthenticated: (s: typeof signedInSession) => void }) =>
-    <button type="button" onClick={() => onAuthenticated(signedInSession)}>Criar conta</button>,
+  CloudAccountPanel: ({
+    onAuthenticated,
+  }: {
+    onAuthenticated: (s: typeof signedInSession) => void
+  }) => (
+    <button type="button" onClick={() => onAuthenticated(signedInSession)}>
+      Criar conta
+    </button>
+  ),
 }))
 
 describe('entrada com conta online', () => {
@@ -39,9 +49,13 @@ describe('entrada com conta online', () => {
 
   it('mostra criar conta antes de abrir ou carregar o orçamento', () => {
     render(<App />)
-    expect(screen.getByRole('heading', { name: 'O teu dinheiro, com propósito.' })).toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', { name: 'O teu dinheiro, com propósito.' }),
+    ).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Criar conta' })).toBeInTheDocument()
-    expect(screen.queryByRole('navigation', { name: 'Navegação principal' })).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('navigation', { name: 'Navegação principal' }),
+    ).not.toBeInTheDocument()
   })
 
   function signIn() {

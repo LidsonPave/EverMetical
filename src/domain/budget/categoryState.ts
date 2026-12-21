@@ -6,7 +6,10 @@ import type { CategoryMonthSummary } from './calculateBudget'
 /** Estado de uma categoria num mês (D22 §6). A interface mostra-o sempre com cor, texto e ícone (D43). */
 export type CategoryStatus = 'overspent' | 'underfunded' | 'funded' | 'empty'
 
-export type CategoryTarget = Pick<Category, 'targetType' | 'targetAmount' | 'targetMonth' | 'goalRealizedAt'>
+export type CategoryTarget = Pick<
+  Category,
+  'targetType' | 'targetAmount' | 'targetMonth' | 'goalRealizedAt'
+>
 
 export interface CategoryState {
   status: CategoryStatus

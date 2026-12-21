@@ -11,6 +11,8 @@ describe('isolamento dos orçamentos de contas diferentes', () => {
   })
 
   it('não aceita nomes de bases enviados por um utilizador não validado', () => {
-    expect(() => userDatabaseName('some-other-namespace')).toThrow('Identificador de conta inválido')
+    expect(() => userDatabaseName('some-other-namespace')).toThrow(
+      'Identificador de conta inválido',
+    )
   })
 })

@@ -89,7 +89,9 @@ export function SettingsScreen({ context = defaultContext }: { context?: Service
   return (
     <div className="ever-settings-screen">
       <ScreenHeader title="Configurações" />
-      <p className="-mt-2 mb-5 text-sm text-muted">Gere a tua conta, a privacidade e as preferências.</p>
+      <p className="-mt-2 mb-5 text-sm text-muted">
+        Gere a tua conta, a privacidade e as preferências.
+      </p>
 
       <div className="flex flex-col gap-5">
         <Section title="Perfil" icon={UserRound}>
@@ -99,7 +101,10 @@ export function SettingsScreen({ context = defaultContext }: { context?: Service
               data-hide-add-button
               onSubmit={(event) => {
                 event.preventDefault()
-                void run(() => updateDisplayName(nameText, context), () => setEditingName(false))
+                void run(
+                  () => updateDisplayName(nameText, context),
+                  () => setEditingName(false),
+                )
               }}
               className="flex flex-col gap-3"
             >
@@ -118,19 +123,33 @@ export function SettingsScreen({ context = defaultContext }: { context?: Service
                 />
               </label>
               <div className="grid grid-cols-2 gap-2">
-                <Button variant="text" onClick={() => {
-                  setNameText(settings.displayName ?? '')
-                  setEditingName(false)
-                }}>Cancelar</Button>
-                <Button type="submit" disabled={saving}>Guardar</Button>
+                <Button
+                  variant="text"
+                  onClick={() => {
+                    setNameText(settings.displayName ?? '')
+                    setEditingName(false)
+                  }}
+                >
+                  Cancelar
+                </Button>
+                <Button type="submit" disabled={saving}>
+                  Guardar
+                </Button>
               </div>
             </form>
           ) : (
             <div className="flex flex-col gap-3">
               <div className="flex min-w-0 items-center gap-3">
-                <Avatar name={settings.displayName} photo={settings.avatar} size="lg" alt="A tua foto" />
+                <Avatar
+                  name={settings.displayName}
+                  photo={settings.avatar}
+                  size="lg"
+                  alt="A tua foto"
+                />
                 <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                  <span className="truncate text-lg font-bold">{settings.displayName ?? 'Sem nome'}</span>
+                  <span className="truncate text-lg font-bold">
+                    {settings.displayName ?? 'Sem nome'}
+                  </span>
                   <span className="text-sm text-muted">O teu perfil no EverMetical</span>
                 </span>
               </div>
@@ -142,7 +161,9 @@ export function SettingsScreen({ context = defaultContext }: { context?: Service
                     setEditingName(true)
                   }}
                   className="min-h-11 rounded-xl border border-border px-3 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-primary"
-                >Editar nome</button>
+                >
+                  Editar nome
+                </button>
                 <label className="flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-border px-2 text-sm font-semibold focus-within:outline-2 focus-within:outline-primary">
                   <Camera size={18} aria-hidden="true" />
                   {settings.avatar ? 'Mudar foto' : 'Escolher foto'}
@@ -155,7 +176,8 @@ export function SettingsScreen({ context = defaultContext }: { context?: Service
                     onChange={(event) => {
                       const file = event.target.files?.[0]
                       event.target.value = ''
-                      if (file) void run(async () => updateAvatar(await resizeToAvatar(file), context))
+                      if (file)
+                        void run(async () => updateAvatar(await resizeToAvatar(file), context))
                     }}
                   />
                 </label>
@@ -166,13 +188,19 @@ export function SettingsScreen({ context = defaultContext }: { context?: Service
                   disabled={saving}
                   onClick={() => void run(() => updateAvatar(null, context))}
                   className="min-h-11 self-start rounded-xl px-2 text-sm font-semibold text-danger focus-visible:outline-2 focus-visible:outline-primary"
-                >Remover foto</button>
+                >
+                  Remover foto
+                </button>
               ) : null}
             </div>
           )}
         </Section>
 
-        {error ? <p role="alert" className="text-sm font-medium text-danger">{error}</p> : null}
+        {error ? (
+          <p role="alert" className="text-sm font-medium text-danger">
+            {error}
+          </p>
+        ) : null}
 
         <Section title="A minha conta" icon={ShieldCheck}>
           <CloudAccountPanel />
@@ -185,10 +213,14 @@ export function SettingsScreen({ context = defaultContext }: { context?: Service
         <Section title="Os teus dados" icon={Cloud}>
           <CloudVaultPanel context={context} />
           <details className="ever-settings-details mt-3 rounded-xl border border-border">
-            <summary className="flex min-h-12 cursor-pointer items-center px-3 py-2 text-sm font-semibold">Cópias em ficheiro e limpeza</summary>
+            <summary className="flex min-h-12 cursor-pointer items-center px-3 py-2 text-sm font-semibold">
+              Cópias em ficheiro e limpeza
+            </summary>
             <div className="flex flex-col gap-4 border-t border-border p-3">
               <BackupSettings context={context} />
-              <div className="border-t border-border pt-4"><EraseAllRow context={context} /></div>
+              <div className="border-t border-border pt-4">
+                <EraseAllRow context={context} />
+              </div>
             </div>
           </details>
         </Section>
@@ -198,9 +230,15 @@ export function SettingsScreen({ context = defaultContext }: { context?: Service
             <legend className="mb-2 font-semibold">Tema</legend>
             <div className="flex flex-wrap gap-2">
               {THEME_OPTIONS.map((option) => (
-                <Chip key={option.value} selected={settings.theme === option.value} onClick={() => {
-                  if (!saving) void run(() => updateTheme(option.value, context))
-                }}>{option.label}</Chip>
+                <Chip
+                  key={option.value}
+                  selected={settings.theme === option.value}
+                  onClick={() => {
+                    if (!saving) void run(() => updateTheme(option.value, context))
+                  }}
+                >
+                  {option.label}
+                </Chip>
               ))}
             </div>
             <p className="text-sm text-muted">O Automático segue o tema do telemóvel.</p>
@@ -209,7 +247,14 @@ export function SettingsScreen({ context = defaultContext }: { context?: Service
 
         <Section title="Evi, a tua assistente" icon={Sparkles}>
           <div className="mb-3 flex items-center gap-3 border-b border-border pb-3">
-            <img src="/evi-mascote.png" width={44} height={44} alt="" aria-hidden="true" className="size-11 rounded-xl object-cover" />
+            <img
+              src="/evi-mascote.png"
+              width={44}
+              height={44}
+              alt=""
+              aria-hidden="true"
+              className="size-11 rounded-xl object-cover"
+            />
             <div className="flex flex-col">
               <span className="font-bold">Evi</span>
               <span className="text-sm text-muted">Dicas ao teu ritmo, sempre sob controlo.</span>

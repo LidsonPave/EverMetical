@@ -33,7 +33,9 @@ interface CategorySettingsProps {
 export function CategorySettings({ category, available, context, onSaved }: CategorySettingsProps) {
   const [open, setOpen] = useState(false)
   const [name, setName] = useState(category.name)
-  const [icon, setIcon] = useState(category.icon || suggestEnvelopeIcon(category.name, !!category.targetAmount))
+  const [icon, setIcon] = useState(
+    category.icon || suggestEnvelopeIcon(category.name, !!category.targetAmount),
+  )
   const [confirming, setConfirming] = useState(false)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -97,9 +99,17 @@ export function CategorySettings({ category, available, context, onSaved }: Cate
       </form>
 
       <div className="flex flex-col gap-2">
-        <EnvelopeIconPicker name={name} value={icon} onChange={setIcon} goal={!!category.targetAmount} />
+        <EnvelopeIconPicker
+          name={name}
+          value={icon}
+          onChange={setIcon}
+          goal={!!category.targetAmount}
+        />
         {icon !== category.icon ? (
-          <Button disabled={saving} onClick={() => void run(() => setCategoryIcon(category.id, icon, context))}>
+          <Button
+            disabled={saving}
+            onClick={() => void run(() => setCategoryIcon(category.id, icon, context))}
+          >
             Guardar ícone
           </Button>
         ) : null}
@@ -162,7 +172,10 @@ export function NewCategoryForm({ group, context, onSaved }: NewCategoryFormProp
     setSaving(true)
     setError(null)
     try {
-      await createCategory({ groupId: group.id, name, icon: icon || suggestEnvelopeIcon(name), type: 'expense' }, context)
+      await createCategory(
+        { groupId: group.id, name, icon: icon || suggestEnvelopeIcon(name), type: 'expense' },
+        context,
+      )
       setName('')
       setIcon('')
       setOpen(false)

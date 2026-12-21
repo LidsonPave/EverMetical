@@ -88,7 +88,10 @@ export function AccountsScreen({ context = defaultContext }: { context?: Service
                 <button
                   type="button"
                   aria-expanded={openId === account.id}
-                  onClick={() => { setOpenId(openId === account.id ? null : account.id); setRenaming(false) }}
+                  onClick={() => {
+                    setOpenId(openId === account.id ? null : account.id)
+                    setRenaming(false)
+                  }}
                   className="flex w-full items-center gap-3 rounded-xl py-3.5 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                 >
                   <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10">
@@ -106,7 +109,11 @@ export function AccountsScreen({ context = defaultContext }: { context?: Service
                         account={account}
                         context={context}
                         onCancel={() => setRenaming(false)}
-                        onSaved={() => { setOpenId(null); setRenaming(false); reload() }}
+                        onSaved={() => {
+                          setOpenId(null)
+                          setRenaming(false)
+                          reload()
+                        }}
                       />
                     ) : (
                       <>
@@ -122,7 +129,10 @@ export function AccountsScreen({ context = defaultContext }: { context?: Service
                           balance={balance}
                           context={context}
                           onCancel={() => setOpenId(null)}
-                          onSaved={() => { setOpenId(null); reload() }}
+                          onSaved={() => {
+                            setOpenId(null)
+                            reload()
+                          }}
                         />
                       </>
                     )}

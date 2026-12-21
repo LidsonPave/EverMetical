@@ -3,7 +3,9 @@ import { defaultContext, type ServiceContext } from '../../domain/services/conte
 import { loadSavings, type SavingsData } from '../../domain/services/savingsService'
 
 export type SavingsState =
-  { status: 'loading' } | { status: 'ready'; data: SavingsData } | { status: 'error' }
+  | { status: 'loading' }
+  | { status: 'ready'; data: SavingsData }
+  | { status: 'error' }
 
 /** Lê desafios, depósitos e saldos; `reload` volta a ler depois de gravar. */
 export function useSavings(context: ServiceContext = defaultContext) {

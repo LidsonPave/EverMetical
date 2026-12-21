@@ -47,9 +47,16 @@ describe('Evi no Início (DE2)', () => {
     )
 
     const card = await screen.findByRole('region', { name: 'O próximo passo' })
-    expect(within(card).getByRole('heading', { name: 'Reserva dinheiro num envelope' })).toBeInTheDocument()
-    expect(within(card).getByText('Escolhe um envelope e indica quanto vais reservar.')).toBeInTheDocument()
-    expect(within(card).getByRole('link', { name: /Distribuir dinheiro/ })).toHaveAttribute('href', '/distribuir')
+    expect(
+      within(card).getByRole('heading', { name: 'Reserva dinheiro num envelope' }),
+    ).toBeInTheDocument()
+    expect(
+      within(card).getByText('Escolhe um envelope e indica quanto vais reservar.'),
+    ).toBeInTheDocument()
+    expect(within(card).getByRole('link', { name: /Distribuir dinheiro/ })).toHaveAttribute(
+      'href',
+      '/distribuir',
+    )
   })
 })
 

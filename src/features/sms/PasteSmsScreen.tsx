@@ -1,4 +1,18 @@
-import { ArrowLeft, ArrowLeftRight, BadgeCheck, Banknote, BusFront, Clipboard, House, Landmark, Save, Tags, UtensilsCrossed, Wallet, Zap } from 'lucide-react'
+import {
+  ArrowLeft,
+  ArrowLeftRight,
+  BadgeCheck,
+  Banknote,
+  BusFront,
+  Clipboard,
+  House,
+  Landmark,
+  Save,
+  Tags,
+  UtensilsCrossed,
+  Wallet,
+  Zap,
+} from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { ErrorState } from '../../components/feedback/ErrorState'
@@ -45,7 +59,10 @@ function Badge({ field }: { field: Field<unknown> }) {
       ? 'do SMS'
       : 'sugerido'
   return (
-    <span data-review={needsReview} className={`ever-sms-badge rounded-full px-2 py-0.5 text-caption font-semibold ${needsReview ? 'bg-warning/10 text-warning' : 'bg-primary/10 text-primary'}`}>
+    <span
+      data-review={needsReview}
+      className={`ever-sms-badge rounded-full px-2 py-0.5 text-caption font-semibold ${needsReview ? 'bg-warning/10 text-warning' : 'bg-primary/10 text-primary'}`}
+    >
       {label}
     </span>
   )
@@ -64,17 +81,26 @@ function Label({
 }) {
   const content = (
     <>
-      {step ? <span aria-hidden="true" className="ever-step-number">{step}</span> : null}
+      {step ? (
+        <span aria-hidden="true" className="ever-step-number">
+          {step}
+        </span>
+      ) : null}
       <span>{children}</span>
       {field ? <Badge field={field} /> : null}
     </>
   )
   return htmlFor ? (
-    <label htmlFor={htmlFor} className="ever-field-label flex flex-wrap items-center gap-2 text-base font-semibold">
+    <label
+      htmlFor={htmlFor}
+      className="ever-field-label flex flex-wrap items-center gap-2 text-base font-semibold"
+    >
       {content}
     </label>
   ) : (
-    <span className="ever-field-label flex flex-wrap items-center gap-2 text-base font-semibold">{content}</span>
+    <span className="ever-field-label flex flex-wrap items-center gap-2 text-base font-semibold">
+      {content}
+    </span>
   )
 }
 
@@ -87,9 +113,7 @@ function Hint({
 }) {
   const ambiguity = ambiguities.find((item) => kinds.includes(item.kind))
   const text = ambiguity ? fieldHint(ambiguity) : null
-  return text ? (
-    <p className="text-sm leading-relaxed text-muted">{text}</p>
-  ) : null
+  return text ? <p className="text-sm leading-relaxed text-muted">{text}</p> : null
 }
 
 interface ReviewProps {
@@ -221,7 +245,9 @@ function SmsReview({ prepared, ledger, context, onReject }: ReviewProps) {
         className="ever-sms-question flex flex-col gap-3 rounded-3xl border border-border bg-surface p-5"
       >
         <h2 className="text-lg font-bold">Ajuda-me a identificar o movimento</h2>
-        <p className="leading-relaxed"><EviText text={choice.text} /></p>
+        <p className="leading-relaxed">
+          <EviText text={choice.text} />
+        </p>
         <p className="text-sm text-muted">Escolhe apenas a opção que corresponde ao SMS.</p>
         <div className="flex flex-col gap-2">
           {options.map((option) => (
@@ -250,7 +276,9 @@ function SmsReview({ prepared, ledger, context, onReject }: ReviewProps) {
             >
               <span className="inline-flex w-full items-center justify-between gap-2">
                 {option.label}
-                {option.id === suggested?.id ? <span className="text-caption text-muted">Sugestão</span> : null}
+                {option.id === suggested?.id ? (
+                  <span className="text-caption text-muted">Sugestão</span>
+                ) : null}
               </span>
             </Button>
           ))}
@@ -342,9 +370,10 @@ function SmsReview({ prepared, ledger, context, onReject }: ReviewProps) {
     proposal.confidence === 'high' ? undefined : number
 
   const reviewCount = missing.length
-  const statusText = reviewCount === 0
-    ? 'Tudo pronto. Confirma os dados e guarda o movimento.'
-    : `Falta: ${missing.join(', ')}.`
+  const statusText =
+    reviewCount === 0
+      ? 'Tudo pronto. Confirma os dados e guarda o movimento.'
+      : `Falta: ${missing.join(', ')}.`
 
   const accountChips = (
     selected: string | null,
@@ -361,7 +390,11 @@ function SmsReview({ prepared, ledger, context, onReject }: ReviewProps) {
             onClick={() => onSelect(account.id)}
           >
             <span className="inline-flex items-center gap-2">
-              {account.type === 'cash' ? <Wallet size={18} aria-hidden="true" /> : <Landmark size={18} aria-hidden="true" />}
+              {account.type === 'cash' ? (
+                <Wallet size={18} aria-hidden="true" />
+              ) : (
+                <Landmark size={18} aria-hidden="true" />
+              )}
               {account.name}
             </span>
           </Chip>
@@ -383,7 +416,9 @@ function SmsReview({ prepared, ledger, context, onReject }: ReviewProps) {
 
       <fieldset className="ever-sms-field flex flex-col gap-2">
         <legend className="mb-1">
-          <Label step={reviewStep(1)} field={shown('kind', proposal.kind)}>Tipo de movimento</Label>
+          <Label step={reviewStep(1)} field={shown('kind', proposal.kind)}>
+            Tipo de movimento
+          </Label>
         </legend>
         <div className="flex flex-wrap gap-2">
           {(Object.keys(KIND_LABEL) as MovementKind[]).map((option) => (
@@ -396,7 +431,13 @@ function SmsReview({ prepared, ledger, context, onReject }: ReviewProps) {
               }}
             >
               <span className="inline-flex items-center gap-2">
-                {option === 'expense' ? <BadgeCheck aria-hidden="true" size={18} /> : option === 'income' ? <Banknote aria-hidden="true" size={18} /> : <ArrowLeftRight aria-hidden="true" size={18} />}
+                {option === 'expense' ? (
+                  <BadgeCheck aria-hidden="true" size={18} />
+                ) : option === 'income' ? (
+                  <Banknote aria-hidden="true" size={18} />
+                ) : (
+                  <ArrowLeftRight aria-hidden="true" size={18} />
+                )}
                 {KIND_LABEL[option]}
               </span>
             </Chip>
@@ -460,7 +501,9 @@ function SmsReview({ prepared, ledger, context, onReject }: ReviewProps) {
       {kind === 'expense' ? (
         <fieldset className="ever-sms-field flex flex-col gap-2">
           <legend className="mb-1">
-            <Label step={reviewStep(3)} field={shown('category', proposal.categoryId)}>Em que gastaste?</Label>
+            <Label step={reviewStep(3)} field={shown('category', proposal.categoryId)}>
+              Em que gastaste?
+            </Label>
           </legend>
           <div className="flex flex-wrap gap-2">
             {expenseCategories.map((category) => (
@@ -473,7 +516,17 @@ function SmsReview({ prepared, ledger, context, onReject }: ReviewProps) {
                 }}
               >
                 <span className="inline-flex items-center gap-2">
-                  {/aliment|mercado|comida|refei/i.test(category.name) ? <UtensilsCrossed size={18} aria-hidden="true" /> : /transporte|chapa|taxi|autocarro/i.test(category.name) ? <BusFront size={18} aria-hidden="true" /> : /casa|renda|habit/i.test(category.name) ? <House size={18} aria-hidden="true" /> : /energia|electri|água|agua/i.test(category.name) ? <Zap size={18} aria-hidden="true" /> : <Tags size={18} aria-hidden="true" />}
+                  {/aliment|mercado|comida|refei/i.test(category.name) ? (
+                    <UtensilsCrossed size={18} aria-hidden="true" />
+                  ) : /transporte|chapa|taxi|autocarro/i.test(category.name) ? (
+                    <BusFront size={18} aria-hidden="true" />
+                  ) : /casa|renda|habit/i.test(category.name) ? (
+                    <House size={18} aria-hidden="true" />
+                  ) : /energia|electri|água|agua/i.test(category.name) ? (
+                    <Zap size={18} aria-hidden="true" />
+                  ) : (
+                    <Tags size={18} aria-hidden="true" />
+                  )}
                   {category.name}
                 </span>
               </Chip>
@@ -601,13 +654,20 @@ function SmsReview({ prepared, ledger, context, onReject }: ReviewProps) {
           {statusText}
         </p>
       ) : (
-        <p role="note" className="text-sm text-muted">Revê os dados antes de guardar.</p>
+        <p role="note" className="text-sm text-muted">
+          Revê os dados antes de guardar.
+        </p>
       )}
       <div className="ever-sms-actions flex flex-col gap-2">
         <Button type="submit" disabled={missing.length > 0 || saving}>
-          <span className="inline-flex items-center justify-center gap-2"><Save aria-hidden="true" size={19} />{saving ? 'A registar…' : 'Confirmar movimento'}</span>
+          <span className="inline-flex items-center justify-center gap-2">
+            <Save aria-hidden="true" size={19} />
+            {saving ? 'A registar…' : 'Confirmar movimento'}
+          </span>
         </Button>
-        <Button variant="text" onClick={onReject}>Rejeitar</Button>
+        <Button variant="text" onClick={onReject}>
+          Rejeitar
+        </Button>
       </div>
       <p className="text-center text-caption text-muted">Nada é guardado até confirmares.</p>
     </form>
@@ -752,7 +812,8 @@ export function PasteSmsScreen({ context = defaultContext }: { context?: Service
               className="min-h-28 rounded-2xl border border-border bg-surface p-3 leading-relaxed focus:border-primary focus:outline-none"
             />
             <p className="text-sm leading-relaxed text-muted">
-              O texto da mensagem não é guardado. Só registamos o movimento depois da tua confirmação.
+              O texto da mensagem não é guardado. Só registamos o movimento depois da tua
+              confirmação.
             </p>
           </div>
           {error ? (
@@ -782,9 +843,10 @@ export function PasteSmsScreen({ context = defaultContext }: { context?: Service
             <EviCard
               message={{
                 ...message,
-                title: prepared.proposal.confidence === 'high'
-                  ? ['Mensagem reconhecida']
-                  : ['Vamos confirmar os dados'],
+                title:
+                  prepared.proposal.confidence === 'high'
+                    ? ['Mensagem reconhecida']
+                    : ['Vamos confirmar os dados'],
               }}
             />
           ) : null}

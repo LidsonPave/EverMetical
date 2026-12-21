@@ -100,7 +100,9 @@ describe('Colar SMS (D59)', () => {
     expect(await screen.findByRole('status')).toHaveTextContent(
       /Parece que compraste energia no valor de 500\sMT\./,
     )
-    expect(screen.getByRole('status')).toHaveTextContent(/Mensagem reconhecida|Vamos confirmar os dados/)
+    expect(screen.getByRole('status')).toHaveTextContent(
+      /Mensagem reconhecida|Vamos confirmar os dados/,
+    )
     const form = screen.getByRole('form', { name: 'Rever movimento' })
     expect(within(form).getByLabelText(/^Valor/)).toHaveValue('500')
     expect(within(form).getByRole('button', { name: 'Despesa', pressed: true })).toBeInTheDocument()

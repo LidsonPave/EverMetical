@@ -35,7 +35,9 @@ const KIND_BY_PARAM: Record<string, Kind> = { receita: 'income', transferencia: 
 
 /** Origem de uma receita: uma que já existe, uma sugerida (criada ao gravar) ou outra escrita. */
 type Origin =
-  { kind: 'existing'; id: string } | { kind: 'suggested'; name: string } | { kind: 'other' }
+  | { kind: 'existing'; id: string }
+  | { kind: 'suggested'; name: string }
+  | { kind: 'other' }
 
 /** Aviso mostrado na lista de movimentos depois de gravar. */
 /** O que a lista de movimentos recebe depois de gravar: a Evi responde com a consequência (DE3). */
@@ -199,7 +201,15 @@ function AddTransactionForm({ ledger, initialKind, context, editing }: AddTransa
 
   // Mostra os envelopes mais comuns, mas nunca esconde o que foi seleccionado.
   // Nomes criados pelo utilizador aparecem mesmo que não estejam nesta lista.
-  const commonNames = ['Alimentação', 'Transporte', 'Habitação', 'Comunicação', 'Saúde', 'Poupança geral', 'Compras pessoais']
+  const commonNames = [
+    'Alimentação',
+    'Transporte',
+    'Habitação',
+    'Comunicação',
+    'Saúde',
+    'Poupança geral',
+    'Compras pessoais',
+  ]
   const expenseCategories = groups.flatMap((group) => group.categories)
   const suggested = [...expenseCategories].sort((a, b) => {
     const rank = (name: string) => {
@@ -209,7 +219,10 @@ function AddTransactionForm({ ledger, initialKind, context, editing }: AddTransa
     return rank(a.name) - rank(b.name)
   })
   const commonCategories = suggested.slice(0, 6)
-  const selectedOutside = expenseCategories.find((category) => category.id === categoryId && !commonCategories.some((item) => item.id === category.id))
+  const selectedOutside = expenseCategories.find(
+    (category) =>
+      category.id === categoryId && !commonCategories.some((item) => item.id === category.id),
+  )
   if (selectedOutside) commonCategories.push(selectedOutside)
 
   const existingOrigins = ledger.categories.filter(
@@ -357,7 +370,8 @@ function AddTransactionForm({ ledger, initialKind, context, editing }: AddTransa
 
       {editing ? null : (
         <p className="-mt-3 text-caption text-muted">
-          Recebeste um SMS do M-Pesa, e-Mola ou banco? Importa-o para preencher o movimento. Revê tudo antes de guardar.
+          Recebeste um SMS do M-Pesa, e-Mola ou banco? Importa-o para preencher o movimento. Revê
+          tudo antes de guardar.
         </p>
       )}
 
@@ -439,8 +453,13 @@ function AddTransactionForm({ ledger, initialKind, context, editing }: AddTransa
               const Icon = getEnvelopeIcon(category.icon, category.name)
               const active = categoryId === category.id
               return (
-                <button key={category.id} type="button" aria-pressed={active} onClick={() => setCategoryId(category.id)}
-                  className={`flex min-h-19 flex-col items-center justify-center gap-1.5 rounded-xl border p-2 text-center text-sm font-semibold ${active ? 'border-primary bg-primary/10 text-primary' : 'border-border bg-surface'}`}>
+                <button
+                  key={category.id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setCategoryId(category.id)}
+                  className={`flex min-h-19 flex-col items-center justify-center gap-1.5 rounded-xl border p-2 text-center text-sm font-semibold ${active ? 'border-primary bg-primary/10 text-primary' : 'border-border bg-surface'}`}
+                >
                   <Icon size={23} aria-hidden="true" />
                   <span className="break-words">{category.name}</span>
                 </button>
@@ -449,32 +468,59 @@ function AddTransactionForm({ ledger, initialKind, context, editing }: AddTransa
           </div>
           {showAllCategories ? (
             <div className="flex flex-col gap-3 rounded-2xl border border-border bg-surface p-3">
-              {groups.map(({group, categories}) => (
+              {groups.map(({ group, categories }) => (
                 <div key={group.id} className="space-y-2">
                   <p className="text-sm font-semibold text-muted">{group.name}</p>
                   <div className="flex flex-wrap gap-2">
-                    {categories.map((category) => <Chip key={category.id} selected={categoryId === category.id} onClick={() => setCategoryId(category.id)}>{category.name}</Chip>)}
+                    {categories.map((category) => (
+                      <Chip
+                        key={category.id}
+                        selected={categoryId === category.id}
+                        onClick={() => setCategoryId(category.id)}
+                      >
+                        {category.name}
+                      </Chip>
+                    ))}
                   </div>
                 </div>
               ))}
             </div>
           ) : null}
           {expenseCategories.length > commonCategories.length ? (
-            <button type="button" onClick={() => setShowAllCategories(!showAllCategories)} className="flex min-h-11 items-center justify-center gap-2 text-sm font-semibold text-primary">
-              <ChevronDown size={18} aria-hidden="true" />{showAllCategories ? 'Ver menos envelopes' : 'Ver todos os envelopes'}
+            <button
+              type="button"
+              onClick={() => setShowAllCategories(!showAllCategories)}
+              className="flex min-h-11 items-center justify-center gap-2 text-sm font-semibold text-primary"
+            >
+              <ChevronDown size={18} aria-hidden="true" />
+              {showAllCategories ? 'Ver menos envelopes' : 'Ver todos os envelopes'}
             </button>
           ) : null}
           {expenseCategories.length === 0 ? (
-            <Link to="/orcamentos" className="rounded-xl bg-primary/10 p-3 text-sm font-semibold text-primary">Cria primeiro um envelope nos Planos.</Link>
+            <Link
+              to="/orcamentos"
+              className="rounded-xl bg-primary/10 p-3 text-sm font-semibold text-primary"
+            >
+              Cria primeiro um envelope nos Planos.
+            </Link>
           ) : null}
           {showAvailability && selectedCategory ? (
-            <p role="status" className={`flex gap-2 rounded-xl p-3 text-sm ${after < 0 ? 'bg-warning/10' : 'bg-primary/10'}`}>
-              {after < 0 ? <TriangleAlert aria-hidden="true" size={18} className="shrink-0 text-warning" /> : <Info aria-hidden="true" size={18} className="shrink-0 text-primary" />}
-              <span>{amount === null || amount === 0
-                ? `Tens ${formatMoney(available)} disponíveis em ${selectedCategory.name}.`
-                : after < 0
-                  ? `${selectedCategory.name} fica com ${formatMoney(after)}. Podes cobrir com dinheiro de outra categoria em Orçamentos.`
-                  : `Depois desta despesa ficam ${formatMoney(after)} em ${selectedCategory.name}.`}</span>
+            <p
+              role="status"
+              className={`flex gap-2 rounded-xl p-3 text-sm ${after < 0 ? 'bg-warning/10' : 'bg-primary/10'}`}
+            >
+              {after < 0 ? (
+                <TriangleAlert aria-hidden="true" size={18} className="shrink-0 text-warning" />
+              ) : (
+                <Info aria-hidden="true" size={18} className="shrink-0 text-primary" />
+              )}
+              <span>
+                {amount === null || amount === 0
+                  ? `Tens ${formatMoney(available)} disponíveis em ${selectedCategory.name}.`
+                  : after < 0
+                    ? `${selectedCategory.name} fica com ${formatMoney(after)}. Podes cobrir com dinheiro de outra categoria em Orçamentos.`
+                    : `Depois desta despesa ficam ${formatMoney(after)} em ${selectedCategory.name}.`}
+              </span>
             </p>
           ) : null}
         </fieldset>
@@ -580,45 +626,50 @@ function AddTransactionForm({ ledger, initialKind, context, editing }: AddTransa
       ) : null}
 
       <section className="rounded-2xl border border-border bg-surface px-4 py-2">
-        <button type="button" onClick={() => setShowExtraDetails(!showExtraDetails)}
-          aria-expanded={showExtraDetails} className="flex min-h-11 w-full items-center justify-between font-semibold text-muted">
+        <button
+          type="button"
+          onClick={() => setShowExtraDetails(!showExtraDetails)}
+          aria-expanded={showExtraDetails}
+          className="flex min-h-11 w-full items-center justify-between font-semibold text-muted"
+        >
           Data e nota <ChevronDown size={19} aria-hidden="true" />
         </button>
-        {showExtraDetails ? <div className="flex flex-col gap-4 pt-3 pb-3">
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor="data" className="font-semibold">
-          Data
-        </label>
-        <input
-          id="data"
-          type="date"
-          value={date}
-          onChange={(event) => setDate(event.target.value)}
-          className="h-12 rounded-xl border border-border bg-surface px-3 focus:border-primary focus:outline-none"
-        />
-        {future ? (
-          <p className="flex gap-2 text-sm text-muted">
-            <CalendarClock aria-hidden="true" size={18} className="shrink-0" />
-            <span>Data futura: só conta nos saldos e no orçamento a partir desse dia.</span>
-          </p>
+        {showExtraDetails ? (
+          <div className="flex flex-col gap-4 pt-3 pb-3">
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="data" className="font-semibold">
+                Data
+              </label>
+              <input
+                id="data"
+                type="date"
+                value={date}
+                onChange={(event) => setDate(event.target.value)}
+                className="h-12 rounded-xl border border-border bg-surface px-3 focus:border-primary focus:outline-none"
+              />
+              {future ? (
+                <p className="flex gap-2 text-sm text-muted">
+                  <CalendarClock aria-hidden="true" size={18} className="shrink-0" />
+                  <span>Data futura: só conta nos saldos e no orçamento a partir desse dia.</span>
+                </p>
+              ) : null}
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="nota" className="font-semibold">
+                Nota <span className="font-normal text-muted">(opcional)</span>
+              </label>
+              <input
+                id="nota"
+                type="text"
+                autoComplete="off"
+                value={note}
+                onChange={(event) => setNote(event.target.value)}
+                className="h-12 rounded-xl border border-border bg-surface px-3 focus:border-primary focus:outline-none"
+              />
+            </div>
+          </div>
         ) : null}
-      </div>
-
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor="nota" className="font-semibold">
-          Nota <span className="font-normal text-muted">(opcional)</span>
-        </label>
-        <input
-          id="nota"
-          type="text"
-          autoComplete="off"
-          value={note}
-          onChange={(event) => setNote(event.target.value)}
-          className="h-12 rounded-xl border border-border bg-surface px-3 focus:border-primary focus:outline-none"
-        />
-      </div>
-
-        </div> : null}
       </section>
 
       <div className="mt-auto flex flex-col gap-2 pt-2">

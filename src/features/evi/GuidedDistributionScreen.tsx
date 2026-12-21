@@ -48,7 +48,9 @@ export function GuidedDistributionScreen({
   const month = monthOf(ledger.snapshot.today)
   const readyToAssign = calculateBudgetMonth(ledger.snapshot, month).readyToAssign
   const items = guidedItemsForBudget(ledger, month)
-  const categories = ledger.categories.filter((category) => category.type === 'expense' && category.status === 'active' && !category.isSystem)
+  const categories = ledger.categories.filter(
+    (category) => category.type === 'expense' && category.status === 'active' && !category.isSystem,
+  )
 
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-xl flex-col gap-4 px-4 pt-4 pb-10">
@@ -109,34 +111,55 @@ export function GuidedDistributionScreen({
         <>
           {!guided ? (
             <>
-              <QuickDistribution categories={categories} month={month} readyToAssign={readyToAssign}
-                context={context} onDone={(amount) => { setDone({ amount, left: readyToAssign - amount, count: 1 }); reload() }} />
-              <button type="button" onClick={() => setGuided(true)}
-                className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-border px-4 text-sm font-semibold text-primary">
+              <QuickDistribution
+                categories={categories}
+                month={month}
+                readyToAssign={readyToAssign}
+                context={context}
+                onDone={(amount) => {
+                  setDone({ amount, left: readyToAssign - amount, count: 1 })
+                  reload()
+                }}
+              />
+              <button
+                type="button"
+                onClick={() => setGuided(true)}
+                className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-border px-4 text-sm font-semibold text-primary"
+              >
                 Quero ajuda para distribuir <ChevronDown size={18} aria-hidden="true" />
               </button>
             </>
           ) : (
             <>
-              <button type="button" onClick={() => setGuided(false)}
-                className="self-start text-sm font-semibold text-primary">← Voltar à distribuição rápida</button>
-              <p className="text-sm text-muted">A Evi ajuda-te a distribuir {formatMoney(readyToAssign)} por vários envelopes.</p>
+              <button
+                type="button"
+                onClick={() => setGuided(false)}
+                className="self-start text-sm font-semibold text-primary"
+              >
+                ← Voltar à distribuição rápida
+              </button>
+              <p className="text-sm text-muted">
+                A Evi ajuda-te a distribuir {formatMoney(readyToAssign)} por vários envelopes.
+              </p>
               <GuidedDistribution
-          total={readyToAssign}
-          items={items}
-          onCancel={close}
-          onConfirm={async (plan) => {
-            await applyDistribution(
-              {
-                month,
-                entries: plan.map((entry) => ({ categoryId: entry.key, amount: entry.amount })),
-              },
-              context,
-            )
-            const amount = plan.reduce((sum, entry) => sum + entry.amount, 0)
-            setDone({ amount, left: readyToAssign - amount, count: plan.length })
-            reload()
-          }}
+                total={readyToAssign}
+                items={items}
+                onCancel={close}
+                onConfirm={async (plan) => {
+                  await applyDistribution(
+                    {
+                      month,
+                      entries: plan.map((entry) => ({
+                        categoryId: entry.key,
+                        amount: entry.amount,
+                      })),
+                    },
+                    context,
+                  )
+                  const amount = plan.reduce((sum, entry) => sum + entry.amount, 0)
+                  setDone({ amount, left: readyToAssign - amount, count: plan.length })
+                  reload()
+                }}
               />
             </>
           )}

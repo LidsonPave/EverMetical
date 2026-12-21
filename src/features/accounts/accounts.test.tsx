@@ -135,7 +135,6 @@ describe('Corrigir saldo (RO-11)', () => {
   })
 })
 
-
 describe('Editar nomes de contas antigas', () => {
   it('permite remover "de teste" no ecrã sem afectar os movimentos', async () => {
     let nextId = 0
@@ -153,7 +152,11 @@ describe('Editar nomes de contas antigas', () => {
       context,
     )
     const before = await context.database.transactions.toArray()
-    render(<MemoryRouter><AccountsScreen context={context} /></MemoryRouter>)
+    render(
+      <MemoryRouter>
+        <AccountsScreen context={context} />
+      </MemoryRouter>,
+    )
     fireEvent.click(await screen.findByRole('button', { name: /Carteira de teste/ }))
     fireEvent.click(screen.getByRole('button', { name: 'Alterar nome' }))
     fireEvent.change(screen.getByLabelText('Nome da conta'), { target: { value: 'Carteira' } })

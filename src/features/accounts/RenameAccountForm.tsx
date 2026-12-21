@@ -6,7 +6,10 @@ import type { ServiceContext } from '../../domain/services/context'
 
 /** Só muda o nome da conta; movimentos, saldos e histórico mantêm-se iguais. */
 export function RenameAccountForm({
-  account, context, onCancel, onSaved,
+  account,
+  context,
+  onCancel,
+  onSaved,
 }: {
   account: Account
   context: ServiceContext
@@ -34,10 +37,15 @@ export function RenameAccountForm({
   return (
     <form
       aria-label={`Alterar nome de ${account.name}`}
-      onSubmit={(event) => { event.preventDefault(); void save() }}
+      onSubmit={(event) => {
+        event.preventDefault()
+        void save()
+      }}
       className="flex flex-col gap-3 border-t border-border pb-3.5 pt-3"
     >
-      <label htmlFor={`nome-conta-${account.id}`} className="font-semibold">Nome da conta</label>
+      <label htmlFor={`nome-conta-${account.id}`} className="font-semibold">
+        Nome da conta
+      </label>
       <input
         id={`nome-conta-${account.id}`}
         type="text"
@@ -48,10 +56,18 @@ export function RenameAccountForm({
         className="h-12 rounded-xl border border-border bg-background/40 px-3 text-base text-text focus:border-primary focus:outline-2 focus:outline-primary"
       />
       <p className="text-sm text-muted">Só muda o nome. O saldo e os movimentos ficam iguais.</p>
-      {error ? <p role="alert" className="text-sm font-medium text-danger">{error}</p> : null}
+      {error ? (
+        <p role="alert" className="text-sm font-medium text-danger">
+          {error}
+        </p>
+      ) : null}
       <div className="grid grid-cols-2 gap-2">
-        <Button variant="text" onClick={onCancel}>Cancelar</Button>
-        <Button type="submit" disabled={!changed || saving}>{saving ? 'A guardar…' : 'Guardar nome'}</Button>
+        <Button variant="text" onClick={onCancel}>
+          Cancelar
+        </Button>
+        <Button type="submit" disabled={!changed || saving}>
+          {saving ? 'A guardar…' : 'Guardar nome'}
+        </Button>
       </div>
     </form>
   )

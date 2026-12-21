@@ -13,7 +13,9 @@ const TONE: Record<EviMessage['tone'], string> = {
 /** Avatar da Evi, inspirado na identidade visual aprovada; guardado localmente e disponível offline. */
 export function EviBadge({ onDark = false }: { onDark?: boolean }) {
   return (
-    <span className={`inline-flex items-center gap-2.5 text-sm font-semibold ${onDark ? 'text-on-petrol' : 'text-text'}`}>
+    <span
+      className={`inline-flex items-center gap-2.5 text-sm font-semibold ${onDark ? 'text-on-petrol' : 'text-text'}`}
+    >
       <img
         src="/evi-mascote.png"
         alt=""
