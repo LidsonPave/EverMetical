@@ -200,8 +200,7 @@ export async function archiveCategory(
 
 /** Meta de uma categoria (D22 §6, DN6): por mês, ou juntar um valor até um mês. */
 export type CategoryTargetInput =
-  | { type: 'monthly'; amount: Centavos }
-  | { type: 'by_date'; amount: Centavos; month: Month }
+  { type: 'monthly'; amount: Centavos } | { type: 'by_date'; amount: Centavos; month: Month }
 
 /** Define, muda ou remove (`null`) a meta de uma categoria de gasto. */
 export async function setCategoryTarget(
@@ -316,11 +315,7 @@ export async function setGoalRealized(
       [database.categories, database.transactions, database.monthlyAssignments],
       async () => {
         const category = await requireActiveCategory(database, id)
-        if (
-          category.type !== 'expense' ||
-          category.targetType !== 'by_date' ||
-          !category.targetAmount
-        ) {
+        if (category.type !== 'expense' || category.targetType !== 'by_date' || !category.targetAmount) {
           throw new ValidationError('Só podes concluir objectivos de poupança.')
         }
         if (realized && !category.goalRealizedAt) {
@@ -333,8 +328,7 @@ export async function setGoalRealized(
             },
             monthOf(todayOf(context)),
           )
-          const saved =
-            budget.categories.find((summary) => summary.categoryId === id)?.available ?? 0
+          const saved = budget.categories.find((summary) => summary.categoryId === id)?.available ?? 0
           if (saved < category.targetAmount) {
             throw new ValidationError('Primeiro junta o valor definido na meta.')
           }

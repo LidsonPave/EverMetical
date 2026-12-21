@@ -3,9 +3,7 @@ import { defaultContext, type ServiceContext } from '../../domain/services/conte
 import { loadLedger, type Ledger } from '../../domain/services/ledgerService'
 
 export type LedgerState =
-  | { status: 'loading' }
-  | { status: 'ready'; ledger: Ledger }
-  | { status: 'error' }
+  { status: 'loading' } | { status: 'ready'; ledger: Ledger } | { status: 'error' }
 
 /** Lê contas, categorias e movimentos; `reload` volta a ler (depois de gravar ou de um erro). */
 export function useLedger(context: ServiceContext = defaultContext) {

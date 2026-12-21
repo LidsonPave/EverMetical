@@ -26,8 +26,7 @@ export const MODE_LABELS: Record<ChallengeMode, { chip: string; help: string }> 
 }
 
 export type PlanResult =
-  | { ok: true; plan: ChallengePlan; amounts: Centavos[] }
-  | { ok: false; message: string | null }
+  { ok: true; plan: ChallengePlan; amounts: Centavos[] } | { ok: false; message: string | null }
 
 /** Transforma o que está escrito num plano, com os quadrados que daria. Não grava nada. */
 export function readPlan(draft: PlanDraft): PlanResult {
