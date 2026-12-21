@@ -113,6 +113,8 @@ Nome: **EverMetical**. Slogan oficial: **Cada metical com um propósito.**
 Português simples e próximo. Preferir construções neutras; quando for necessário tratar directamente o utilizador, usar "tu".
 
 ### D31 — Sem conta online na V1
+**Revista por D66 (2026-12-21):** a conta online existe mas é opcional. O texto original abaixo fica como histórico.
+
 A V1 não tem conta online nem backend (complementa D13 e D14).
 
 ### D32 — Local-first e offline-first
@@ -377,3 +379,31 @@ Na Fase 1 da Evi (D58), a mensagem do Início é a **situação actual** (D49), 
   - Grelha: 3 colunas abaixo de 340 px, 4 colunas nos telemóveis, espaço de 8 px, quadrados 10:9 com altura mínima de 4 rem. A referência de 90–105 px só se atinge a partir de ≈ 400 px com 4 colunas; abaixo disso manteve-se as 4 colunas em vez de encolher os quadrados.
   - Corrigido: o texto dos quadrados pagos usava `text-white`, que não existe neste tema; passou a `text-on-petrol`.
 
+### D66 — Conta online opcional (2026-12-21)
+O EverMetical usa-se sem conta e sem Internet. Os dados financeiros ficam no dispositivo e abrem sempre, sem depender de sessão nem do Supabase. A conta serve só para a cópia cifrada na nuvem e a sincronização.
+- Terminar sessão desliga a ligação à conta e a sincronização; não apaga, oculta nem bloqueia dados locais.
+- Os dados activos identificam-se por um marcador local do conjunto de dados (`evermetical` para o modo local; `evermetical-account-<id>` para dados ligados a uma conta). Os nomes das bases existentes não mudam, por isso quem já tem conta não migra nada.
+- Nunca se apaga uma base automaticamente, nem se substituem dados sem confirmação explícita, nem se fundem conjuntos de dados automaticamente.
+- O onboarding nunca arranca sozinho se existir um conjunto com dados.
+- Ligar dados locais a uma conta: cópia verificável antes, uma só transacção, verificação, marcador só depois, base original intacta (ver `docs/DATABASE.md` quando implementado).
+
+### D67 — Só metical na V1 (2026-12-21)
+Moeda única: metical (MT). Sem selecção de moeda nem suporte a várias moedas no modelo de dados.
+
+### D68 — Onboarding: apresentação primeiro, categorias opcionais (2026-12-21)
+A experiência começa pela apresentação do EverMetical, antes de qualquer pedido de registo. Escolher categorias deixa de ser obrigatório na configuração inicial. Ver `docs/ONBOARDING_SPEC.md`.
+
+### D69 — Evi: especificação actual mantida (2026-12-21)
+A Evi continua com regras locais, sem IA generativa, conversação avançada nem API externa. Qualquer evolução nesse sentido exige discussão e aprovação antes da Fase 3.
+
+### D70 — PIN e impressão digital: mantidos; o PIN não é cifragem (2026-12-21)
+- Nenhum mecanismo de segurança existente é removido, desactivado ou substituído sem autorização explícita.
+- O PIN bloqueia o acesso pela aplicação; não cifra a base de dados. A aplicação e a documentação não prometem o contrário. Cifrar a base é um item futuro opcional ("Protecção reforçada": frase-passe, cópia obrigatória, aviso de perda), só com aprovação.
+- PIN, impressão digital, contadores de tentativas e credenciais nunca vão para a nuvem nem entram nas cópias de segurança.
+- Ao ligar dados locais a uma conta, o conjunto novo nunca fica com protecção menor do que o original: mantém o PIN actual (confirmado) ou define outro; o PIN é recalculado com sal novo, nunca copiado. A impressão digital reutiliza a credencial do aparelho depois de confirmada pelo sistema e pelo PIN, ou é registada de novo se o endereço, o aparelho ou a credencial mudaram.
+
+### D71 — Impressão de sincronização independente do esquema (2026-12-21)
+A impressão (hash) usada para comparar dados locais e da nuvem conta só o conteúdo: não inclui a versão do esquema e omite tabelas vazias. Marcadores guardados pela versão antiga do cálculo decidem-se só pela revisão do servidor e nunca descarregam por cima de dados locais. Uma actualização da app não pode causar conflitos falsos de sincronização.
+
+### D72 — Qualidade antes de funcionalidades (2026-12-21)
+Nenhuma etapa se dá por concluída sem tipos, lint, formatação, testes e build. Não se desactivam testes nem regras para obter um CI verde. Cada etapa distingue Implementado, Verificado e Validado (`PADRAO_DESENVOLVIMENTO.md` §15).

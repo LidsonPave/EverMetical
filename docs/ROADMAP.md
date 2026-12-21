@@ -1,4 +1,27 @@
-# EverMetical 2.0 — Roadmap
+# EverMetical — Roadmap
+
+> **O roadmap oficial é o do [`PRODUCT_VISION.md`](PRODUCT_VISION.md) §11 (quatro fases).** Esta página regista o estado de execução. O plano de reconstrução 2.0 mais abaixo é histórico.
+
+## Fase 1 — Consolidação e versão beta (em curso)
+
+| Etapa | Estado |
+| --- | --- |
+| Desafios de Poupança (PR #1) | Integrado |
+| Correcção da impressão de sincronização (D71) | Em revisão |
+| CI verde: lint, testes desactualizados e formatação (D72) | Em curso (falta o ficheiro de dados fictícios de QA) |
+| Documentação consolidada e única (D66 a D72) | Em curso |
+| Conjunto de dados activo e modo local sem conta (D66) | Por fazer |
+| Apresentação antes do registo e categorias opcionais (D68) | Por fazer |
+| Conta opcional nas Configurações e ligação segura de dados locais (D66, D70) | Por fazer |
+| Validação no telemóvel: modo avião, cópia e restauro, estados vazios e de erro | Por fazer |
+
+## Fases seguintes
+
+Fase 2 (aprender com utilizadores), Fase 3 (Evi, com aprovação prévia de qualquer IA generativa, D69) e Fase 4 (expansão), como no Vision.
+
+---
+
+# Histórico — Roadmap da reconstrução 2.0
 
 ## Fase 0 — Especificação
 - aprovar documentação;

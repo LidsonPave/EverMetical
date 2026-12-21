@@ -1,3 +1,5 @@
+> **Substituído em 2026-12-21.** A visão e os princípios oficiais do produto estão em [`PRODUCT_VISION.md`](PRODUCT_VISION.md) (versão 1.2) e o modo de desenvolver em [`PADRAO_DESENVOLVIMENTO.md`](PADRAO_DESENVOLVIMENTO.md). Onde este texto divergir (por exemplo, conta online), vale o documento oficial. Mantém-se como referência histórica.
+
 # Princípios de Produto
 
 1. Utilizador primeiro.
