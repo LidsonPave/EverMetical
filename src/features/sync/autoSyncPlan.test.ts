@@ -36,4 +36,41 @@ describe('sincronização segura entre dispositivos', () => {
     expect(() => storeSyncBaseline(uid, { revision: -1, fingerprint: a })).toThrow()
     expect(() => storeSyncBaseline(uid, { revision: 0, fingerprint: 'x' })).toThrow()
   })
+
+  describe('marcador guardado por uma versão antiga do cálculo', () => {
+    const key = (id: string) => `evermetical:auto-sync-base:v1:${id}`
+    it('reconhece o marcador antigo (sem versão) e o novo', () => {
+      localStorage.setItem(key(uid), JSON.stringify({ revision: 4, fingerprint: a }))
+      expect(readSyncBaseline(uid)).toEqual({ revision: 4, fingerprint: a, legacy: true })
+      storeSyncBaseline(uid, { revision: 5, fingerprint: b })
+      expect(readSyncBaseline(uid)).toEqual({ revision: 5, fingerprint: b })
+    })
+    it('nunca escreve o sinal de marcador antigo', () => {
+      storeSyncBaseline(uid, { revision: 5, fingerprint: b, legacy: true })
+      expect(readSyncBaseline(uid)).toEqual({ revision: 5, fingerprint: b })
+    })
+    it('nuvem não mudou e os dados são iguais: nada a fazer (sem conflito falso)', () => {
+      expect(decideSync(b, { revision: 4, fingerprint: b }, { revision: 4, fingerprint: a, legacy: true })).toBe(
+        'equal',
+      )
+    })
+    it('nuvem não mudou e o dispositivo tem alterações: envia', () => {
+      expect(decideSync(b, { revision: 4, fingerprint: a }, { revision: 4, fingerprint: a, legacy: true })).toBe(
+        'upload',
+      )
+    })
+    it('nuvem mudou e os dados diferem: conflito, nunca descarrega por cima', () => {
+      expect(decideSync(b, { revision: 5, fingerprint: a }, { revision: 4, fingerprint: a, legacy: true })).toBe(
+        'conflict',
+      )
+    })
+    it('nuvem com revisão anterior ao marcador: conflito', () => {
+      expect(decideSync(a, { revision: 3, fingerprint: a }, { revision: 4, fingerprint: a, legacy: true })).toBe(
+        'conflict',
+      )
+    })
+    it('cofre apagado com marcador antigo: conflito', () => {
+      expect(decideSync(a, null, { revision: 4, fingerprint: a, legacy: true })).toBe('conflict')
+    })
+  })
 })

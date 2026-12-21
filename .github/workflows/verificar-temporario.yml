@@ -1,0 +1,42 @@
+# TEMPORÁRIO: validação por etapas enquanto o CI normal não está verde (pára no lint).
+# Apagar quando o CI normal passar.
+name: Verificar (temporário)
+
+on:
+  push:
+    branches: ['fix/**', 'feat/**', 'chore/**']
+
+permissions:
+  contents: read
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Tipos
+        if: always()
+        run: npm run typecheck
+      - name: Testes
+        if: always()
+        run: npx vitest run
+      - name: Lint (ficheiros alterados)
+        if: always()
+        run: |
+          files=$(git diff --name-only --diff-filter=AM origin/main...HEAD -- 'src/**/*.ts' 'src/**/*.tsx')
+          if [ -n "$files" ]; then npx eslint $files; fi
+      - name: Formatação (ficheiros alterados)
+        if: always()
+        run: |
+          files=$(git diff --name-only --diff-filter=AM origin/main...HEAD -- 'src/**/*.ts' 'src/**/*.tsx')
+          if [ -n "$files" ]; then npx prettier --check $files; fi
+      - name: Build
+        if: always()
+        run: npm run build
