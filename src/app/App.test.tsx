@@ -44,7 +44,7 @@ describe('entrada com conta online', () => {
     expect(screen.queryByRole('navigation', { name: 'Navegação principal' })).not.toBeInTheDocument()
   })
 
-  async function signIn() {
+  function signIn() {
     render(<App />)
     vi.mocked(readAuthSession).mockReturnValue(signedInSession)
     fireEvent.click(screen.getByRole('button', { name: 'Criar conta' }))
@@ -52,7 +52,7 @@ describe('entrada com conta online', () => {
 
   it('depois de criar conta, sem cofre na nuvem, mostra o primeiro acesso', async () => {
     vi.mocked(fetchCloudVault).mockResolvedValue(null)
-    await signIn()
+    signIn()
     expect(await screen.findByRole('button', { name: 'Começar' })).toBeInTheDocument()
   })
 
@@ -61,15 +61,15 @@ describe('entrada com conta online', () => {
       user_id: signedInSession.user.id,
       revision: 3,
       ciphertext: '{}',
-    } as never)
-    await signIn()
+    })
+    signIn()
     expect(await screen.findByRole('heading', { name: 'Bem-vindo de volta!' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Começar' })).not.toBeInTheDocument()
   })
 
   it('se não der para verificar a nuvem, não começa uma configuração nova', async () => {
     vi.mocked(fetchCloudVault).mockRejectedValue(new Error('sem rede'))
-    await signIn()
+    signIn()
     expect(
       await screen.findByRole('heading', { name: 'Não conseguimos verificar os teus dados' }),
     ).toBeInTheDocument()
