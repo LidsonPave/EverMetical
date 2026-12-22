@@ -3,6 +3,15 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { App } from './App'
 import { readAuthSession } from '../features/auth/supabaseAuth'
 import { fetchCloudVault } from '../features/sync/cloudVaultService'
+import { createDatabase, db } from '../data/db/database'
+import { createDefaultSettings } from '../domain/models/settings'
+import { MARKER_KEY } from '../features/dataset/datasetMarker'
+import { listDatabaseNames } from '../features/dataset/datasetProbe'
+import {
+  accountDatasetName,
+  isDatasetName,
+  LOCAL_DATASET,
+} from '../features/dataset/datasetResolver'
 
 const signedInSession = {
   access_token: 'test-token-longer-than-ten',
@@ -42,31 +51,92 @@ vi.mock('../features/auth/CloudAccountPanel', () => ({
   ),
 }))
 
-describe('entrada com conta online', () => {
-  beforeEach(() => {
+/** Esvazia todos os datasets e o marcador, sem apagar bases que a app mantém abertas. */
+async function resetStorage() {
+  localStorage.clear()
+  for (const name of (await listDatabaseNames()) ?? []) {
+    if (!isDatasetName(name)) continue
+    const database = name === LOCAL_DATASET ? db : createDatabase(name)
+    await Promise.all(database.tables.map((table) => table.clear()))
+    if (database !== db) database.close()
+  }
+}
+
+async function seedFinishedSetup(name: string) {
+  const database = name === LOCAL_DATASET ? db : createDatabase(name)
+  await database.settings.put({ ...createDefaultSettings(), onboardingCompleted: true })
+  if (database !== db) database.close()
+}
+
+describe('entrada: a conta é opcional', () => {
+  beforeEach(async () => {
     vi.mocked(readAuthSession).mockReturnValue(null)
+    vi.mocked(fetchCloudVault).mockReset()
+    await resetStorage()
   })
 
-  it('mostra criar conta antes de abrir ou carregar o orçamento', () => {
+  it('num telemóvel sem dados mostra a apresentação antes de pedir qualquer registo', async () => {
     render(<App />)
     expect(
-      screen.getByRole('heading', { name: 'O teu dinheiro, com propósito.' }),
+      await screen.findByRole('heading', { name: 'O teu dinheiro, com propósito.' }),
     ).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Continuar sem conta' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Criar conta' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Já tenho conta' })).toBeInTheDocument()
     expect(
       screen.queryByRole('navigation', { name: 'Navegação principal' }),
     ).not.toBeInTheDocument()
   })
 
-  function signIn() {
+  it('«Continuar sem conta» começa a configuração local sem consultar a nuvem', async () => {
     render(<App />)
+    fireEvent.click(await screen.findByRole('button', { name: 'Continuar sem conta' }))
+    expect(await screen.findByRole('button', { name: 'Começar' })).toBeInTheDocument()
+    expect(fetchCloudVault).not.toHaveBeenCalled()
+    expect(localStorage.getItem(MARKER_KEY)).toBe(LOCAL_DATASET)
+  })
+
+  it('com dados locais já criados, abre-os sem conta, sem Internet e sem configuração nova', async () => {
+    await seedFinishedSetup(LOCAL_DATASET)
+    render(<App />)
+    expect(
+      await screen.findByRole('navigation', { name: 'Navegação principal' }),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Começar' })).not.toBeInTheDocument()
+    expect(fetchCloudVault).not.toHaveBeenCalled()
+  })
+
+  it('depois de terminar a sessão, os dados da conta continuam a abrir neste telemóvel', async () => {
+    const name = accountDatasetName(signedInSession.user.id)
+    await seedFinishedSetup(name)
+    localStorage.setItem(MARKER_KEY, name)
+    render(<App />)
+    expect(
+      await screen.findByRole('navigation', { name: 'Navegação principal' }),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
+  it('com sessão de outra conta, abre os dados activos mas não sincroniza nem mistura', async () => {
+    await seedFinishedSetup(LOCAL_DATASET)
+    localStorage.setItem(MARKER_KEY, LOCAL_DATASET)
     vi.mocked(readAuthSession).mockReturnValue(signedInSession)
-    fireEvent.click(screen.getByRole('button', { name: 'Criar conta' }))
+    render(<App />)
+    expect(await screen.findByRole('alert')).toHaveTextContent(/não vamos sincronizar/)
+    expect(screen.getByRole('navigation', { name: 'Navegação principal' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Abrir os dados desta conta' })).toBeInTheDocument()
+  })
+
+  async function signIn() {
+    render(<App />)
+    fireEvent.click(await screen.findByRole('button', { name: 'Criar conta' }))
+    vi.mocked(readAuthSession).mockReturnValue(signedInSession)
+    fireEvent.click(await screen.findByRole('button', { name: 'Criar conta' }))
   }
 
   it('depois de criar conta, sem cofre na nuvem, mostra o primeiro acesso', async () => {
     vi.mocked(fetchCloudVault).mockResolvedValue(null)
-    signIn()
+    await signIn()
     expect(await screen.findByRole('button', { name: 'Começar' })).toBeInTheDocument()
   })
 
@@ -76,14 +146,14 @@ describe('entrada com conta online', () => {
       revision: 3,
       ciphertext: '{}',
     })
-    signIn()
+    await signIn()
     expect(await screen.findByRole('heading', { name: 'Bem-vindo de volta!' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Começar' })).not.toBeInTheDocument()
   })
 
   it('se não der para verificar a nuvem, não começa uma configuração nova', async () => {
     vi.mocked(fetchCloudVault).mockRejectedValue(new Error('sem rede'))
-    signIn()
+    await signIn()
     expect(
       await screen.findByRole('heading', { name: 'Não conseguimos verificar os teus dados' }),
     ).toBeInTheDocument()
