@@ -62,9 +62,10 @@ export async function probeDataset(name: string): Promise<DatasetInfo | null> {
     let hasData = false
     let hasPin = false
     if (names.includes('settings')) {
-      const settings = await request<{ onboardingCompleted?: boolean; pin?: unknown } | undefined>(
-        tx.objectStore('settings').get(APP_SETTINGS_ID),
-      )
+      const read: IDBRequest<{ onboardingCompleted?: boolean; pin?: unknown } | undefined> = tx
+        .objectStore('settings')
+        .get(APP_SETTINGS_ID)
+      const settings = await request(read)
       hasData = settings?.onboardingCompleted === true
       hasPin = settings?.pin !== undefined && settings.pin !== null
     }

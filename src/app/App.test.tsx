@@ -123,7 +123,9 @@ describe('entrada: a conta é opcional', () => {
     vi.mocked(readAuthSession).mockReturnValue(signedInSession)
     render(<App />)
     expect(await screen.findByRole('alert')).toHaveTextContent(/não vamos sincronizar/)
-    expect(screen.getByRole('navigation', { name: 'Navegação principal' })).toBeInTheDocument()
+    expect(
+      await screen.findByRole('navigation', { name: 'Navegação principal' }),
+    ).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Abrir os dados desta conta' })).toBeInTheDocument()
   })
 

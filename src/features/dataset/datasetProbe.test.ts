@@ -67,7 +67,7 @@ describe('sondagem de datasets', () => {
         req.result.close()
         resolve()
       }
-      req.onerror = () => reject(req.error)
+      req.onerror = () => reject(req.error ?? new Error('Falha ao abrir.'))
     })
     const found = await discoverDatasets()
     expect(found.infos.map((i) => i.name)).toEqual([LOCAL_DATASET])
