@@ -219,7 +219,7 @@ export async function linkLocalDataToAccount(options: LinkOptions): Promise<Link
   await step('copied', fingerprint)
 
   // 5. Verificar o que ficou no destino; se não bater certo, desfazer só a cópia que fizemos.
-  let verified = false
+  let verified: boolean
   try {
     const copy = await snapshot(target)
     verified =
