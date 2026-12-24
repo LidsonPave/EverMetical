@@ -29,9 +29,7 @@ import {
  * 6. só então passar a abrir o destino. O dataset de origem nunca é alterado nem apagado.
  */
 export type PinChoice =
-  | { kind: 'none' }
-  | { kind: 'keep'; currentPin: string }
-  | { kind: 'new'; pin: string }
+  { kind: 'none' } | { kind: 'keep'; currentPin: string } | { kind: 'new'; pin: string }
 
 export type LinkFailure =
   | { ok: false; reason: 'vault-exists' | 'target-not-empty' | 'source-empty' }
@@ -41,8 +39,7 @@ export type LinkFailure =
   | { ok: false; reason: 'backup-not-saved' | 'copy-failed' | 'verify-failed' }
 
 export type LinkResult =
-  | { ok: true; fingerprint: string; previous: string; backup: ExportedBackup }
-  | LinkFailure
+  { ok: true; fingerprint: string; previous: string; backup: ExportedBackup } | LinkFailure
 
 export interface LinkOptions {
   source: ServiceContext
