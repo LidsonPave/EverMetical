@@ -5,6 +5,7 @@ import { createDatabase, db } from '../../data/db/database'
 import { defaultContext } from '../../domain/services/context'
 import { readAuthSession } from '../auth/supabaseAuth'
 import { AutoSyncRunner } from '../sync/AutoSyncRunner'
+import { ActiveDatasetContext } from './activeDataset'
 import { ChooseDatasetScreen } from './ChooseDatasetScreen'
 import { readMarker, writeMarker } from './datasetMarker'
 import { discoverDatasets } from './datasetProbe'
@@ -105,10 +106,12 @@ function OpenDataset({ name }: { name: string }) {
           <p className="text-muted">Nenhum dos conjuntos de dados é apagado.</p>
         </div>
       )}
-      <StorageGate database={database}>
-        {syncs && session && <AutoSyncRunner uid={session.user.id} context={serviceContext} />}
-        <AuthenticatedAppContent mode={mode} />
-      </StorageGate>
+      <ActiveDatasetContext.Provider value={name}>
+        <StorageGate database={database}>
+          {syncs && session && <AutoSyncRunner uid={session.user.id} context={serviceContext} />}
+          <AuthenticatedAppContent mode={mode} />
+        </StorageGate>
+      </ActiveDatasetContext.Provider>
     </>
   )
 }
