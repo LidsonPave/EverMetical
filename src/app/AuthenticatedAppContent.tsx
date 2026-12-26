@@ -13,20 +13,29 @@ import { useSettings } from './providers/SettingsContext'
 import { router } from './router'
 import { useTheme } from './theme'
 
+/** 'local': dados só neste telemóvel; 'account': dataset de uma conta. */
+export type DatasetMode = 'local' | 'account'
+
 type FirstAccessState = 'checking' | 'new' | 'restore' | 'error'
 
 /** Só mostra a configuração inicial depois de verificar se há dados da conta na nuvem. */
-function FirstAccessGate() {
+function FirstAccessGate({ mode, skipWelcome }: { mode: DatasetMode; skipWelcome: boolean }) {
   const { reload } = useSettings()
-  const [state, setState] = useState<FirstAccessState>('checking')
+  const [state, setState] = useState<FirstAccessState>(mode === 'local' ? 'new' : 'checking')
   const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
+    if (mode === 'local') return
     let active = true
     const check = async () => {
       const config = configuredAuth()
       const cached = readAuthSession()
-      if (!config || !cached) throw new Error('Sessão indisponível')
+      // Sem conta ligada não há cofre a verificar: a configuração é local (D66).
+      if (!cached) {
+        if (active) setState('new')
+        return
+      }
+      if (!config) throw new Error('Sessão indisponível')
       const session = await validateRemoteSession(config)
       if (!session || session.user.id !== cached.user.id) throw new Error('Sessão não confirmada')
       const vault = await fetchCloudVault(config, session)
@@ -38,7 +47,7 @@ function FirstAccessGate() {
     return () => {
       active = false
     }
-  }, [attempt])
+  }, [attempt, mode])
 
   if (state === 'checking') {
     return (
@@ -83,14 +92,21 @@ function FirstAccessGate() {
       </main>
     )
   }
-  return <OnboardingFlow onComplete={reload} />
+  return <OnboardingFlow onComplete={reload} skipWelcome={skipWelcome} />
 }
 
 /** Utilizadores com configuração concluída entram directamente no dashboard. */
-export function AuthenticatedAppContent() {
+export function AuthenticatedAppContent({
+  mode,
+  skipWelcome = false,
+}: {
+  mode: DatasetMode
+  skipWelcome?: boolean
+}) {
   const { settings } = useSettings()
   useTheme(settings.theme)
-  if (!settings.onboardingCompleted) return <FirstAccessGate />
+  if (!settings.onboardingCompleted)
+    return <FirstAccessGate mode={mode} skipWelcome={skipWelcome} />
   return (
     <AppLock>
       <RouterProvider router={router} />

@@ -25,14 +25,20 @@ interface OnboardingFlowProps {
   onComplete: () => void
   /** Substituível nos testes. */
   context?: ServiceContext
+  /** A apresentação inicial já foi vista: começa logo na configuração. */
+  skipWelcome?: boolean
 }
 
 /**
  * Primeiro acesso (D47): nada é gravado até "Concluir"; aí tudo é gravado numa única
  * transacção (completeOnboarding).
  */
-export function OnboardingFlow({ onComplete, context = defaultContext }: OnboardingFlowProps) {
-  const [step, setStep] = useState<Step>('welcome')
+export function OnboardingFlow({
+  onComplete,
+  context = defaultContext,
+  skipWelcome = false,
+}: OnboardingFlowProps) {
+  const [step, setStep] = useState<Step>(skipWelcome ? 'quick' : 'welcome')
   const [name, setName] = useState('')
   const [amounts, setAmounts] = useState<Partial<Record<AccountType, string>>>({})
   const [selected, setSelected] = useState<string[]>([])
@@ -172,6 +178,9 @@ export function OnboardingFlow({ onComplete, context = defaultContext }: Onboard
           }}
           onBack={() => setStep('money')}
           onNext={() => setStep('distribute')}
+          onFinishWithout={() => void finish()}
+          saving={saving}
+          error={error}
         />
       )
     case 'question': {

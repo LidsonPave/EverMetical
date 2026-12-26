@@ -38,6 +38,34 @@ function goToCategories() {
 }
 
 describe('primeiro acesso — ecrãs (D47)', () => {
+  it('permite concluir sem escolher nenhuma categoria (D68)', async () => {
+    const context = testContext()
+    const onComplete = vi.fn()
+    render(<OnboardingFlow onComplete={onComplete} context={context} />)
+
+    goToCategories()
+    click('Concluir sem categorias')
+
+    await waitFor(() => expect(onComplete).toHaveBeenCalledTimes(1))
+    expect(await context.database.accounts.count()).toBe(2)
+    expect(await context.database.categories.count()).toBe(0)
+    expect(await context.database.settings.get('app')).toMatchObject({ onboardingCompleted: true })
+  })
+
+  it('depois da apresentação inicial começa logo na configuração, sem repetir as boas-vindas', () => {
+    render(<OnboardingFlow onComplete={vi.fn()} context={testContext()} skipWelcome />)
+    expect(screen.queryByRole('button', { name: 'Configuração detalhada' })).not.toBeInTheDocument()
+    expect(screen.queryByText(/mais organizado/)).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Voltar' })).toBeInTheDocument()
+  })
+
+  it('as boas-vindas não mostram valores inventados', () => {
+    render(<OnboardingFlow onComplete={vi.fn()} context={testContext()} />)
+    expect(screen.queryByText(/12\s750/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/12%/)).not.toBeInTheDocument()
+    expect(screen.getByText(/mais organizado/)).toBeInTheDocument()
+  })
+
   it('percorre o fluxo e grava tudo ao concluir', async () => {
     const context = testContext()
     const onComplete = vi.fn()
@@ -51,7 +79,7 @@ describe('primeiro acesso — ecrãs (D47)', () => {
     expect(screen.getByText('5 000 MT')).toBeInTheDocument()
     click('Continuar')
 
-    expect(screen.getByRole('button', { name: 'Escolhe pelo menos uma categoria' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Concluir sem categorias' })).toBeEnabled()
     click('Alimentação')
     click('Transporte')
     expect(screen.getByRole('button', { name: 'Alimentação' })).toHaveAttribute(
