@@ -168,6 +168,44 @@ describe('PIN ao ligar (D70)', () => {
     expect(await checkPin('2580', source)).toEqual({ ok: true })
   })
 
+  it('impressão digital confirmada pelo sistema: a credencial é reutilizada', async () => {
+    const { source, target, base } = await setup({ pin: '2580' })
+    await source.database.settings.update('app', { biometricCredentialId: 'cred-1' })
+    const result = await linkLocalDataToAccount({
+      ...base,
+      pin: { kind: 'keep', currentPin: '2580' },
+      biometric: { credentialId: 'cred-1', verify: () => Promise.resolve(true) },
+    })
+    expect(result).toMatchObject({ ok: true, biometric: 'reused' })
+    expect((await loadSettings(target.database)).biometricCredentialId).toBe('cred-1')
+    expect((await loadSettings(source.database)).biometricCredentialId).toBe('cred-1')
+  })
+
+  it('impressão digital não confirmada: não se transfere, o PIN mantém a protecção', async () => {
+    const { source, target, base } = await setup({ pin: '2580' })
+    await source.database.settings.update('app', { biometricCredentialId: 'cred-1' })
+    const result = await linkLocalDataToAccount({
+      ...base,
+      pin: { kind: 'keep', currentPin: '2580' },
+      biometric: { credentialId: 'cred-1', verify: () => Promise.resolve(false) },
+    })
+    expect(result).toMatchObject({ ok: true, biometric: 'needs-registration' })
+    const settings = await loadSettings(target.database)
+    expect(settings.biometricCredentialId).toBeUndefined()
+    expect(settings.pinEnabled).toBe(true)
+    expect(await checkPin('2580', target)).toEqual({ ok: true })
+    expect((await loadSettings(source.database)).biometricCredentialId).toBe('cred-1')
+  })
+
+  it('sem impressão digital na origem, nada a registar', async () => {
+    const { base } = await setup({ pin: '2580' })
+    const result = await linkLocalDataToAccount({
+      ...base,
+      pin: { kind: 'keep', currentPin: '2580' },
+    })
+    expect(result).toMatchObject({ ok: true, biometric: 'none' })
+  })
+
   it('exige PIN no destino quando a origem tem PIN', async () => {
     const { target, storage, base } = await setup({ pin: '2580' })
     const result = await linkLocalDataToAccount(base)

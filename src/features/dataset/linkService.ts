@@ -31,6 +31,8 @@ import {
 export type PinChoice =
   { kind: 'none' } | { kind: 'keep'; currentPin: string } | { kind: 'new'; pin: string }
 
+export type BiometricOutcome = 'none' | 'reused' | 'needs-registration'
+
 export type LinkFailure =
   | { ok: false; reason: 'vault-exists' | 'target-not-empty' | 'source-empty' }
   | { ok: false; reason: 'source-not-exportable' }
@@ -39,7 +41,15 @@ export type LinkFailure =
   | { ok: false; reason: 'backup-not-saved' | 'copy-failed' | 'verify-failed' }
 
 export type LinkResult =
-  { ok: true; fingerprint: string; previous: string; backup: ExportedBackup } | LinkFailure
+  | {
+      ok: true
+      fingerprint: string
+      previous: string
+      backup: ExportedBackup
+      /** reused: a credencial do aparelho foi confirmada e reutilizada; needs-registration: registar de novo. */
+      biometric: BiometricOutcome
+    }
+  | LinkFailure
 
 export interface LinkOptions {
   source: ServiceContext
@@ -49,6 +59,11 @@ export interface LinkOptions {
   pin: PinChoice
   /** O cofre cifrado da conta na nuvem já tem dados? Então não se liga: pergunta-se antes. */
   cloudVaultExists: boolean
+  /**
+   * Impressão digital da origem. A credencial só é reutilizada depois de o sistema a confirmar
+   * (verify) E de o PIN ter sido confirmado; senão, fica por registar de novo (o PIN protege).
+   */
+  biometric?: { credentialId: string; verify: () => Promise<boolean> }
   /** Dá à pessoa a hipótese de guardar o ficheiro; se falhar, a ligação não avança. */
   onBackup?: (backup: ExportedBackup) => void | Promise<void>
   /** Chamado depois de cada passo do diário (permite interromper em testes). */
@@ -155,6 +170,15 @@ export async function linkLocalDataToAccount(options: LinkOptions): Promise<Link
     return { ok: false, reason: 'pin-required' }
   }
 
+  let reusedCredential: string | null = null
+  if (options.biometric && storedPin && options.pin.kind !== 'none') {
+    try {
+      if (await options.biometric.verify()) reusedCredential = options.biometric.credentialId
+    } catch {
+      reusedCredential = null
+    }
+  }
+
   await step('started')
 
   // 3. Cópia de segurança verificável: o que se exporta tem de ser o que a validação aceita.
@@ -191,6 +215,7 @@ export async function linkLocalDataToAccount(options: LinkOptions): Promise<Link
             pinEnabled: true,
             pin: storedPin,
             lockAfterSeconds: sourceSettings.lockAfterSeconds ?? DEFAULT_LOCK_DELAY,
+            ...(reusedCredential ? { biometricCredentialId: reusedCredential } : {}),
           }
         : {}),
     }
@@ -246,5 +271,10 @@ export async function linkLocalDataToAccount(options: LinkOptions): Promise<Link
   if (!writeMarker(targetName, storage)) return { ok: false, reason: 'copy-failed' }
   await step('activated', fingerprint)
   clearJournal(storage)
-  return { ok: true, fingerprint, previous: sourceName, backup: exported }
+  const biometric: BiometricOutcome = reusedCredential
+    ? 'reused'
+    : sourceSettings.biometricCredentialId
+      ? 'needs-registration'
+      : 'none'
+  return { ok: true, fingerprint, previous: sourceName, backup: exported, biometric }
 }

@@ -6,6 +6,7 @@ import type { ExportedBackup } from '../../domain/services/backupService'
 import { defaultContext, type ServiceContext } from '../../domain/services/context'
 import { isValidPin } from '../../domain/security/pin'
 import { configuredAuth, readAuthSession, validateRemoteSession } from '../auth/supabaseAuth'
+import { biometricsSupported, verifyBiometrics } from '../security/biometrics'
 import { fetchCloudVault } from '../sync/cloudVaultService'
 import { useActiveDataset } from './activeDataset'
 import { discoverDatasets, probeDataset } from './datasetProbe'
@@ -19,6 +20,7 @@ import { readPrevious } from './linkJournal'
 import {
   linkLocalDataToAccount,
   withLinkLock,
+  type BiometricOutcome,
   type LinkFailure,
   type PinChoice,
 } from './linkService'
@@ -67,7 +69,7 @@ type Phase =
   | { kind: 'working' }
   | { kind: 'backup'; file: ExportedBackup }
   | { kind: 'failed'; message: string }
-  | { kind: 'done' }
+  | { kind: 'done'; biometric: BiometricOutcome }
 
 function BackupStep({
   file,
@@ -196,6 +198,14 @@ function LinkPanel({
           targetName,
           pin,
           cloudVaultExists: false,
+          ...(settings.biometricCredentialId && biometricsSupported()
+            ? {
+                biometric: {
+                  credentialId: settings.biometricCredentialId,
+                  verify: () => verifyBiometrics(settings.biometricCredentialId ?? ''),
+                },
+              }
+            : {}),
           onBackup: (file) =>
             new Promise<void>((resolve, reject) => {
               backupDecision.current = { resolve, reject }
@@ -206,7 +216,7 @@ function LinkPanel({
       if (outcome === 'busy') {
         setPhase({ kind: 'failed', message: 'Já há uma ligação em curso noutra janela da app.' })
       } else if (outcome.ok) {
-        setPhase({ kind: 'done' })
+        setPhase({ kind: 'done', biometric: outcome.biometric })
       } else {
         setPhase({ kind: 'failed', message: failureText(outcome) })
       }
@@ -277,6 +287,19 @@ function LinkPanel({
           <strong>Ligação concluída e verificada.</strong> Os dados originais continuam neste
           telemóvel. Depois de reiniciar, activa a cópia online em «Os teus dados».
         </p>
+        {phase.biometric === 'reused' ? (
+          <p className="text-sm text-muted">
+            A impressão digital foi confirmada e continua activa nos dados da conta.
+          </p>
+        ) : null}
+        {phase.biometric === 'needs-registration' ? (
+          <p className="text-sm text-muted">
+            A impressão digital não foi confirmada agora, por isso não foi transferida. O teu PIN
+            continua a proteger os dados da conta. Para voltares a usar a impressão digital,
+            activa-a em Configurações → Segurança. Não reduz a segurança: serve só para confirmar
+            que és tu.
+          </p>
+        ) : null}
         <Button onClick={() => window.location.reload()}>Abrir os dados da conta</Button>
       </div>
     )
