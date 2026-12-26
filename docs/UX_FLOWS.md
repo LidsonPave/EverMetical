@@ -14,6 +14,10 @@ O botão de adicionar movimento deve ser facilmente acessível.
 
 Dívidas, Xitique, Relatórios e Configurações ficam em "Mais", sem sobrecarregar a navegação.
 
+## Primeira abertura (D68, D73)
+
+Nada exige conta, Internet ou o Supabase. Num telemóvel sem dados: Boas-vindas («O teu dinheiro, mais organizado», sem valores inventados; «Começar» e «Já tenho uma conta — Iniciar sessão») → três benefícios (Organiza, Planeia, Conhece a Evi) com «Seguinte», «Anterior» e «Saltar» → «Como queres começar?» com «Continuar sem conta», «Criar conta» e «Já tenho conta» (sem conta configurada, só «Continuar sem conta») → configuração inicial, sem repetir as boas-vindas. Com dados no telemóvel a app abre-os directamente; havendo vários conjuntos de dados, mostra a escolha (só nome e se tem PIN). Nenhuma categoria é obrigatória («Concluir sem categorias»). Em Configurações → «Dados neste telemóvel»: abrir outros conjuntos, «Ligar os meus dados à conta» (verifica conta e cofre vazios, PIN, mostra a cópia de segurança antes de avançar) e «Desfazer ligação».
+
 ## Primeiro acesso
 
 Aprovado na D47 (desenho de referência: canvas "EverMetical — Primeiro acesso").

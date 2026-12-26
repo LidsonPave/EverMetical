@@ -14,6 +14,15 @@ O PIN não deve ser considerado equivalente a autenticação de servidor.
 
 Implementado (D55): PBKDF2-SHA-256, 100 000 iterações, sal de 16 bytes; comparação sem saída antecipada. Como um PIN de 4–6 números tem poucas combinações, a protecção principal é o limite de tentativas guardado na base de dados (5 livres, depois 30 s a 15 min). Impressão digital via WebAuthn (autenticador do telemóvel, verificação obrigatória da pessoa, sem servidor); a credencial nunca sai do telemóvel e não vai na cópia de segurança.
 
+### Conta opcional, PIN e conjuntos de dados (D66, D70, D73)
+
+- O PIN e a impressão digital são um bloqueio da aplicação. Não cifram a base de dados (IndexedDB não está cifrada em repouso); a cifragem forte só existe na cópia de segurança e no cofre da nuvem (AES-GCM, PBKDF2 com 250 000 iterações). Cifrar a base local é um item futuro opcional, só com aprovação.
+- PIN, impressão digital, contadores de tentativas e credenciais nunca vão para a nuvem nem entram nas cópias de segurança.
+- Os dados abrem sem conta e sem Internet. Nem o início de sessão online nem a disponibilidade do Supabase decidem o acesso aos dados financeiros do próprio utilizador; só o PIN local decide.
+- Terminar sessão só desliga a conta e a sincronização. Os dados locais continuam acessíveis, protegidos pelo PIN.
+- Ao ligar dados locais a uma conta, o conjunto novo nunca fica com protecção menor: o PIN é confirmado (ou define-se outro) antes de qualquer alteração e recalculado com sal novo (nunca copiado); a impressão digital só é reutilizada depois de o sistema a confirmar, senão volta a registar-se, com o PIN a proteger entretanto.
+- Uma conta diferente da dos dados abertos nunca sincroniza nem mistura dados.
+
 ## 3. Limitações
 
 Como aplicação local, não é possível garantir segurança contra alguém que tenha controlo completo do dispositivo ou ambiente do navegador.

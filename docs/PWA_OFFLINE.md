@@ -71,6 +71,10 @@ O utilizador deve conseguir:
 
 A ausência de Internet não deve apresentar mensagens de erro se a operação não precisar de Internet.
 
+## 8.1 Conta opcional e offline (D66)
+
+A app abre os dados do telemóvel sem Internet e sem sessão. A sessão online é validada em segundo plano e só liga ou desliga a sincronização; falhas de rede mostram apenas um aviso discreto («Sem ligação: os dados locais continuam disponíveis»). Uma sessão revogada desliga a conta, nunca esconde dados.
+
 ## 9. Sincronização
 
 Não existe sincronização remota na primeira versão.
