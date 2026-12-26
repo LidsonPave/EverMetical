@@ -407,3 +407,11 @@ A impressão (hash) usada para comparar dados locais e da nuvem conta só o cont
 
 ### D72 — Qualidade antes de funcionalidades (2026-12-21)
 Nenhuma etapa se dá por concluída sem tipos, lint, formatação, testes e build. Não se desactivam testes nem regras para obter um CI verde. Cada etapa distingue Implementado, Verificado e Validado (`PADRAO_DESENVOLVIMENTO.md` §15).
+
+### D73 — Conjuntos de dados e ligação segura à conta (2026-12-26)
+Implementado em `src/features/dataset` (PR #5; verificado em CI, ainda não validado num telemóvel real).
+- Cada identidade tem a sua base de dados: `evermetical` (só neste telemóvel) ou `evermetical-account-<id>`. Os nomes e o esquema (v8) não mudam; nenhuma base é renomeada, copiada ou apagada pela abertura da app.
+- Um marcador em `localStorage` diz qual abrir. Sem marcador: sessão guardada → a base dessa conta; sem sessão → a única base com dados; várias → o utilizador escolhe (só nome e se tem PIN); nenhuma → apresentação inicial. A sondagem lista bases com `indexedDB.databases()` e abre só nomes listados, sem versão (nunca cria nem migra).
+- Iniciar sessão nunca muda sozinho o dataset activo. Conta diferente da dos dados abertos: não sincroniza nem mistura; oferece abrir os dados da conta ou continuar sem sincronizar. Terminar sessão não esconde dados.
+- Ligar dados locais a uma conta (Configurações → Dados neste telemóvel): recusa se a conta ou o cofre já têm dados; confirma o PIN antes de mexer em dados; cópia de segurança verificada (a exportação tem de coincidir com o que a validação aceita) e entregue ao utilizador; cópia numa só transacção; verificação por impressão e contagens, desfazendo só a cópia nova se falhar; o marcador só muda no fim; a base original fica intacta e «Desfazer ligação» volta a abri-la. Um diário (só nomes e passos) reconhece uma cópia nossa interrompida; qualquer outro destino com dados é recusado.
+- Ainda por fazer: registo de novo da impressão digital após a ligação, teste em telemóvel real e em modo avião, teste com duas abas, e a reordenação do onboarding (D68).

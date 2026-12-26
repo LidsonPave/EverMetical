@@ -12,7 +12,7 @@
 | Documentação consolidada e única (D66 a D72) | Em curso |
 | Conjunto de dados activo e modo local sem conta (D66) | Por fazer |
 | Apresentação antes do registo e categorias opcionais (D68) | Por fazer |
-| Conta opcional nas Configurações e ligação segura de dados locais (D66, D70) | Por fazer |
+| Conta opcional nas Configurações e ligação segura de dados locais (D66, D70, D73) | Implementado e verificado em CI (PR #5); por validar em telemóvel real; falta a impressão digital após ligação e o onboarding (D68) |
 | Validação no telemóvel: modo avião, cópia e restauro, estados vazios e de erro | Por fazer |
 
 ## Fases seguintes
