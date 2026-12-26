@@ -175,7 +175,9 @@ A pasta [`docs/`](docs) é a fonte de verdade do produto. Ordem de leitura em [`
 
 | Documento | Conteúdo |
 | --- | --- |
-| [`PRODUCT.md`](docs/PRODUCT.md) | Visão e princípios do produto |
+| [`PRODUCT_VISION.md`](docs/PRODUCT_VISION.md) | Visão oficial, roadmap e decisões vigentes |
+| [`PADRAO_DESENVOLVIMENTO.md`](docs/PADRAO_DESENVOLVIMENTO.md) | Como se desenvolve, UX/UI e qualidade |
+| [`ONBOARDING_SPEC.md`](docs/ONBOARDING_SPEC.md) | Primeira experiência do utilizador |
 | [`D22_MODELO_ORCAMENTO.md`](docs/D22_MODELO_ORCAMENTO.md) | Modelo de orçamento por envelopes |
 | [`ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Arquitectura |
 | [`SECURITY.md`](docs/SECURITY.md) | Modelo de segurança |

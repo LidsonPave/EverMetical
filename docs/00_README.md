@@ -1,4 +1,4 @@
-# EverMetical 2.0 — Especificação Completa
+# EverMetical — Especificação
 
 **Estado:** Especificação de produto e engenharia para implementação  
 **Versão:** 2.0  
@@ -6,7 +6,8 @@
 
 ## Ordem de leitura
 
-1. PRODUCT.md
+0. PRODUCT_VISION.md (visão oficial), PADRAO_DESENVOLVIMENTO.md (como se desenvolve) e ONBOARDING_SPEC.md (primeira experiência)
+1. PRODUCT.md (histórico; vale o PRODUCT_VISION.md)
 2. TECH_STACK.md
 3. REQUIREMENTS.md
 4. UX_FLOWS.md
@@ -22,11 +23,9 @@
 
 ## Regra de execução
 
-Esta documentação é a fonte de verdade para a reconstrução.
+Esta documentação é a fonte de verdade do produto, que evolui sobre a aplicação existente (sem reconstruir do zero).
 
-A implementação deve seguir os documentos e qualquer mudança importante deve ser registada em DECISIONS.md.
-
-A aplicação actual é uma fonte de requisitos e aprendizagem. Não é a arquitectura da versão 2.
+A implementação deve seguir os documentos e qualquer mudança importante deve ser registada em DECISIONS.md. Em caso de contradição entre documentos, vale o PRODUCT_VISION.md e, depois, o DECISIONS.md mais recente.
 
 ## Princípio
 

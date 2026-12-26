@@ -4,6 +4,10 @@
 
 IndexedDB através de Dexie.
 
+## Conjuntos de dados (D66, D73)
+
+Cada identidade tem a sua base IndexedDB, com o mesmo esquema: `evermetical` (só neste telemóvel, sem conta) e `evermetical-account-<id>` (uma por conta). Um marcador em `localStorage` (`evermetical:dataset:v1`) diz qual abrir. Nenhuma base é renomeada, copiada em segredo, migrada à força ou apagada pela abertura da app. A sondagem só abre nomes listados por `indexedDB.databases()` e sem número de versão (nunca cria nem actualiza). Se o marcador se perder, a sondagem encontra as bases existentes e, havendo várias com dados, o utilizador escolhe. A ligação de dados locais a uma conta copia numa única transacção para uma base vazia, verifica a impressão e as contagens, e só então muda o marcador; o diário da operação (`evermetical:link-journal:v1`) guarda apenas nomes e passos. A versão do esquema continua a ser a mesma (Dexie v8) e as cópias de segurança de versões anteriores continuam a abrir.
+
 ## Entidades
 
 ### Profile
