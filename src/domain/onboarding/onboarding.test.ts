@@ -150,12 +150,27 @@ describe('concluir o primeiro acesso (D47 §7)', () => {
     })
   })
 
-  it('exige pelo menos uma categoria e não grava nada', async () => {
+  it('permite começar sem categorias (D68) e grava o resto', async () => {
     const context = testContext()
 
-    await expect(completeOnboarding({ ...input, categories: [] }, context)).rejects.toThrow(
-      'Escolhe pelo menos uma categoria.',
-    )
+    await completeOnboarding({ ...input, categories: [], assignments: [] }, context)
+
+    expect(await context.database.accounts.count()).toBeGreaterThan(0)
+    expect(await context.database.categories.count()).toBe(0)
+    expect(await context.database.settings.get('app')).toMatchObject({
+      onboardingCompleted: true,
+    })
+  })
+
+  it('não grava nada quando falta o nome da conta', async () => {
+    const context = testContext()
+
+    await expect(
+      completeOnboarding(
+        { ...input, accounts: [{ name: '  ', type: 'cash', openingBalance: 0 }] },
+        context,
+      ),
+    ).rejects.toThrow()
     expect(await context.database.accounts.count()).toBe(0)
     expect(await context.database.settings.get('app')).toBeUndefined()
   })

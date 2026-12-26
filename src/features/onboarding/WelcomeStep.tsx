@@ -36,9 +36,12 @@ const benefits = [
 export function WelcomeStep({
   onStart,
   onAdvanced,
+  onSignIn,
 }: {
   onStart: () => void
   onAdvanced?: () => void
+  /** «Já tenho uma conta — Iniciar sessão» (apresentação inicial, antes de qualquer registo). */
+  onSignIn?: () => void
 }) {
   return (
     <main className="ever-welcome">
@@ -58,12 +61,15 @@ export function WelcomeStep({
           <h1 id="ever-welcome-title">
             O teu dinheiro,
             <br />
-            <span>mais simples.</span>
+            <span>mais organizado.</span>
           </h1>
           <p>Sabe quanto tens, regista o que gastas e guarda dinheiro para aquilo que importa.</p>
         </section>
 
-        <div className="ever-welcome-hero" aria-label="Ilustração do painel financeiro EverMetical">
+        <div
+          className="ever-welcome-hero"
+          aria-label="Ilustração do painel financeiro EverMetical, ainda vazio"
+        >
           <div className="ever-welcome-glow" />
           <div className="ever-welcome-wave" />
           <div className="ever-welcome-float ever-welcome-float-wallet">
@@ -79,32 +85,24 @@ export function WelcomeStep({
             <div className="ever-welcome-phone-notch" />
             <div className="ever-welcome-phone-content">
               <div className="ever-welcome-phone-caption">Saldo total</div>
-              <div className="ever-welcome-phone-balance">12 750,00 MT</div>
-              <div className="ever-welcome-phone-trend">
-                <TrendingUp size={11} /> 12% este mês
-              </div>
-              <div className="ever-welcome-bars" aria-hidden="true">
-                {[26, 36, 31, 56, 47, 75, 52, 91, 59, 82].map((h, i) => (
-                  <i key={i} style={{ height: h + '%' }} />
-                ))}
-              </div>
+              <div className="ever-welcome-phone-balance">0,00 MT</div>
               <div className="ever-welcome-phone-row">
                 <span>
                   <TrendingUp size={12} /> Receitas
                 </span>
-                <b>18 400,00 MT</b>
+                <b>0,00 MT</b>
               </div>
               <div className="ever-welcome-phone-row negative">
                 <span>
                   <TrendingDown size={12} /> Despesas
                 </span>
-                <b>-5 650,00 MT</b>
+                <b>0,00 MT</b>
               </div>
               <div className="ever-welcome-phone-row">
                 <span>
                   <PiggyBank size={12} /> Poupança
                 </span>
-                <b>3 200,00 MT</b>
+                <b>0,00 MT</b>
               </div>
             </div>
           </div>
@@ -130,6 +128,11 @@ export function WelcomeStep({
             <ArrowRight size={26} aria-hidden="true" />
             <span>Começar</span>
           </button>
+          {onSignIn && (
+            <button type="button" onClick={onSignIn} className="ever-welcome-advanced">
+              Já tenho uma conta — Iniciar sessão
+            </button>
+          )}
           {onAdvanced && (
             <button type="button" onClick={onAdvanced} className="ever-welcome-advanced">
               Configuração detalhada

@@ -11,6 +11,10 @@ interface CategoriesStepProps {
   onHelp: () => void
   onBack: () => void
   onNext: () => void
+  /** Sem categorias escolhidas, conclui logo: as categorias podem ser criadas depois (D68). */
+  onFinishWithout: () => void
+  saving?: boolean
+  error?: string | null
 }
 
 function countLabel(count: number): string {
@@ -26,6 +30,9 @@ export function CategoriesStep({
   onHelp,
   onBack,
   onNext,
+  onFinishWithout,
+  saving = false,
+  error = null,
 }: CategoriesStepProps) {
   const count = selected.length
 
@@ -41,7 +48,7 @@ export function CategoriesStep({
       description={
         fromSuggestions
           ? 'Marcámos estas com base nas tuas respostas. Podes desmarcar ou escolher outras.'
-          : 'Escolhe as categorias que fazem sentido para ti. Podes criar outras e mudar tudo depois.'
+          : 'Se quiseres, escolhe as categorias que fazem sentido para ti. Podes saltar este passo e criá-las depois.'
       }
       onBack={onBack}
       footer={
@@ -49,8 +56,13 @@ export function CategoriesStep({
           <p className="text-center text-sm text-muted" aria-live="polite">
             {countLabel(count)}
           </p>
-          <Button onClick={onNext} disabled={count === 0}>
-            {count === 0 ? 'Escolhe pelo menos uma categoria' : 'Continuar'}
+          {error ? (
+            <p role="alert" className="text-center text-sm text-danger">
+              {error}
+            </p>
+          ) : null}
+          <Button onClick={count === 0 ? onFinishWithout : onNext} disabled={saving}>
+            {count === 0 ? 'Concluir sem categorias' : 'Continuar'}
           </Button>
         </>
       }

@@ -68,6 +68,13 @@ async function seedFinishedSetup(name: string) {
   if (database !== db) database.close()
 }
 
+async function reachAccountStep() {
+  render(<App />)
+  fireEvent.click(await screen.findByRole('button', { name: 'Começar' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Saltar' }))
+  await screen.findByRole('button', { name: 'Continuar sem conta' })
+}
+
 describe('entrada: a conta é opcional', () => {
   beforeEach(async () => {
     vi.mocked(readAuthSession).mockReturnValue(null)
@@ -77,21 +84,40 @@ describe('entrada: a conta é opcional', () => {
 
   it('num telemóvel sem dados mostra a apresentação antes de pedir qualquer registo', async () => {
     render(<App />)
+    expect(await screen.findByText(/mais organizado/)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Começar' })).toBeInTheDocument()
     expect(
-      await screen.findByRole('heading', { name: 'O teu dinheiro, com propósito.' }),
+      screen.getByRole('button', { name: 'Já tenho uma conta — Iniciar sessão' }),
     ).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Continuar sem conta' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Criar conta' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Já tenho conta' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Criar conta' })).not.toBeInTheDocument()
     expect(
       screen.queryByRole('navigation', { name: 'Navegação principal' }),
     ).not.toBeInTheDocument()
   })
 
-  it('«Continuar sem conta» começa a configuração local sem consultar a nuvem', async () => {
+  it('depois da apresentação e dos três benefícios, a conta é opcional', async () => {
+    await reachAccountStep()
+    expect(screen.getByRole('button', { name: 'Continuar sem conta' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Criar conta' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Já tenho conta' })).toBeInTheDocument()
+  })
+
+  it('os três benefícios percorrem-se com «Seguinte» e «Anterior»', async () => {
     render(<App />)
-    fireEvent.click(await screen.findByRole('button', { name: 'Continuar sem conta' }))
-    expect(await screen.findByRole('button', { name: 'Começar' })).toBeInTheDocument()
+    fireEvent.click(await screen.findByRole('button', { name: 'Começar' }))
+    expect(screen.getByRole('heading', { name: 'Organiza o teu dinheiro' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Seguinte' }))
+    expect(screen.getByRole('heading', { name: 'Planeia melhor' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Anterior' }))
+    expect(screen.getByRole('heading', { name: 'Organiza o teu dinheiro' })).toBeInTheDocument()
+  })
+
+  it('«Continuar sem conta» começa a configuração local sem consultar a nuvem', async () => {
+    await reachAccountStep()
+    fireEvent.click(screen.getByRole('button', { name: 'Continuar sem conta' }))
+    expect(
+      await screen.findByRole('heading', { name: 'Vamos começar pelo básico.' }),
+    ).toBeInTheDocument()
     expect(fetchCloudVault).not.toHaveBeenCalled()
     expect(localStorage.getItem(MARKER_KEY)).toBe(LOCAL_DATASET)
   })
@@ -102,7 +128,9 @@ describe('entrada: a conta é opcional', () => {
     expect(
       await screen.findByRole('navigation', { name: 'Navegação principal' }),
     ).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Começar' })).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('heading', { name: 'Vamos começar pelo básico.' }),
+    ).not.toBeInTheDocument()
     expect(fetchCloudVault).not.toHaveBeenCalled()
   })
 
@@ -130,8 +158,8 @@ describe('entrada: a conta é opcional', () => {
   })
 
   async function signIn() {
-    render(<App />)
-    fireEvent.click(await screen.findByRole('button', { name: 'Criar conta' }))
+    await reachAccountStep()
+    fireEvent.click(screen.getByRole('button', { name: 'Criar conta' }))
     vi.mocked(readAuthSession).mockReturnValue(signedInSession)
     fireEvent.click(await screen.findByRole('button', { name: 'Criar conta' }))
   }
@@ -139,7 +167,9 @@ describe('entrada: a conta é opcional', () => {
   it('depois de criar conta, sem cofre na nuvem, mostra o primeiro acesso', async () => {
     vi.mocked(fetchCloudVault).mockResolvedValue(null)
     await signIn()
-    expect(await screen.findByRole('button', { name: 'Começar' })).toBeInTheDocument()
+    expect(
+      await screen.findByRole('heading', { name: 'Vamos começar pelo básico.' }),
+    ).toBeInTheDocument()
   })
 
   it('com cofre na nuvem, oferece recuperar os dados antes de criar um orçamento novo', async () => {
@@ -150,7 +180,9 @@ describe('entrada: a conta é opcional', () => {
     })
     await signIn()
     expect(await screen.findByRole('heading', { name: 'Bem-vindo de volta!' })).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Começar' })).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('heading', { name: 'Vamos começar pelo básico.' }),
+    ).not.toBeInTheDocument()
   })
 
   it('se não der para verificar a nuvem, não começa uma configuração nova', async () => {
@@ -159,6 +191,8 @@ describe('entrada: a conta é opcional', () => {
     expect(
       await screen.findByRole('heading', { name: 'Não conseguimos verificar os teus dados' }),
     ).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Começar' })).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('heading', { name: 'Vamos começar pelo básico.' }),
+    ).not.toBeInTheDocument()
   })
 })

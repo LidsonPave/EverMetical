@@ -19,7 +19,7 @@ export type DatasetMode = 'local' | 'account'
 type FirstAccessState = 'checking' | 'new' | 'restore' | 'error'
 
 /** Só mostra a configuração inicial depois de verificar se há dados da conta na nuvem. */
-function FirstAccessGate({ mode }: { mode: DatasetMode }) {
+function FirstAccessGate({ mode, skipWelcome }: { mode: DatasetMode; skipWelcome: boolean }) {
   const { reload } = useSettings()
   const [state, setState] = useState<FirstAccessState>(mode === 'local' ? 'new' : 'checking')
   const [attempt, setAttempt] = useState(0)
@@ -92,14 +92,21 @@ function FirstAccessGate({ mode }: { mode: DatasetMode }) {
       </main>
     )
   }
-  return <OnboardingFlow onComplete={reload} />
+  return <OnboardingFlow onComplete={reload} skipWelcome={skipWelcome} />
 }
 
 /** Utilizadores com configuração concluída entram directamente no dashboard. */
-export function AuthenticatedAppContent({ mode }: { mode: DatasetMode }) {
+export function AuthenticatedAppContent({
+  mode,
+  skipWelcome = false,
+}: {
+  mode: DatasetMode
+  skipWelcome?: boolean
+}) {
   const { settings } = useSettings()
   useTheme(settings.theme)
-  if (!settings.onboardingCompleted) return <FirstAccessGate mode={mode} />
+  if (!settings.onboardingCompleted)
+    return <FirstAccessGate mode={mode} skipWelcome={skipWelcome} />
   return (
     <AppLock>
       <RouterProvider router={router} />

@@ -16,7 +16,7 @@ import {
   resolveDataset,
   type DatasetInfo,
 } from './datasetResolver'
-import { StartScreen } from './StartScreen'
+import { FirstExperience } from './FirstExperience'
 import { switchDataset } from './switchDataset'
 import { useAccountSession } from './useAccountSession'
 
@@ -43,7 +43,7 @@ function safeAccountDataset(uid: string): string | null {
   }
 }
 
-function OpenDataset({ name }: { name: string }) {
+function OpenDataset({ name, introSeen }: { name: string; introSeen: boolean }) {
   const { session, offline } = useAccountSession()
   const [dismissed, setDismissed] = useState(false)
   const database = useMemo(() => (name === LOCAL_DATASET ? db : createDatabase(name)), [name])
@@ -109,7 +109,7 @@ function OpenDataset({ name }: { name: string }) {
       <ActiveDatasetContext.Provider value={name}>
         <StorageGate database={database}>
           {syncs && session && <AutoSyncRunner uid={session.user.id} context={serviceContext} />}
-          <AuthenticatedAppContent mode={mode} />
+          <AuthenticatedAppContent mode={mode} skipWelcome={introSeen} />
         </StorageGate>
       </ActiveDatasetContext.Provider>
     </>
@@ -119,6 +119,7 @@ function OpenDataset({ name }: { name: string }) {
 /** Entrada da app: abre os dados deste telemóvel sem exigir conta nem Internet (D66). */
 export function DatasetGate() {
   const [state, setState] = useState<GateState>({ kind: 'resolving' })
+  const [introSeen, setIntroSeen] = useState(false)
 
   useEffect(() => {
     let active = true
@@ -182,14 +183,19 @@ export function DatasetGate() {
   }
   if (state.kind === 'start') {
     return (
-      <StartScreen
-        onContinueLocal={() => open(LOCAL_DATASET)}
+      <FirstExperience
+        onContinueLocal={() => {
+          setIntroSeen(true)
+          open(LOCAL_DATASET)
+        }}
         onAuthenticated={(session) => {
           const name = safeAccountDataset(session.user.id)
-          if (name) open(name)
+          if (!name) return
+          setIntroSeen(true)
+          open(name)
         }}
       />
     )
   }
-  return <OpenDataset key={state.name} name={state.name} />
+  return <OpenDataset key={state.name} name={state.name} introSeen={introSeen} />
 }
