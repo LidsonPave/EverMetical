@@ -34,11 +34,18 @@ type ScreenMode = 'protect' | 'bring-data'
  * Recuperação e acções manuais ficam disponíveis, mas fora do caminho principal.
  * A cifra e a resolução de conflitos continuam no mesmo serviço da v2.5.4.
  */
-export function CloudVaultPanel({ context = defaultContext }: { context?: ServiceContext }) {
+export function CloudVaultPanel({
+  context = defaultContext,
+  restoreOnly = false,
+}: {
+  context?: ServiceContext
+  /** Primeiro acesso com cópia online: só recuperar, nunca enviar nem substituir a cópia existente. */
+  restoreOnly?: boolean
+}) {
   const config = configuredAuth()
   const { reload } = useSettings()
   const [secret, setSecret] = useState('')
-  const [mode, setMode] = useState<ScreenMode>('protect')
+  const [mode, setMode] = useState<ScreenMode>(restoreOnly ? 'bring-data' : 'protect')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
@@ -262,15 +269,17 @@ export function CloudVaultPanel({ context = defaultContext }: { context?: Servic
                 {busy ? 'A procurar os teus dados…' : 'Procurar os meus dados'}
               </Button>
             )}
-            <button
-              type="button"
-              className="min-h-11 self-center px-2 text-primary font-semibold"
-              onClick={() => changeMode(mode === 'protect' ? 'bring-data' : 'protect')}
-            >
-              {mode === 'protect'
-                ? 'Já tenho dados noutro telemóvel'
-                : 'Voltar à protecção automática'}
-            </button>
+            {restoreOnly ? null : (
+              <button
+                type="button"
+                className="min-h-11 self-center px-2 text-primary font-semibold"
+                onClick={() => changeMode(mode === 'protect' ? 'bring-data' : 'protect')}
+              >
+                {mode === 'protect'
+                  ? 'Já tenho dados noutro telemóvel'
+                  : 'Voltar à protecção automática'}
+              </button>
+            )}
           </>
         )}
 
@@ -396,27 +405,29 @@ export function CloudVaultPanel({ context = defaultContext }: { context?: Servic
         </section>
       )}
 
-      <details className="rounded-xl border border-border px-3 py-2">
-        <summary className="min-h-11 cursor-pointer py-2 text-sm font-semibold text-muted">
-          Outras opções
-        </summary>
-        <div className="flex flex-col gap-2 pb-2">
-          <p className="text-muted">Só precisas destas opções em situações especiais.</p>
-          {autoOn ? (
-            <Button variant="text" onClick={() => turnOffAutoSync(userId)} disabled={busy}>
-              Pausar a protecção neste telemóvel
-            </Button>
-          ) : (
-            <Button variant="text" disabled={busy || secret.length < 12} onClick={send}>
-              Guardar uma cópia online agora
-            </Button>
-          )}
-          <p className="text-muted">
-            Se houver alterações diferentes em dois telemóveis, o EverMetical pára para proteger os
-            teus dados. Não junta automaticamente versões em conflito.
-          </p>
-        </div>
-      </details>
+      {restoreOnly ? null : (
+        <details className="rounded-xl border border-border px-3 py-2">
+          <summary className="min-h-11 cursor-pointer py-2 text-sm font-semibold text-muted">
+            Outras opções
+          </summary>
+          <div className="flex flex-col gap-2 pb-2">
+            <p className="text-muted">Só precisas destas opções em situações especiais.</p>
+            {autoOn ? (
+              <Button variant="text" onClick={() => turnOffAutoSync(userId)} disabled={busy}>
+                Pausar a protecção neste telemóvel
+              </Button>
+            ) : (
+              <Button variant="text" disabled={busy || secret.length < 12} onClick={send}>
+                Guardar uma cópia online agora
+              </Button>
+            )}
+            <p className="text-muted">
+              Se houver alterações diferentes em dois telemóveis, o EverMetical pára para proteger
+              os teus dados. Não junta automaticamente versões em conflito.
+            </p>
+          </div>
+        </details>
+      )}
       <p className="flex items-start gap-2 text-muted">
         <ShieldCheck size={18} aria-hidden="true" className="mt-0.5 shrink-0 text-primary" /> Os
         teus dados são cifrados antes de sair deste dispositivo.

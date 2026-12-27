@@ -1,8 +1,8 @@
 import { useState } from 'react'
-import { CloudAccountPanel } from '../auth/CloudAccountPanel'
+import { CloudAccountPanel, type Mode } from '../auth/CloudAccountPanel'
 import { configuredAuth, type AuthSession } from '../auth/supabaseAuth'
 
-export type View = 'choices' | 'signup' | 'signin'
+export type View = 'choices' | Mode
 
 /** Apresentação antes de qualquer pedido de registo (D68). */
 export function StartScreen({
@@ -22,13 +22,17 @@ export function StartScreen({
   if (view !== 'choices') {
     return (
       <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center gap-5 px-5 py-10">
-        <h1 className="text-2xl font-bold">{view === 'signup' ? 'Criar conta' : 'Entrar'}</h1>
+        <h1 className="text-2xl font-bold">
+          {view === 'signup' ? 'Criar conta' : view === 'signin' ? 'Entrar' : 'Recuperar acesso'}
+        </h1>
         <section
           aria-label="Aceder à conta"
           className="rounded-2xl border border-border bg-surface p-4"
         >
           <CloudAccountPanel
             initialMode={view}
+            hideTitle
+            onModeChange={setView}
             onAuthenticated={(session) => {
               window.history.replaceState(
                 null,

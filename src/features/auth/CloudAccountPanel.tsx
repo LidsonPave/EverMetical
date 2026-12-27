@@ -10,10 +10,11 @@ import {
   signIn,
   signOut,
   validateRemoteSession,
+  AccountExistsError,
   type AuthSession,
 } from './supabaseAuth'
 
-type Mode = 'signin' | 'signup' | 'recover'
+export type Mode = 'signin' | 'signup' | 'recover'
 const inputClass =
   'h-11 w-full rounded-xl border border-border bg-background px-3 text-sm text-text focus:border-primary focus:outline-none'
 
@@ -23,10 +24,15 @@ export function CloudAccountPanel({
   initialMode = 'signin',
   onAuthenticated,
   hidePreview = false,
+  hideTitle = false,
+  onModeChange,
 }: {
   initialMode?: Mode
   onAuthenticated?: (session: AuthSession) => void
   hidePreview?: boolean
+  /** O ecrã que contém o painel já mostra o título de cada modo. */
+  hideTitle?: boolean
+  onModeChange?: (mode: Mode) => void
 } = {}) {
   const config = configuredAuth()
   const [mode, setMode] = useState<Mode>(initialMode)
@@ -72,6 +78,7 @@ export function CloudAccountPanel({
 
   function chooseMode(next: Mode) {
     setMode(next)
+    onModeChange?.(next)
     setPassword('')
     setShowPassword(false)
     setError('')
@@ -112,6 +119,15 @@ export function CloudAccountPanel({
       }
       setPassword('')
     } catch (caught) {
+      if (caught instanceof AccountExistsError && mode === 'signup') {
+        // Criar conta nunca altera uma conta existente: leva a pessoa para «Entrar», com o e-mail
+        // já preenchido, e deixa a recuperação da palavra-passe à vista.
+        chooseMode('signin')
+        setMessage(
+          'Este e-mail já tem uma conta, por isso não criámos outra. Entra com a palavra-passe que já tinhas. Se a esqueceste, recupera-a em «Esqueci a palavra-passe».',
+        )
+        return
+      }
       setError(caught instanceof Error ? caught.message : 'Ocorreu um erro.')
     } finally {
       setWorking(false)
@@ -180,31 +196,15 @@ export function CloudAccountPanel({
         </>
       ) : (
         <>
-          <div
-            role="tablist"
-            aria-label="Acesso à conta"
-            className="grid grid-cols-2 gap-1 rounded-xl bg-border/60 p-1"
-          >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={mode === 'signup'}
-              onClick={() => chooseMode('signup')}
-              className={`min-h-11 rounded-lg px-3 text-sm font-semibold ${mode === 'signup' ? 'bg-surface text-text shadow-sm' : 'text-muted'}`}
-            >
-              Criar conta
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={mode === 'signin'}
-              onClick={() => chooseMode('signin')}
-              className={`min-h-11 rounded-lg px-3 text-sm font-semibold ${mode === 'signin' ? 'bg-surface text-text shadow-sm' : 'text-muted'}`}
-            >
-              Entrar
-            </button>
-          </div>
-          {mode === 'recover' ? <h2 className="font-semibold">Recuperar acesso</h2> : null}
+          {hideTitle ? null : (
+            <h2 className="text-lg font-bold">
+              {mode === 'signup'
+                ? 'Criar conta'
+                : mode === 'signin'
+                  ? 'Entrar'
+                  : 'Recuperar acesso'}
+            </h2>
+          )}
           <p className="text-muted">
             {mode === 'signin'
               ? 'Bem-vindo de volta. Entra com o teu e-mail e palavra-passe.'
@@ -280,13 +280,24 @@ export function CloudAccountPanel({
               Voltar ao login
             </button>
           ) : (
-            <button
-              type="button"
-              className="min-h-11 self-start text-sm font-semibold text-primary"
-              onClick={() => chooseMode('recover')}
-            >
-              Esqueci a palavra-passe
-            </button>
+            <div className="flex flex-col items-start">
+              {mode === 'signin' ? (
+                <button
+                  type="button"
+                  className="min-h-11 text-sm font-semibold text-primary"
+                  onClick={() => chooseMode('recover')}
+                >
+                  Esqueci a palavra-passe
+                </button>
+              ) : null}
+              <button
+                type="button"
+                className="min-h-11 text-sm font-semibold text-primary"
+                onClick={() => chooseMode(mode === 'signin' ? 'signup' : 'signin')}
+              >
+                {mode === 'signin' ? 'Ainda não tenho conta' : 'Já tenho conta'}
+              </button>
+            </div>
           )}
         </>
       )}

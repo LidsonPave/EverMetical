@@ -54,4 +54,24 @@ describe('Dados online simples (v2.5.5)', () => {
     fireEvent.click(screen.getByText('Outras opções'))
     expect(screen.getByRole('button', { name: 'Guardar uma cópia online agora' })).toBeDisabled()
   })
+
+  it('no primeiro acesso com cópia online só permite recuperar: nada de enviar nem de voltar à protecção', () => {
+    render(
+      <MemoryRouter>
+        <CloudVaultPanel restoreOnly />
+      </MemoryRouter>,
+    )
+    expect(screen.getByLabelText('O teu código de recuperação')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Procurar os meus dados' })).toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: 'Voltar à protecção automática' }),
+    ).not.toBeInTheDocument()
+    expect(screen.queryByText('Outras opções')).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: 'Guardar uma cópia online agora' }),
+    ).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: 'Activar protecção automática' }),
+    ).not.toBeInTheDocument()
+  })
 })

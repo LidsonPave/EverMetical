@@ -1,5 +1,4 @@
 import {
-  ArrowRight,
   ChevronRight,
   ShieldCheck,
   Wallet,
@@ -125,7 +124,6 @@ export function WelcomeStep({
 
         <footer className="ever-welcome-actions">
           <button type="button" onClick={onStart} className="ever-welcome-start">
-            <ArrowRight size={26} aria-hidden="true" />
             <span>Começar</span>
           </button>
           {onSignIn && (

@@ -185,6 +185,28 @@ describe('entrada: a conta é opcional', () => {
     ).not.toBeInTheDocument()
   })
 
+  it('sem o código de recuperação explica as opções e só recomeça com confirmação', async () => {
+    vi.mocked(fetchCloudVault).mockResolvedValue({
+      user_id: signedInSession.user.id,
+      revision: 3,
+      ciphertext: '{}',
+    })
+    await signIn()
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Não tenho o código de recuperação' }),
+    )
+    expect(screen.getByText(/Nem o EverMetical consegue repô-lo/)).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Começar de novo neste telemóvel' }))
+    expect(screen.getByRole('alert')).toHaveTextContent(/fica\s+intacta/)
+    expect(
+      screen.queryByRole('heading', { name: 'Vamos começar pelo básico.' }),
+    ).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Sim, começar de novo' }))
+    expect(
+      await screen.findByRole('heading', { name: 'Vamos começar pelo básico.' }),
+    ).toBeInTheDocument()
+  })
+
   it('se não der para verificar a nuvem, não começa uma configuração nova', async () => {
     vi.mocked(fetchCloudVault).mockRejectedValue(new Error('sem rede'))
     await signIn()
