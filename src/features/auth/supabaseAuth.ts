@@ -222,16 +222,10 @@ export async function createAccount(
   // Com confirmação por e-mail, o servidor responde "com sucesso" a um e-mail já registado,
   // mas sem identidades: nesse caso a conta já existia e nada foi criado nem alterado.
   const user: unknown =
-    result && typeof result === 'object' && 'user' in result
-      ? (result as { user: unknown }).user
-      : result
-  if (
-    user &&
-    typeof user === 'object' &&
-    'identities' in user &&
-    Array.isArray((user as { identities: unknown }).identities) &&
-    (user as { identities: unknown[] }).identities.length === 0
-  ) {
+    result && typeof result === 'object' && 'user' in result ? result.user : result
+  const identities: unknown =
+    user && typeof user === 'object' && 'identities' in user ? user.identities : undefined
+  if (Array.isArray(identities) && identities.length === 0) {
     throw new AccountExistsError()
   }
   return 'confirm-email'
