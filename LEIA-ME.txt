@@ -1,0 +1,75 @@
+ok    01-primeira-abertura-apresentacao.png (896 px)
+ok    02-primeira-abertura-beneficio-1.png (844 px)
+ok    03-primeira-abertura-beneficio-2.png (844 px)
+ok    04-primeira-abertura-beneficio-3.png (844 px)
+ok    05-conta-como-queres-comecar.png (844 px)
+ok    06-conta-criar.png (844 px)
+ok    07-conta-entrar.png (844 px)
+ok    08-conta-recuperar.png (844 px)
+ok    09-configuracao-rapida.png (986 px)
+ok    10-configuracao-rapida-preenchida.png (986 px)
+ok    11-configuracao-detalhada-nome.png (844 px)
+ok    12-configuracao-detalhada-dinheiro.png (844 px)
+ok    13-configuracao-detalhada-dinheiro-preenchido.png (844 px)
+ok    14-configuracao-detalhada-categorias.png (1315 px)
+ok    15-configuracao-detalhada-categorias-escolhidas.png (1315 px)
+ok    16-configuracao-ajuda-pergunta-1.png (891 px)
+semente ok    Primeiro acesso
+semente ok    Receita: salário
+semente ok    Receita: biscates
+semente ok    Despesa Alimentação 850
+semente ok    Despesa Transporte 120
+semente ok    Despesa Alimentação 1450
+semente ok    Despesa Comunicação 300
+semente ok    Despesa Energia/Água 900
+semente ok    Despesa Habitação 6000
+semente ok    Despesa Saúde 450
+semente ok    Despesa Alimentação 600
+semente ok    Despesa Transporte 700
+semente ok    Despesa Educação 1500
+semente ok    Despesa Alimentação 380
+semente ok    Despesa Comunicação 100
+semente ok    Despesa Transporte 150
+semente ok    Despesa Alimentação 1100
+semente ok    Transferência
+semente ok    Distribuição extra
+semente ok    Dívida que devo
+semente ok    Dívida que me devem
+semente ok    Xitique
+semente ok    Desafio de poupança
+semente ok    Depósito a347
+semente ok    Depósito f09c
+semente ok    Depósito 0a7d
+semente ok    Depósito 76be
+semente ok    Depósito 90ca
+semente ok    Depósito adca
+semente ok    Depósito 64dd
+ok    17-app-inicio.png (944 px)
+ok    18-app-movimentos.png (3889 px)
+ok    19-app-orcamentos.png (2042 px)
+ok    20-app-contas.png (997 px)
+ok    21-app-mais.png (844 px)
+ok    22-app-dividas.png (844 px)
+ok    23-app-xitique.png (844 px)
+ok    24-app-poupanca.png (844 px)
+ok    25-app-relatorios.png (2381 px)
+ok    26-app-configuracoes.png (2805 px)
+ok    27-app-adicionar.png (999 px)
+ok    28-app-distribuir.png (844 px)
+ok    29-app-colar-sms.png (844 px)
+ok    30-app-poupanca-desafio.png (2103 px)
+info   url do desafio: /mais/poupanca/bce1c368-d2f2-4087-8fcc-529b50e7826b
+ok    31-app-poupanca-historico.png (844 px)
+ok    32-app-editar-movimento.png (1185 px)
+ok    33-app-contas-nova-conta.png (1155 px)
+ok    34-app-dividas-nova.png (1824 px)
+ok    35-app-xitique-novo.png (1295 px)
+ok    36-app-poupanca-novo-desafio.png (1172 px)
+ok    37-app-orcamentos-novo-envelope.png (2343 px)
+ok    38-app-dividas-devem-me.png (868 px)
+ok    39-app-configuracoes-copias-em-ficheiro.png (3051 px)
+ok    40-app-configuracoes-fazer-copia.png (3183 px)
+ok    41-app-configuracoes-criar-pin.png (3001 px)
+ok    42-app-configuracoes-criar-pin-preenchido.png (3001 px)
+ok    43-app-configuracoes-pin-activo.png (3075 px)
+ok    44-app-ecra-bloqueado.png (844 px)
