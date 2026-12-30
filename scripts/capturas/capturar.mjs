@@ -258,10 +258,10 @@ if (await clicar(page, [/Fazer cópia/], 'Fazer cópia')) await foto(page, 'app-
 await irPara(page, '/mais/configuracoes')
 if (await clicar(page, [/Criar PIN/], 'Criar PIN')) {
   await foto(page, 'app-configuracoes-criar-pin')
-  const campos = page.locator('input[type="password"], input[inputmode="numeric"]')
-  const total = await campos.count()
-  for (let i = 0; i < total; i += 1) await campos.nth(i).fill('1234').catch(() => undefined)
-  const enviar = page.locator('form button[type="submit"]').first()
+  await page.locator('#pin-novo').fill('1234').catch(() => undefined)
+  await page.locator('#pin-repetir').fill('1234').catch(() => undefined)
+  await foto(page, 'app-configuracoes-criar-pin-preenchido')
+  const enviar = page.locator('form', { has: page.locator('#pin-novo') }).locator('button[type="submit"]').first()
   if (await enviar.isVisible().catch(() => false)) {
     await enviar.click().catch(() => undefined)
     await pausa(1200)
