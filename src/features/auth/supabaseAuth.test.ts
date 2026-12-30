@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
+  AccountExistsError,
   clearAuthSession,
   createAccount,
   parseAuthConfig,
@@ -65,6 +66,26 @@ describe('contas online sem acesso aos dados locais', () => {
     mockApi({ user: valid.user, session: null })
     expect(await createAccount(config, 'ola@example.com', 'senha123456')).toBe('confirm-email')
     expect(readAuthSession()).toBeNull()
+  })
+
+  it('e-mail que já tem conta (resposta sem identidades) não conta como conta nova', async () => {
+    mockApi({ ...valid.user, identities: [] })
+    await expect(
+      createAccount(config, 'ola@example.com', 'outra-senha-123'),
+    ).rejects.toBeInstanceOf(AccountExistsError)
+    expect(readAuthSession()).toBeNull()
+  })
+
+  it('e-mail já registado recusado pelo servidor também é explicado', async () => {
+    mockApi({ error_code: 'user_already_exists', msg: 'User already registered' }, 422)
+    await expect(createAccount(config, 'ola@example.com', 'outra-senha-123')).rejects.toThrow(
+      /já tem uma conta/,
+    )
+  })
+
+  it('conta nova com confirmação por e-mail (com identidade) continua a pedir confirmação', async () => {
+    mockApi({ ...valid.user, identities: [{ provider: 'email' }] })
+    expect(await createAccount(config, 'novo@example.com', 'senha123456')).toBe('confirm-email')
   })
 
   it('terminar sessão apaga o token local ainda que a rede falhe', async () => {

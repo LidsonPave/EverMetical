@@ -29,11 +29,14 @@ export interface QuickStartInput {
 /** Apenas os dados necessários para começar, sem obrigações de orçamento. */
 export function QuickStartStep({
   onBack,
+  onAdvanced,
   onFinish,
   saving,
   error,
 }: {
   onBack: () => void
+  /** Atalho para a configuração detalhada (quando as boas-vindas já foram vistas). */
+  onAdvanced?: () => void
   onFinish: (input: QuickStartInput) => void
   saving: boolean
   error: string | null
@@ -135,6 +138,11 @@ export function QuickStartStep({
           {saving ? 'A preparar…' : 'Entrar no EverMetical'}{' '}
           <ArrowRight aria-hidden="true" size={18} />
         </Button>
+        {onAdvanced ? (
+          <Button variant="text" onClick={onAdvanced} disabled={saving}>
+            Configuração detalhada
+          </Button>
+        ) : null}
         <p className="flex items-start gap-2 text-sm text-muted">
           <ShieldCheck aria-hidden="true" size={17} className="mt-0.5 shrink-0" /> O orçamento
           começa neste dispositivo. Depois, em Configurações, podes activar «Guardar os meus dados»

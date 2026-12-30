@@ -56,9 +56,6 @@ function validate(input: CompleteOnboardingInput) {
     return { ...account, name: requireName(account.name, 'O nome da conta'), openingBalance }
   })
 
-  if (input.categories.length === 0) {
-    throw new ValidationError('Escolhe pelo menos uma categoria.')
-  }
   const groupNames = SUGGESTED_GROUPS.map((group) => group.name)
   const seen = new Set<string>()
   const categories = input.categories.map((category) => {

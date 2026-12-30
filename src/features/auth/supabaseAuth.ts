@@ -157,6 +157,14 @@ function authHeaders(config: AuthConfig, token?: string): HeadersInit {
   }
 }
 
+/** O e-mail já tem conta: não se cria outra nem se altera a palavra-passe existente. */
+export class AccountExistsError extends Error {
+  constructor() {
+    super('Este e-mail já tem uma conta. Entra com a tua palavra-passe ou recupera-a.')
+    this.name = 'AccountExistsError'
+  }
+}
+
 async function callAuth(
   config: AuthConfig,
   path: string,
@@ -183,6 +191,7 @@ async function callAuth(
           ? data.code
           : ''
     if (response.status === 429) throw new Error('Demasiadas tentativas. Aguarda um pouco.')
+    if (code === 'user_already_exists' || code === 'email_exists') throw new AccountExistsError()
     if (code === 'email_not_confirmed') throw new Error('Confirma primeiro o e-mail que recebeste.')
     if (
       code === 'invalid_credentials' ||
@@ -209,6 +218,15 @@ export async function createAccount(
   if (result && typeof result === 'object' && 'access_token' in result) {
     saveAuthSession(result)
     return 'signed-in'
+  }
+  // Com confirmação por e-mail, o servidor responde "com sucesso" a um e-mail já registado,
+  // mas sem identidades: nesse caso a conta já existia e nada foi criado nem alterado.
+  const user: unknown =
+    result && typeof result === 'object' && 'user' in result ? result.user : result
+  const identities: unknown =
+    user && typeof user === 'object' && 'identities' in user ? user.identities : undefined
+  if (Array.isArray(identities) && identities.length === 0) {
+    throw new AccountExistsError()
   }
   return 'confirm-email'
 }

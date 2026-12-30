@@ -295,10 +295,6 @@
   cursor: pointer;
   box-shadow: 0 5px 23px #16e58b28;
 }
-.ever-welcome-start svg {
-  position: absolute;
-  left: 19px;
-}
 .ever-welcome-advanced {
   display: block;
   width: 100%;

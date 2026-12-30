@@ -1,11 +1,11 @@
 import { PwaUpdatePrompt } from './providers/PwaUpdatePrompt'
-import { AccountGate } from '../features/auth/AccountGate'
+import { DatasetGate } from '../features/dataset/DatasetGate'
 
-/** Authentication precedes any financial database access. */
+/** A conta é opcional: a app abre os dados deste telemóvel sem depender de Internet. */
 export function App() {
   return (
     <>
-      <AccountGate />
+      <DatasetGate />
       <PwaUpdatePrompt />
     </>
   )

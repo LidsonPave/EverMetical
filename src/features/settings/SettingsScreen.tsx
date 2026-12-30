@@ -5,6 +5,7 @@ import {
   LockKeyhole,
   Palette,
   ShieldCheck,
+  Smartphone,
   Sparkles,
   UserRound,
   type LucideIcon,
@@ -24,6 +25,7 @@ import {
   updateTheme,
 } from '../../domain/services/settingsService'
 import { CloudAccountPanel } from '../auth/CloudAccountPanel'
+import { DatasetSettings } from '../dataset/DatasetSettings'
 import { EviSettings } from '../evi/EviSettings'
 import { pauseAutoLock } from '../security/autoLockPause'
 import { EraseAllRow, SecuritySettings } from '../security/SecuritySettings'
@@ -208,6 +210,10 @@ export function SettingsScreen({ context = defaultContext }: { context?: Service
 
         <Section title="Segurança" icon={LockKeyhole}>
           <SecuritySettings context={context} />
+        </Section>
+
+        <Section title="Dados neste telemóvel" icon={Smartphone}>
+          <DatasetSettings context={context} />
         </Section>
 
         <Section title="Os teus dados" icon={Cloud}>
