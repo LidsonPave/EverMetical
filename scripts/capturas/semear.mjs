@@ -40,7 +40,7 @@ export async function semearNaPagina() {
   // Primeiro acesso: contas, categorias e distribuição.
   const grupos = catalogo.SUGGESTED_GROUPS
   const escolhidas = grupos.flatMap((grupo) =>
-    grupo.categories.slice(0, 4).map((nome) => ({ groupName: grupo.name, name: nome })),
+    grupo.categories.slice(0, 8).map((nome) => ({ groupName: grupo.name, name: nome })),
   )
   const valores = [4000, 1500, 6000, 1200, 800, 1000, 700, 500]
   await passo('Primeiro acesso', () =>

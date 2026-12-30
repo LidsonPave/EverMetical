@@ -51,11 +51,11 @@ async function alturaTotal(page) {
 
 // A barra de navegação é fixa: para a captura sair completa e com a barra no fundo (como no
 // telemóvel), o ecrã é "esticado" até caber todo o conteúdo e depois volta ao tamanho normal.
-async function foto(page, nome) {
+async function foto(page, nome, esticar = true) {
   contador += 1
   const ficheiro = `${String(contador).padStart(2, '0')}-${nome}.png`
   try {
-    const altura = Math.min(await alturaTotal(page), 9000)
+    const altura = esticar ? Math.min(await alturaTotal(page), 9000) : opcoes.viewport.height
     await page.setViewportSize({ width: opcoes.viewport.width, height: Math.max(altura, opcoes.viewport.height) })
     await pausa(350)
     await page.screenshot({ path: `${SAIDA}/${ficheiro}` })
@@ -268,7 +268,7 @@ if (await clicar(page, [/Criar PIN/], 'Criar PIN')) {
     await foto(page, 'app-configuracoes-pin-activo')
     await page.reload()
     await assentar(page)
-    await foto(page, 'app-ecra-bloqueado')
+    await foto(page, 'app-ecra-bloqueado', false)
   } else {
     nota('salto  não encontrei o botão para guardar o PIN')
   }
