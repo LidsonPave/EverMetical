@@ -34,14 +34,37 @@ async function assentar(page) {
   await page.addStyleTag({ content: '*{animation:none!important;transition:none!important}' })
 }
 
+/** Altura total do conteúdo, incluindo o que fica dentro de um contentor com scroll. */
+async function alturaTotal(page) {
+  return page.evaluate(() => {
+    let maior = 0
+    for (const el of document.querySelectorAll('body *')) {
+      const estilo = getComputedStyle(el)
+      if (/(auto|scroll)/.test(estilo.overflowY) && el.scrollHeight > el.clientHeight + 4) {
+        maior = Math.max(maior, el.scrollHeight - el.clientHeight)
+      }
+    }
+    const documento = document.documentElement.scrollHeight - window.innerHeight
+    return window.innerHeight + Math.max(maior, documento, 0)
+  })
+}
+
+// A barra de navegação é fixa: para a captura sair completa e com a barra no fundo (como no
+// telemóvel), o ecrã é "esticado" até caber todo o conteúdo e depois volta ao tamanho normal.
 async function foto(page, nome) {
   contador += 1
   const ficheiro = `${String(contador).padStart(2, '0')}-${nome}.png`
   try {
-    await page.screenshot({ path: `${SAIDA}/${ficheiro}`, fullPage: true })
-    nota(`ok    ${ficheiro}`)
+    const altura = Math.min(await alturaTotal(page), 9000)
+    await page.setViewportSize({ width: opcoes.viewport.width, height: Math.max(altura, opcoes.viewport.height) })
+    await pausa(350)
+    await page.screenshot({ path: `${SAIDA}/${ficheiro}` })
+    nota(`ok    ${ficheiro} (${altura} px)`)
   } catch (erro) {
     nota(`FALHA ${ficheiro}: ${erro.message.split('\n')[0]}`)
+  } finally {
+    await page.setViewportSize(opcoes.viewport).catch(() => undefined)
+    await pausa(150)
   }
 }
 
