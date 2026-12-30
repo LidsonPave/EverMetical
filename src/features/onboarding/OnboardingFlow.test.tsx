@@ -54,9 +54,16 @@ describe('primeiro acesso — ecrãs (D47)', () => {
 
   it('depois da apresentação inicial começa logo na configuração, sem repetir as boas-vindas', () => {
     render(<OnboardingFlow onComplete={vi.fn()} context={testContext()} skipWelcome />)
-    expect(screen.queryByRole('button', { name: 'Configuração detalhada' })).not.toBeInTheDocument()
     expect(screen.queryByText(/mais organizado/)).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Voltar' })).toBeInTheDocument()
+  })
+
+  it('depois da apresentação, a configuração detalhada continua acessível e volta à preparação rápida', () => {
+    render(<OnboardingFlow onComplete={vi.fn()} context={testContext()} skipWelcome />)
+    click('Configuração detalhada')
+    expect(screen.queryByText(/Vamos começar pelo básico/)).not.toBeInTheDocument()
+    click('Voltar')
+    expect(screen.getByText(/Vamos começar pelo básico/)).toBeInTheDocument()
   })
 
   it('as boas-vindas não mostram valores inventados', () => {

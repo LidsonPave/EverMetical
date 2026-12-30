@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   capturar:
@@ -51,6 +51,16 @@ jobs:
       - name: Registo do servidor
         if: always()
         run: tail -n 40 vite.log || true
+      - name: Publicar as imagens num ramo próprio (a rede do assistente não descarrega artefactos)
+        if: always()
+        run: |
+          cd capturas
+          git init -q -b capturas-saida
+          git config user.name "capturas"
+          git config user.email "capturas@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Capturas de ${GITHUB_SHA}"
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" capturas-saida
       - uses: actions/upload-artifact@v5
         if: always()
         with:

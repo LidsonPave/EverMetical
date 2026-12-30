@@ -127,40 +127,33 @@ const browser = await chromium.launch()
   await assentar(page)
   if (await clicar(page, [/Continuar sem conta/], 'Continuar sem conta')) {
     await assentar(page)
-    await foto(page, 'configuracao-apresentacao')
+    await foto(page, 'configuracao-rapida')
+    // Preenchida, para ver o botão activo.
+    await page.locator('#nome-rapido').fill('Lidson').catch(() => undefined)
+    await page.locator('#saldo-rapido').fill('2500').catch(() => undefined)
+    await foto(page, 'configuracao-rapida-preenchida')
     if (await clicar(page, [/Configuração detalhada/], 'Configuração detalhada')) {
+      await assentar(page)
       await foto(page, 'configuracao-detalhada-nome')
       await page.getByRole('textbox').first().fill('Lidson').catch(() => undefined)
-      if (await clicar(page, [/Continuar|Seguinte|Avançar/], 'avançar nome')) {
+      if (await clicar(page, [/^Continuar$/, /^Seguinte$/], 'avançar nome')) {
         await foto(page, 'configuracao-detalhada-dinheiro')
-        const campos = page.getByRole('textbox')
-        if ((await campos.count()) > 0) await campos.first().fill('2500').catch(() => undefined)
-        if (await clicar(page, [/Continuar|Seguinte|Avançar/], 'avançar dinheiro')) {
+        await page.getByLabel(/Carteira/).first().fill('2000').catch(() => undefined)
+        await page.getByLabel('M-Pesa').first().fill('3000').catch(() => undefined)
+        await foto(page, 'configuracao-detalhada-dinheiro-preenchido')
+        if (await clicar(page, [/^Continuar$/, /^Seguinte$/], 'avançar dinheiro')) {
           await foto(page, 'configuracao-detalhada-categorias')
           await clicar(page, [/Alimentação/])
           await clicar(page, [/Transporte/])
+          await clicar(page, [/Habitação/])
           await foto(page, 'configuracao-detalhada-categorias-escolhidas')
-          if (await clicar(page, [/Continuar|Seguinte|Avançar|Distribuir/], 'avançar categorias')) {
-            await foto(page, 'configuracao-detalhada-distribuir')
+          if (await clicar(page, [/Ajuda-me a escolher/], 'Ajuda-me a escolher')) {
+            await foto(page, 'configuracao-ajuda-pergunta-1')
           }
         }
       }
-      await clicar(page, [/Voltar/])
     }
   }
-  await context.close()
-}
-{
-  const { context, page } = await novoContexto(browser)
-  await page.goto(BASE)
-  await assentar(page)
-  await clicar(page, [/^Começar$/])
-  await clicar(page, [/^Saltar$/, /^Continuar$/])
-  await clicar(page, [/Continuar sem conta/])
-  await assentar(page)
-  await clicar(page, [/^Começar$/])
-  await assentar(page)
-  await foto(page, 'configuracao-rapida')
   await context.close()
 }
 
@@ -216,7 +209,7 @@ if (await clicar(page, [/Mercado central/, /Compras da semana/], 'movimento')) {
 // Folhas e formulários dentro de cada ecrã.
 const folhas = [
   ['/contas', 'contas-nova-conta', [/Adicionar conta|Nova conta/]],
-  ['/mais/dividas', 'dividas-nova', [/Nova dívida|Adicionar dívida|Registar dívida/]],
+  ['/mais/dividas', 'dividas-nova', [/Registar uma dívida/]],
   ['/mais/xitique', 'xitique-novo', [/Novo grupo|Criar grupo|Novo Xitique|Adicionar/]],
   ['/mais/poupanca', 'poupanca-novo-desafio', [/Novo desafio|Criar desafio/]],
   ['/orcamentos', 'orcamentos-novo-envelope', [/Novo envelope|Adicionar envelope|Novo/]],
@@ -235,6 +228,8 @@ if (await clicar(page, [/Devem-me|Devem me|Te devem/], 'separador devem-me')) aw
 
 // Configurações: secções com painéis.
 await irPara(page, '/mais/configuracoes')
+await page.locator('summary', { hasText: /Cópias em ficheiro/ }).click().catch(() => undefined)
+await foto(page, 'app-configuracoes-copias-em-ficheiro')
 if (await clicar(page, [/Fazer cópia/], 'Fazer cópia')) await foto(page, 'app-configuracoes-fazer-copia')
 
 await irPara(page, '/mais/configuracoes')

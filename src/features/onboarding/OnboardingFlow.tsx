@@ -142,6 +142,7 @@ export function OnboardingFlow({
       return (
         <QuickStartStep
           onBack={() => setStep('welcome')}
+          {...(skipWelcome ? { onAdvanced: () => setStep('name') } : {})}
           onFinish={(input) => void finishQuick(input)}
           saving={saving}
           error={error}
@@ -152,7 +153,7 @@ export function OnboardingFlow({
         <NameStep
           name={name}
           onChange={setName}
-          onBack={() => setStep('welcome')}
+          onBack={() => setStep(skipWelcome ? 'quick' : 'welcome')}
           onNext={() => setStep('money')}
         />
       )
